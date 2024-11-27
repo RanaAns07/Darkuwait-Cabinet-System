@@ -77,7 +77,7 @@ export function Model(props: any) {
       {/* Box model */}
       <mesh position={[0.01, 0.07, -0.01]} castShadow>
         <boxGeometry />
-        <WoodMaterial /> 
+         <WoodMaterial /> 
       </mesh>
     </group>
   )

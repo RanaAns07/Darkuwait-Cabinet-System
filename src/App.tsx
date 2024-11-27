@@ -11,6 +11,7 @@ import { Configurator } from './components/Configurator'
 import { Loader } from './rtf-components/Loader'
 
 function ProductConfigurator() {
+
   return <>
     <OrbitControls target={[0, 0.35, 0]} maxPolarAngle={1.45} />
     <PerspectiveCamera makeDefault fov={50} position={[-5, 1, -3]} />
@@ -35,9 +36,9 @@ function ProductConfigurator() {
       castShadow
       shadow-bias={-0.0001}
     />
-    <Suspense fallback={<Loader />}>
+    {/* <Suspense fallback={<Loader />}> */}
       <Model />
-    </Suspense>
+    {/* </Suspense> */}
     <Ground />
 
   </>

@@ -5,6 +5,7 @@ import { RepeatWrapping } from 'three'
 import { WrapAroundEnding } from 'three'
 import { MeshStandardMaterial } from 'three'
 import { useProductStore } from '../store'
+import { Cabinet1 } from './cabinets/Cabinet1'
 function WoodMaterial() {
   const woodTexture = useTexture({
     normalMap: './Wood/Wood005_2K_NormalGL.jpg',
@@ -56,6 +57,9 @@ export function Model(props: any) {
   const color = useProductStore((state) => state.color)
   const mainMaterial = useProductStore(select => select.mainMaterial)
   const frameMaterial = useProductStore(select => select.frameMaterial)
+  const droppedModel = useProductStore(select => select.droppedModel)
+
+  const gltf : any = droppedModel ? useGLTF(`/public/models/cabinets/${droppedModel}.glb`): undefined
 
   return (
     <group {...props} dispose={null} position={[0, 0.015, 0]} rotation={[0, Math.PI / 2, 0]}>
@@ -65,20 +69,18 @@ export function Model(props: any) {
         <boxGeometry args={[8, 8, 0.1]} />
         <MetalMaterial />
       </mesh>
-      <mesh position={[4.7, 0,-3.5]}  rotation={[0,1.5,0]} castShadow >
+      <mesh position={[4.7, 0, -3.5]} rotation={[0, 1.5, 0]} castShadow >
         <boxGeometry args={[8, 8, 0.1]} />
         <MetalMaterial />
       </mesh>
-      <mesh position={[-3.2, 0,-3.5]}  rotation={[0,1.5,0]} castShadow >
+      <mesh position={[-3.2, 0, -3.5]} rotation={[0, 1.5, 0]} castShadow >
         <boxGeometry args={[8, 8, 0.1]} />
         <MetalMaterial />
       </mesh>
 
       {/* Box model */}
-      <mesh position={[0.01, 0.07, -0.01]} castShadow>
-        <boxGeometry />
-         <WoodMaterial /> 
-      </mesh>
+      {/* <Cabinet1 matrix = {[2,5,3]}/> */}
+      {droppedModel ? <primitive object={gltf.scene} /> : null}
     </group>
   )
 }

@@ -59,7 +59,7 @@ export function Model(props: any) {
   const frameMaterial = useProductStore(select => select.frameMaterial)
   const droppedModel = useProductStore(select => select.droppedModel)
 
-  const gltf : any = droppedModel ? useGLTF(`/public/models/cabinets/${droppedModel}.glb`): undefined
+  const gltf : any = droppedModel ? useGLTF(`/models/cabinets/${droppedModel}.glb`): undefined
 
   return (
     <group {...props} dispose={null} position={[0, 0.015, 0]} rotation={[0, Math.PI / 2, 0]}>

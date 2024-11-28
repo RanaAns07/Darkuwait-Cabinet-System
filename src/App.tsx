@@ -111,7 +111,7 @@ function App() {
   return (
     <>
       <div className={toggleBtn ? "toggleBtn active keybind" : "toggleBtn keybind"} onClick={() => setToggleBtn(!toggleBtn)}>
-        <img src={'/public/image/icon/icon1.png'} width={30} />
+        <img src={'/image/icon/icon1.png'} width={30} />
       </div>
       <div className={toggleBtn ? "sidebarR active" : "sidebarR"}>
         <Sidebar />

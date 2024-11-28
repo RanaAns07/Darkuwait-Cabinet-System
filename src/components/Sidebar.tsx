@@ -28,7 +28,7 @@ function Sidebar() {
     <>
       <Accordion data-bs-theme={"dark"} defaultActiveKey="0">
         <Accordion.Item eventKey="0">
-          <Accordion.Header>Cabinet models</Accordion.Header>
+          <Accordion.Header style={{color: 'white', paddingTop: '30px'}}><h2>Cabinet models</h2></Accordion.Header>
           <Accordion.Body>
             <RenderButtons />
           </Accordion.Body>

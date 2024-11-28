@@ -16,7 +16,7 @@ export function Configurator() {
 
   return (
     <div className='overlay'>
-      <h3>Configure Chair</h3>
+      <h3>Configure Cabinet</h3>
       <div>
         <h4>Color</h4>
         {availableColors.map((myColor) => <button

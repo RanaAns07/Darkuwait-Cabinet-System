@@ -136,7 +136,7 @@ h2 {
 .sidebarR{
   width: 270px;
   top: 0%;
-  background-color: rgb(33, 37, 42);
+  background-color: rgb(226, 223, 223);
   overflow-y: scroll;
   position: absolute;
   right: 0px;
@@ -157,20 +157,20 @@ h2 {
   justify-content: center;
   padding: 0.3em 0em;
   margin: 0 0.3em 0 0.3em;
-  border: 0.16em solid rgb(73, 80, 87);
+  border: 0.01em solid rgb(253, 254, 255);
   border-radius: 0.5em;
   box-sizing: border-box;
   text-decoration: none;
   font-family: "Roboto", sans-serif;
   font-weight: 300;
   color: #ffffff;
-  text-shadow: 0 0.04em 0.04em rgba(255, 255, 255, 0.253);
+  text-shadow: 0 0.04em 0.04em rgba(12, 12, 12, 0.253);
   text-align: center;
   transition: all 0.2s;
-  background-color: rgb(37, 36, 36);
-  font-size: 15px;
+  background-color: rgba(228, 225, 225, 0.438);
+  font-size: 25px;
 }
 
 .keybind:hover {
-  border: 0.18em solid rgb(21, 69, 141);
+  border: 0.02em solid rgb(88, 88, 88);
 }

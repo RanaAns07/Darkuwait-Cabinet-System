@@ -17,9 +17,9 @@ canvas {
   color: white;
   position: fixed;
   display: block;
-  top: 20%;
+  top: 10%;
   /*left: 0;*/
-  left: 5%;
+  left: 0%;
   /*bottom: 0;*/
   z-index: 2;
 

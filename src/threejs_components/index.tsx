@@ -9,31 +9,36 @@ import { Model } from "./cabinet/ALCB";
 import { Ground } from "./ground/Ground";
 
 //store
-import { useProductStore } from '../store'
+import { useProductStore } from "../store";
 
 const Scene = () => {
-
   //create the pointer
-  const pointer = new THREE.Vector2()
+  const pointer = new THREE.Vector2();
 
   //set the dropped model to store
-  const setDroppedModel = useProductStore(select => select.setDroppedModel)
-  const draggedModel = useProductStore(select => select.draggedModel)
-  
+  const setDroppedModel = useProductStore((select) => select.setDroppedModel);
+  const setWidth = useProductStore((select) => select.setWidth);
+  const setHeight = useProductStore((select) => select.setHeight);
+  const setDepth = useProductStore((select) => select.setDepth);
+
+  const draggedModel = useProductStore((select) => select.draggedModel);
+
   const handleDrop = (event: any) => {
-      event.preventDefault();
-      setDroppedModel(draggedModel)
-    }
+    event.preventDefault();
+    setWidth(50);
+    setHeight(50);
+    setDepth(50);
+    setDroppedModel(draggedModel);
+  };
 
-  const handleDragOver = (event: any) => {event.preventDefault()
+  const handleDragOver = (event: any) => {
+    event.preventDefault();
+  };
 
-    
-  }
-
-  const handleMove= (event: any) => {
+  const handleMove = (event: any) => {
     pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
     pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
-  }
+  };
   return (
     <>
       <Suspense fallback={<div>Loading...</div>}>

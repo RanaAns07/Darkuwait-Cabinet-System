@@ -85,83 +85,92 @@ export function Configurator() {
       </div> */}
 
       <Form>
-        <Form.Group as={Row} className="mb-3" controlId="formPlaintextPassword">
-          <Form.Label column sm="5">
+        <div className="mb-3 d-flex align-items-center p-3">
+          <label
+            htmlFor="formPlaintextWidth"
+            className="me-3"
+            style={{ flex: "0 0 40%" }}
+          >
             Width
-          </Form.Label>
-          <Col sm="5">
-            <Form.Control
+          </label>
+          <div style={{ flex: "0 0 50%" }}>
+            <input
+              id="formPlaintextWidth"
               type="number"
+              className="form-control"
               value={width}
-              width="10px"
               onChange={(e) => {
                 setWidth(Number(e.target.value));
               }}
             />
-          </Col>
-        </Form.Group>
+          </div>
+        </div>
 
-        <Form.Group as={Row} className="mb-3" controlId="formPlaintextPassword">
-          <Form.Label column sm="5">
+        <div className="mb-3 d-flex align-items-center p-3">
+          <label
+            htmlFor="formPlaintextWidth"
+            className="me-3"
+            style={{ flex: "0 0 40%" }}
+          >
             Height
-          </Form.Label>
-          <Col sm="5">
-            <Form.Control
+          </label>
+          <div style={{ flex: "0 0 50%" }}>
+            <input
+              id="formPlaintextWidth"
               type="number"
+              className="form-control"
               value={height}
-              width="10px"
               onChange={(e) => {
                 setHeight(Number(e.target.value));
               }}
             />
-          </Col>
-        </Form.Group>
+          </div>
+        </div>
 
-        <Form.Group as={Row} className="mb-3" controlId="formPlaintextPassword">
-          <Form.Label column sm="5">
+        <div className="mb-3 d-flex align-items-center p-3">
+          <label
+            htmlFor="formPlaintextWidth"
+            className="me-3"
+            style={{ flex: "0 0 40%" }}
+          >
             Depth
-          </Form.Label>
-          <Col sm="5">
-            <Form.Control
+          </label>
+          <div style={{ flex: "0 0 50%" }}>
+            <input
+              id="formPlaintextWidth"
               type="number"
+              className="form-control"
               value={depth}
-              width="10px"
               onChange={(e) => {
                 setDepth(Number(e.target.value));
               }}
             />
-          </Col>
-        </Form.Group>
+          </div>
+        </div>
 
-        <Form.Group as={Row} className="mb-3" controlId="formPlaintextPassword">
-          <Form.Label column sm="5">
-            Color
-          </Form.Label>
-          <Col sm="5">
-            <Form.Control
-              type="color"
-              id="Color"
-              defaultValue="#563d7c"
-              title="Choose your color"
-            />
-          </Col>
-        </Form.Group>
-
-        <Form.Group as={Row} className="mb-3" controlId="formPlaintextPassword">
-          <Form.Label column sm="5">
+        <div className="mb-3 d-flex align-items-centerb p-3">
+          <label
+            htmlFor="materialSelect"
+            className="me-3"
+            style={{ flex: "0 0 40%" }}
+          >
             Material
-          </Form.Label>
-          <Col sm="5">
-            <Form.Select aria-label="Material">
+          </label>
+          <div style={{ flex: "0 0 50%" }}>
+            <select
+              id="materialSelect"
+              className="form-select"
+              aria-label="Material"
+            >
               <option>Select a material</option>
               <option value="1">Wood</option>
               <option value="2">Metal</option>
               <option value="3">Plastic</option>
-            </Form.Select>
-          </Col>
-        </Form.Group>
+            </select>
+          </div>
+        </div>
 
-        {/* <Form.Group as={Row} className="mb-3" controlId="formPlaintextEmail">
+        {/* <Form.Group className="mb-3" controlId="formPlaintextEmail">
           <Form.Label column sm="5">
             Email
           </Form.Label>

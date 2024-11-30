@@ -11,7 +11,6 @@ function Sidebar() {
     function handleMouseDonwn(event: any, id: string) {
       useGLTF.preload(`models/cabinets/${id}.glb`);
       setDraggedModel(id);
-      console.log(id);
     }
 
     return CABINET_ITEMS.map((item) => (

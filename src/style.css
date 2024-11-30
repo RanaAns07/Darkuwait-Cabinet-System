@@ -86,11 +86,9 @@ h2 {
 
 .buttonColor {
   border: solid;
-  border-width: 3px;
+  border-width: 1px;
   border-color: white;
   color: white;
-  background-color: rgb(63, 63, 63);
-  padding: 8px 8px;
   text-align: center;
   text-decoration: none;
   display: inline-block;

@@ -47,7 +47,7 @@ function FabricMaterial({ color }: { color: string }) {
 function UnitObject(props: any) {
   // console.log(props.position)
   const color = useProductStore((state) => state.color)
-  const mainMaterial = useProductStore(select => select.mainMaterial)
+  // const mainMaterial = useProductStore(select => select.mainMaterial)
   const frameMaterial = useProductStore(select => select.frameMaterial)
 
   return (

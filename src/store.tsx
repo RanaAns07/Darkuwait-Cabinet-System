@@ -1,50 +1,66 @@
 import { create } from "zustand";
-
 // export type DoorMaterial = "Fabric" | "Leather" | "LeatherMaterial" | "FabricMaterial";
-export type FrameMaterial = "Wood" | "Metal" | "Fabric" | "Leather";
-
+export type FrameMaterial = "Atlas" | "Eagger" | "Cleaf" | "Glass";
+export type Price = {
+  Frame: number,
+  Door: number,
+  Handle: number,
+  Drawer: number,
+  Shelf: number,
+  Hang: number,
+}
 interface ConfiguratorState {
   width: number;
   height: number;
   depth: number;
   color: string;
-  doorMaterial: FrameMaterial;
-  frameMaterial: FrameMaterial;
-  handleMaterial: FrameMaterial;
+  selectedMaterial: string;
   draggedModel: string;
-  droppedModel: string;
-  price: number;
+  droppedModel: string[];
+  price: Price;
+  isOrbitState: boolean;
+  selectedMesh: string;
+  modelComponents: string[],
   setWidth: (width: number) => void;
   setHeight: (height: number) => void;
   setDepth: (depth: number) => void;
   setColor: (color: string) => void;
-  setDoorMaterial: (material: FrameMaterial) => void;
-  setFrameMaterial: (material: FrameMaterial) => void;
-  setHandleMaterial: (material: FrameMaterial) => void;
+  setSelectedMaterial: (selectedMaterial: string) => void;
   setDraggedModel: (model: string) => void;
-  setDroppedModel: (model: string) => void;
-  setPrice: (price: number) => void;
+  setDroppedModel: (model: string[]) => void;
+  setPrice: (price: Price) => void;
+  setIsOrbitState: (isOrbitState: boolean) => void;
+  setSeletedMesh: (selectedMesh: string) => void;
+  setModelComponents: (modelComponents: string[]) => void;
 }
-
 export const useProductStore = create<ConfiguratorState>((set) => ({
   width: 100,
   height: 240,
   depth: 60,
   color: "#fa0505",
-  doorMaterial: "Metal",
-  frameMaterial: "Metal",
-  handleMaterial: "Metal",
+  selectedMaterial: "",
   draggedModel: "",
-  droppedModel: "",
-  price: 0,
+  droppedModel: [],
+  price: {
+    Frame: 0,
+    Door: 0,
+    Handle: 0,
+    Drawer: 0,
+    Shelf: 0,
+    Hang: 0
+  },
+  isOrbitState: false,
+  selectedMesh: "null",
+  modelComponents: [],
   setWidth: (width: number) => set({ width }),
   setHeight: (height: number) => set({ height }),
   setDepth: (depth: number) => set({ depth }),
   setColor: (color: string) => set({ color }),
-  setDoorMaterial: (doorMaterial: FrameMaterial) => set({ doorMaterial }),
-  setFrameMaterial: (frameMaterial: FrameMaterial) => set({ frameMaterial }),
-  setHandleMaterial: (handleMaterial: FrameMaterial) => set({ handleMaterial }),
+  setSelectedMaterial: (selectedMaterial: string) => set({ selectedMaterial }),
   setDraggedModel: (model: string) => set({ draggedModel: model }),
-  setDroppedModel: (model: string) => set({ droppedModel: model }),
-  setPrice: (price: number) => set({ price }),
+  setDroppedModel: (droppedModel: string[]) => set({ droppedModel }),
+  setPrice: (price: Price) => set({ price }),
+  setIsOrbitState: (isOrbitState: boolean) => set({ isOrbitState }),
+  setSeletedMesh: (selectedMesh: string) => set({ selectedMesh }),
+  setModelComponents: (modelComponents: string[]) => set({ modelComponents }),
 }));

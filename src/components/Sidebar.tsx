@@ -1,18 +1,14 @@
 import Accordion from "react-bootstrap/Accordion";
 import { CABINET_ITEMS } from "../config/cabinetConfig";
-import Image from "react-bootstrap/Image";
-import { Preload, useGLTF } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
 import { useProductStore } from "../store";
-import modern1 from "./../../public/thumbnails/cabinets/modern1.png";
 function Sidebar() {
   const RenderButtons: any = () => {
     const setDraggedModel = useProductStore((select) => select.setDraggedModel);
-
     function handleMouseDonwn(event: any, id: string) {
       useGLTF.preload(`models/cabinets/${id}.glb`);
       setDraggedModel(id);
     }
-
     return CABINET_ITEMS.map((item) => (
       <div className="row mb-3" key={item.id}>
         <div className="mb-2">
@@ -26,7 +22,6 @@ function Sidebar() {
       </div>
     ));
   };
-
   return (
     <>
       <Accordion data-bs-theme={"light"} defaultActiveKey="0">

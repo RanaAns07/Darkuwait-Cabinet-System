@@ -1,7 +1,6 @@
 import { Col, Form, Row } from "react-bootstrap";
 import { FrameMaterial, useProductStore } from "../store";
 import { useState } from "react";
-
 const availableColors = [
   "#151515",
   "#f0f0f0",
@@ -10,17 +9,7 @@ const availableColors = [
   "#1515f0",
   "#964B00",
 ];
-// const availableMaterials: DoorMaterial[] = ["Fabric", "Leather"];
-const availableFrames: FrameMaterial[] = ["Wood", "Metal"];
 export function Configurator() {
-  const color = useProductStore((select) => select.color);
-  const setColor = useProductStore((select) => select.setColor);
-  const doorMaterial = useProductStore((select) => select.doorMaterial);
-  const setDoorMaterial = useProductStore((select) => select.setDoorMaterial);
-  const frameMaterial = useProductStore((select) => select.frameMaterial);
-  const setFrameMaterial = useProductStore((select) => select.setFrameMaterial);
-  const handleMaterial = useProductStore((select) => select.handleMaterial);
-  const setHandleMaterial = useProductStore((select) => select.setHandleMaterial);
   const width = useProductStore((select) => select.width);
   const setWidth = useProductStore((select) => select.setWidth);
   const height = useProductStore((select) => select.height);
@@ -28,9 +17,6 @@ export function Configurator() {
   const depth = useProductStore((select) => select.depth);
   const setDepth = useProductStore((select) => select.setDepth);
   const price = useProductStore((select) => select.price);
-  const [selectedFrameMaterial, setSelectedFrameMaterial] = useState("");
-  const [selectedDoorMaterial, setSelectedDoorMaterial] = useState("");
-  const [selectedHandleMaterial, setSelectedHandleMaterial] = useState("");
   return (
     <div className="overlay">
       <Form>
@@ -105,213 +91,97 @@ export function Configurator() {
             />
           </div>
         </div>
-
-
+        <br />
         <div className="mb-3 d-flex align-items-center p-3">
           <label
             htmlFor="formPlaintextWidth"
-            className="me-3"
+            className="m-6"
             style={{ flex: "0 0 40%" }}
           >
-            Frame
-          </label>
-          <img
-            src={"/Wood/Wood005_2K_Color.jpg"}
-            className={selectedFrameMaterial === "Wood" ? 'buttonColor buttonColorSelected' : 'buttonColor'}
-            width={30}
-            onClick={() => {
-              setSelectedFrameMaterial("Wood");
-              setFrameMaterial("Wood");
-            }}
-          />
-          <img
-            src={"/FabricPlain/FabricPlainGreyFlat015_REFL_1K.jpg"}
-            className={selectedFrameMaterial === "Metal" ? 'buttonColor buttonColorSelected' : 'buttonColor'}
-            width={30}
-            onClick={() => {
-              setSelectedFrameMaterial("Metal");
-              setFrameMaterial("Metal");
-            }}
-          />
-          <img
-            src={"/FabricLeather/FabricLeatherBuffaloRustic001_COL_VAR1_1K_mono_my.jpg"}
-            className={selectedFrameMaterial === "Leather" ? 'buttonColor buttonColorSelected' : 'buttonColor'}
-            width={30}
-            onClick={() => {
-              setSelectedFrameMaterial("Leather");
-              setFrameMaterial("Leather");
-            }}
-          />
-          
-          <img
-            src={"/FabricPlain/FabricPlainGreyFlat015_COL_1K.jpg"}
-            className={selectedFrameMaterial === "Fabric" ? 'buttonColor buttonColorSelected' : 'buttonColor'}
-            width={30}
-            onClick={() => {
-              setSelectedFrameMaterial("Fabric");
-              setFrameMaterial("Fabric");
-            }}
-          />
-        </div>
-
-        <div className="mb-3 d-flex align-items-center p-3">
-          <label
-            htmlFor="formPlaintextWidth"
-            className="me-3"
-            style={{ flex: "0 0 40%" }}
-          >
-            Door
-          </label>
-          <img
-            src={"/Wood/Wood005_2K_Color.jpg"}
-            className={selectedDoorMaterial === "Wood" ? 'buttonColor buttonColorSelected' : 'buttonColor'}
-            width={30}
-            onClick={() => {
-              setSelectedDoorMaterial("Wood");
-              setDoorMaterial("Wood");
-            }}
-          />
-          <img
-            src={"/FabricPlain/FabricPlainGreyFlat015_REFL_1K.jpg"}
-            className={selectedDoorMaterial === "Metal" ? 'buttonColor buttonColorSelected' : 'buttonColor'}
-            width={30}
-            onClick={() => {
-              setSelectedDoorMaterial("Metal");
-              setDoorMaterial("Metal");
-            }}
-          />
-          <img
-            src={"/FabricLeather/FabricLeatherBuffaloRustic001_COL_VAR1_1K_mono_my.jpg"}
-            className={selectedDoorMaterial === "Leather" ? 'buttonColor buttonColorSelected' : 'buttonColor'}
-            width={30}
-            onClick={() => {
-              setSelectedDoorMaterial("Leather");
-              setDoorMaterial("Leather");
-            }}
-          />
-          <img
-            src={"/FabricPlain/FabricPlainGreyFlat015_COL_1K.jpg"}
-            className={selectedDoorMaterial === "Fabric" ? 'buttonColor buttonColorSelected' : 'buttonColor'}
-            width={30}
-            onClick={() => {
-              setSelectedDoorMaterial("Fabric");
-              setDoorMaterial("Fabric");
-            }}
-          />
-        </div>
-
-        <div className="mb-3 d-flex align-items-center p-3">
-          <label
-            htmlFor="formPlaintextWidth"
-            className="me-3"
-            style={{ flex: "0 0 40%" }}
-          >
-            Handle
-          </label>
-          <img
-            src={"/Wood/Wood005_2K_Color.jpg"}
-            className={selectedHandleMaterial === "Wood" ? 'buttonColor buttonColorSelected' : 'buttonColor'}
-            width={30}
-            onClick={() => {
-              setSelectedHandleMaterial("Wood");
-              setHandleMaterial("Wood");
-            }}
-          />
-          <img
-            src={"/FabricPlain/FabricPlainGreyFlat015_REFL_1K.jpg"}
-            className={selectedHandleMaterial === "Metal" ? 'buttonColor buttonColorSelected' : 'buttonColor'}
-            width={30}
-            onClick={() => {
-              setSelectedHandleMaterial("Metal");
-              setHandleMaterial("Metal");
-            }}
-          />
-          <img
-            src={"/FabricLeather/FabricLeatherBuffaloRustic001_COL_VAR1_1K_mono_my.jpg"}
-            className={selectedHandleMaterial === "Leather" ? 'buttonColor buttonColorSelected' : 'buttonColor'}
-            width={30}
-            onClick={() => {
-              setSelectedHandleMaterial("Leather");
-              setHandleMaterial("Leather");
-            }}
-          />
-          <img
-            src={"/FabricPlain/FabricPlainGreyFlat015_COL_1K.jpg"}
-            className={selectedHandleMaterial === "Fabric" ? 'buttonColor buttonColorSelected' : 'buttonColor'}
-            width={30}
-            onClick={() => {
-              setSelectedHandleMaterial("Fabric");
-              setHandleMaterial("Fabric");
-            }}
-          />
-        </div>
-
-
-        {/* 
-        <div className="mb-3 d-flex align-items-center p-3">
-          <label
-            htmlFor="formPlaintextWidth"
-            className="me-3"
-            style={{ flex: "0 0 40%" }}
-          >
-            Frame Material
+            Frame Price:
           </label>
           <div style={{ flex: "0 0 50%" }}>
-            <input
-              id="material"
-              type="file"
-              className="form-control"
-              value={frameMaterial}
-              onChange={(e) => { 
-                setFrameMaterial(e.target.value);
-              }}
-            />
+            {price.Frame}KD
           </div>
         </div>
 
         <div className="mb-3 d-flex align-items-center p-3">
           <label
             htmlFor="formPlaintextWidth"
-            className="me-3"
+            className="m-6"
             style={{ flex: "0 0 40%" }}
           >
-            Door Material
+            Door Price:
           </label>
           <div style={{ flex: "0 0 50%" }}>
-            <input
-              id="material"
-              type="file"
-              className="form-control"
-              value={doorMaterial}
-              onChange={(e) => {
-                setDoorMaterial(e.target.value);             
-               }}
-            />
+            {price.Door}KD
           </div>
         </div>
 
         <div className="mb-3 d-flex align-items-center p-3">
           <label
             htmlFor="formPlaintextWidth"
-            className="me-3"
+            className="m-6"
             style={{ flex: "0 0 40%" }}
           >
-            Handle Material
+            Handle Price:
           </label>
           <div style={{ flex: "0 0 50%" }}>
-            <input
-              id="material"
-              type="file"
-              className="form-control"
-              value={handleMaterial}
-              onChange={(e) => {
-                console.log(e.target.value)
-                setHandleMaterial(e.target.value);             
-              }}
-            />
+            {price.Handle}KD
           </div>
-        </div> */}
+        </div>
 
+        <div className="mb-3 d-flex align-items-center p-3">
+          <label
+            htmlFor="formPlaintextWidth"
+            className="m-6"
+            style={{ flex: "0 0 40%" }}
+          >
+            Drawer Price:
+          </label>
+          <div style={{ flex: "0 0 50%" }}>
+            {price.Drawer}KD
+          </div>
+        </div>
+
+        <div className="mb-3 d-flex align-items-center p-3">
+          <label
+            htmlFor="formPlaintextWidth"
+            className="m-6"
+            style={{ flex: "0 0 40%" }}
+          >
+            Shelf Price:
+          </label>
+          <div style={{ flex: "0 0 50%" }}>
+            {price.Shelf}KD
+          </div>
+        </div>
+
+        <div className="mb-3 d-flex align-items-center p-3">
+          <label
+            htmlFor="formPlaintextWidth"
+            className="m-6"
+            style={{ flex: "0 0 40%" }}
+          >
+            Hang Price:
+          </label>
+          <div style={{ flex: "0 0 50%" }}>
+            {price.Hang}KD
+          </div>
+        </div>
+
+        <div className="mb-3 d-flex align-items-center p-3">
+          <label
+            htmlFor="formPlaintextWidth"
+            className="m-6"
+            style={{ flex: "0 0 40%" }}
+          >
+            Total Price:
+          </label>
+          <div style={{ flex: "0 0 50%" }}>
+            <h4>{price.Frame + price.Door + price.Handle + price.Drawer + price.Shelf + price.Hang}KD</h4>
+          </div>
+        </div>
       </Form>
     </div>
   );

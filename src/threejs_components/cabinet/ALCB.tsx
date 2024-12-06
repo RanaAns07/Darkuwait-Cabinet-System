@@ -1,81 +1,167 @@
-import React, { useRef } from "react";
-import { useGLTF, useTexture } from "@react-three/drei";
-import { ColorRepresentation, MirroredRepeatWrapping } from "three";
-import { RepeatWrapping } from "three";
-import { WrapAroundEnding } from "three";
-import { MeshStandardMaterial } from "three";
-import { useProductStore } from "../../store";
-// import { Cabinet1 } from './cabinets/Cabinet1'
-function WoodMaterial() {
-  const woodTexture = useTexture({
-    normalMap: "./Wood/Wood005_2K_NormalGL.jpg",
-    roughnessMap: "./Wood/Wood005_2K_Roughness.png",
-    map: "./Wood/Wood005_2K_Color.jpg",
-  });
-  return <meshStandardMaterial {...woodTexture} />;
+import { Gltf, useTexture } from '@react-three/drei';
+import { useThree } from '@react-three/fiber';
+import { useEffect, useRef, useState } from 'react';
+import { Ground } from '../ground/Ground';
+import { Mesh, Raycaster, Vector2, MeshPhysicalMaterial, Vector3, MeshStandardMaterial, Color } from 'three';
+import { gsap } from "gsap"
+import { useProductStore } from '../../store';
+function MetalMaterial() {
+  return <meshStandardMaterial color={"white"} roughness={0.3} metalness={1} />;
 }
-
-function LeatherMaterial() {
-  const leatherTexture = useTexture({
-    normalMap: "./FabricLeather/FabricLeatherBuffaloRustic001_NRM_1K.jpg",
-    roughnessMap:
-      "./FabricLeather/FabricLeatherBuffaloRustic001_roughness_1K.jpg",
-    map: "./FabricLeather/FabricLeatherBuffaloRustic001_COL_VAR1_1K_mono_my.jpg",
-  });
-  return (
-    <meshStandardMaterial
-      {...leatherTexture}
-      // color={color}
-      metalness={0}
-      roughness={0.7}
-    />
-  );
-}
-
-function FabricMaterial() {
+export function Model(props: any) {
+  const [mesh, setMesh] = useState<Mesh | null>(null);
+  const droppedModel = useProductStore((select) => select.droppedModel);
+  const setSeletedMesh = useProductStore((select) => select.setSeletedMesh);
+  const setSelectedMaterial = useProductStore((select) => select.setSelectedMaterial);
+  const selectedMaterial: any = useProductStore((select) => select.selectedMaterial);
+  const width = useProductStore((select) => select.width);
+  const height = useProductStore((select) => select.height);
+  const depth = useProductStore((select) => select.depth);
   const fabricTexture = useTexture({
     normalMap: "./FabricPlain/FabricPlainGreyFlat015_NRM_1K.png",
     map: "./FabricPlain/FabricPlainGreyFlat015_COL_1K.jpg",
   });
 
-  return (
-    <meshStandardMaterial
-      {...fabricTexture}
-      // color={color}
-      metalness={0}
-      roughness={0.9}
-    />
-  );
-}
+  const atlasMaterial = new MeshStandardMaterial
+    ({
+      ...fabricTexture,
+      metalness: 0,
+      roughness: 0.9,
+    });
 
-function MetalMaterial() {
-  return <meshStandardMaterial color={"white"} roughness={0.3} metalness={1} />;
-}
-
-export function Model(props: any) {
-  // values taken from Zustand global store
-  const color = useProductStore((state) => state.color);
-  const doorMaterial = useProductStore((select) => select.doorMaterial);
-  const frameMaterial = useProductStore((select) => select.frameMaterial);
-  const handleMaterial = useProductStore((select) => select.handleMaterial);
-  const droppedModel = useProductStore((select) => select.droppedModel);
-  const width = useProductStore((select) => select.width);
-  const height = useProductStore((select) => select.height);
-  const depth = useProductStore((select) => select.depth);
-  let nodes: any = null, materials: any = null
-  if (droppedModel) {
-    const gltf: any = useGLTF(`/models/cabinets/${droppedModel}.glb`);
-    ({ nodes, materials } = gltf);
+  const woodTexture = useTexture({
+    normalMap: "./Wood/Wood005_2K_NormalGL.jpg",
+    roughnessMap: "./Wood/Wood005_2K_Roughness.png",
+    map: "./Wood/Wood005_2K_Color.jpg",
   }
-  console.log(frameMaterial, doorMaterial, handleMaterial)
+  );
+
+  const eaggerMaterial = new MeshStandardMaterial
+    ({
+      ...woodTexture
+    });
+
+  const leatherTexture = useTexture({
+    normalMap: "./FabricLeather/FabricLeatherBuffaloRustic001_NRM_1K.jpg",
+    roughnessMap:
+      "./FabricLeather/FabricLeatherBuffaloRustic001_roughness_1K.jpg",
+    map: "./FabricLeather/FabricLeatherBuffaloRustic001_COL_VAR1_1K_mono_my.jpg",
+  }
+  );
+
+  const cleafMaterial = new MeshPhysicalMaterial
+    ({
+      ...leatherTexture,
+      color: "white", roughness: 0.3, metalness: 1
+    });
+
+  const glassMaterial = new MeshPhysicalMaterial({
+    metalness: .9,
+    roughness: .05,
+    envMapIntensity: 0.9,
+    clearcoat: 1,
+    transparent: true,
+    opacity: .5,
+    reflectivity: 0.2,
+    ior: 0.9,
+  })
+
+  useEffect(() => {
+    switch (selectedMaterial) {
+      case "Atlas":
+        mesh ? mesh.material = atlasMaterial : null; break;
+      case "Eagger":
+        mesh ? mesh.material = eaggerMaterial : null; break;
+      case "Cleaf":
+        mesh ? mesh.material = cleafMaterial : null; break;
+      case "Glass":
+        mesh ? mesh.material = glassMaterial : null; break;
+      default: break;
+    }
+    setMesh(mesh)
+  }, [selectedMaterial])
+  const { scene, camera } = useThree();
+  const raycaster = useRef(new Raycaster());
+  const mouse = useRef(new Vector2());
+
+  const moveCameraToMesh = (mesh: { getWorldPosition: (arg0: Vector3) => void; }, name: any, raycastPoint: any) => {
+    const targetPosition = raycastPoint;
+    gsap.to(camera.position, {
+      x: targetPosition.x - 2,
+      y: targetPosition.y,
+      z: targetPosition.z,
+      duration: 1.5,
+      onUpdate: () => camera.lookAt(targetPosition.x, targetPosition.y - 1, targetPosition.z),
+    })
+  }
+
+  const handleRaycastPointer = (event: any) => {
+    event.stopPropagation();
+    mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
+    mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    raycaster.current.setFromCamera(mouse.current, camera);
+    const intersects = raycaster.current.intersectObjects(scene.children, true);
+    if (intersects.length > 0) {
+      if (intersects[0].object.name === "") {
+        setSeletedMesh("null");
+        setSelectedMaterial("")
+        gsap.to(camera.position, {
+          x: - 6,
+          y: + 2,
+          z: -2,
+          duration: 0.5,
+          onUpdate: () => camera.lookAt(0, 0, 0),
+        })
+        return;
+      }
+      const targetObject: any = intersects[0].object;
+      setSeletedMesh(targetObject.name);
+      setMesh(targetObject);
+      moveCameraToMesh(intersects[0].object, intersects[0].object.name, intersects[0].point);
+    } else {
+      setSeletedMesh('undefined');
+      console.log("No mesh intersected.");
+    }
+  };
+
+  const handleRaycastPointerHover = (event: any) => {
+    event.stopPropagation();
+    mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
+    mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    raycaster.current.setFromCamera(mouse.current, camera);
+    const intersects = raycaster.current.intersectObjects(scene.children, true);
+    if (intersects.length > 0) {
+      const targetObj: any = intersects[0].object;
+      if (targetObj.parent.parent.name === "rightModel" || targetObj.parent.parent.name === "leftModel") {
+        targetObj.material = targetObj.material.clone();
+        targetObj.material.color = new Color("red")
+      }
+    }
+  }
+  const handleRaycastPointerOut = (event: any) => {
+    event.stopPropagation();
+    mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
+    mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    raycaster.current.setFromCamera(mouse.current, camera);
+    const intersects = raycaster.current.intersectObjects(scene.children, true);
+    if (intersects.length > 0) {
+      const targetObj: any = intersects[0].object;
+      if (targetObj.parent.parent.name === "rightModel" || targetObj.parent.parent.name === "leftModel")
+        targetObj.material.color = new Color("white")
+    }
+  }
+
   return (
     <group
       {...props}
       dispose={null}
       position={[0, 0.015, 0]}
       rotation={[0, Math.PI / 2, 0]}
+      onDoubleClick={handleRaycastPointer}
+      onPointerEnter={handleRaycastPointerHover}
+      onPointerOut={handleRaycastPointerOut}
     >
-      {/* Wall */}
+      <Ground />
       <mesh position={[0.5, 0, 0.5]} castShadow>
         <boxGeometry args={[8, 8, 0.1]} />
         <MetalMaterial />
@@ -88,41 +174,20 @@ export function Model(props: any) {
         <boxGeometry args={[8, 8, 0.1]} />
         <MetalMaterial />
       </mesh>
-
-      {/* Box model */}
-      {/* <Cabinet1 matrix = {[2,5,3]}/> */}
-
       {
-        droppedModel ? (
-          // <primitive
-          //   object={gltf.scene}
-          //   scale={[width / 50, height / 50, depth / 50]}
-          // />
-
-          Object.keys(nodes).map((key) => {
-            const node = nodes[key];
-            // Ensure it's a mesh
-            if (node.isMesh) {console.log(key)
-              return (
-                <mesh key={key} geometry={node.geometry} rotation={node.rotation} scale={[node.scale.x * width / 100, node.scale.y * depth / 60, node.scale.z * height / 240]} >
-                  {/* Dynamically modify material */}
-                  {key === "Door" ?
-                    (
-                      doorMaterial === 'Wood' ? <WoodMaterial /> : doorMaterial === 'Metal' ? <MetalMaterial /> : doorMaterial === 'Leather' ? <LeatherMaterial /> : <FabricMaterial />
-                    )
-                    : key === "Frame" ? (
-                      frameMaterial === 'Wood' ? <WoodMaterial /> : frameMaterial === 'Metal' ? <MetalMaterial /> : frameMaterial === 'Leather' ? <LeatherMaterial /> : <FabricMaterial />
-                    ) : (
-                      handleMaterial === 'Wood' ? <WoodMaterial /> : handleMaterial === 'Metal' ? <MetalMaterial /> : handleMaterial === 'Leather' ? <LeatherMaterial /> : <FabricMaterial />
-                    )}
-                </mesh>
-              );
-            }
-
-            return null;
-          })
-        ) : null
+        droppedModel[0] ?
+          (
+            <group name={"leftModel"}>
+              <Gltf src={`/models/cabinets/${droppedModel[0]}.glb`} position={[2, 0, 0]} scale={[width / 100, height / 240, depth / 60]} />
+            </group>) : null
+      }
+      {
+        droppedModel[1] ?
+          <group name={"rightModel"}>
+            <Gltf src={`/models/cabinets/${droppedModel[1]}.glb`} position={[-2, 0, 0]} scale={[width / 100, height / 240, depth / 60]} />
+          </group> : null
       }
     </group>
   );
 }
+

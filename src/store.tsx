@@ -2,12 +2,44 @@ import { create } from "zustand";
 // export type DoorMaterial = "Fabric" | "Leather" | "LeatherMaterial" | "FabricMaterial";
 export type FrameMaterial = "Atlas" | "Eagger" | "Cleaf" | "Glass";
 export type Price = {
-  Frame: number,
-  Door: number,
-  Handle: number,
-  Drawer: number,
-  Shelf: number,
-  Hang: number,
+  categories: [
+    {
+      category: "Atlas",
+      components: {
+        doors: number,
+        frame: number,
+        shelves: number,
+        drawers: number
+      }
+    },
+    {
+      category: "Eagger",
+      components: {
+        doors: number,
+        frame: number,
+        shelves: number,
+        drawers: number
+      }
+    },
+    {
+      category: "Cleaf",
+      components: {
+        doors: number,
+        frame: number,
+        shelves: number,
+        drawers: number
+      }
+    },
+    {
+      category: "Glass",
+      components: {
+        doors: number,
+        frame: number,
+        shelves: number,
+        drawers: number
+      }
+    },
+  ]
 }
 interface ConfiguratorState {
   width: number;
@@ -42,12 +74,44 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   draggedModel: "",
   droppedModel: [],
   price: {
-    Frame: 0,
-    Door: 0,
-    Handle: 0,
-    Drawer: 0,
-    Shelf: 0,
-    Hang: 0
+    categories: [
+      {
+        category: "Atlas",
+        components: {
+          doors: 0,
+          frame: 0,
+          shelves: 0,
+          drawers: 0
+        }
+      },
+      {
+        category: "Eagger",
+        components: {
+          doors: 0,
+          frame: 0,
+          shelves: 0,
+          drawers: 0
+        }
+      },
+      {
+        category: "Cleaf",
+        components: {
+          doors: 0,
+          frame: 0,
+          shelves: 0,
+          drawers: 0
+        }
+      },
+      {
+        category: "Glass",
+        components: {
+          doors: 0,
+          frame: 0,
+          shelves: 0,
+          drawers: 0
+        }
+      },
+    ]
   },
   isOrbitState: false,
   selectedMesh: "null",

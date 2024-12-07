@@ -1,4 +1,4 @@
-import { Gltf, useTexture } from '@react-three/drei';
+import { Gltf, useGLTF, useTexture } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import { Ground } from '../ground/Ground';
@@ -17,6 +17,7 @@ export function Model(props: any) {
   const width = useProductStore((select) => select.width);
   const height = useProductStore((select) => select.height);
   const depth = useProductStore((select) => select.depth);
+  const room = useGLTF(`/models/room/room4.glb`)
   const fabricTexture = useTexture({
     normalMap: "./FabricPlain/FabricPlainGreyFlat015_NRM_1K.png",
     map: "./FabricPlain/FabricPlainGreyFlat015_COL_1K.jpg",
@@ -38,7 +39,10 @@ export function Model(props: any) {
 
   const eaggerMaterial = new MeshStandardMaterial
     ({
-      ...woodTexture
+      ...woodTexture,
+      roughness: 0.7,
+      metalness: 0.3,
+      emissive: "black",
     });
 
   const leatherTexture = useTexture({
@@ -52,18 +56,21 @@ export function Model(props: any) {
   const cleafMaterial = new MeshPhysicalMaterial
     ({
       ...leatherTexture,
-      color: "white", roughness: 0.3, metalness: 1
+      color: "", roughness: 0.3, metalness: 1
     });
 
   const glassMaterial = new MeshPhysicalMaterial({
     metalness: .9,
-    roughness: .05,
+    roughness: .9,
     envMapIntensity: 0.9,
-    clearcoat: 1,
+    clearcoat: 0.1,
     transparent: true,
     opacity: .5,
     reflectivity: 0.2,
-    ior: 0.9,
+    ior: 12,
+    thickness: 13,
+    color: "#a1dff0"
+    // transmission:0.01
   })
 
   useEffect(() => {
@@ -90,7 +97,7 @@ export function Model(props: any) {
       x: targetPosition.x - 2,
       y: targetPosition.y,
       z: targetPosition.z,
-      duration: 1.5,
+      duration: 1,
       onUpdate: () => camera.lookAt(targetPosition.x, targetPosition.y - 1, targetPosition.z),
     })
   }
@@ -102,19 +109,19 @@ export function Model(props: any) {
     raycaster.current.setFromCamera(mouse.current, camera);
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     if (intersects.length > 0) {
-      if (intersects[0].object.name === "") {
+      setSelectedMaterial("")
+      const targetObject: any = intersects[0].object;
+      if (targetObject.parent.parent.name !== "rightModel" && targetObject.parent.parent.name !== "leftModel") {
         setSeletedMesh("null");
-        setSelectedMaterial("")
         gsap.to(camera.position, {
-          x: - 6,
-          y: + 2,
-          z: -2,
-          duration: 0.5,
+          x: -5,
+          y: 1.5,
+          z: 0,
+          duration: 1,
           onUpdate: () => camera.lookAt(0, 0, 0),
         })
         return;
       }
-      const targetObject: any = intersects[0].object;
       setSeletedMesh(targetObject.name);
       setMesh(targetObject);
       moveCameraToMesh(intersects[0].object, intersects[0].object.name, intersects[0].point);
@@ -132,7 +139,7 @@ export function Model(props: any) {
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     if (intersects.length > 0) {
       const targetObj: any = intersects[0].object;
-      if (targetObj.parent.parent.name === "rightModel" || targetObj.parent.parent.name === "leftModel") {
+      if ((targetObj.parent.parent.name === "rightModel" || targetObj.parent.parent.name === "leftModel") && props.orbitControlState === false) {
         targetObj.material = targetObj.material.clone();
         targetObj.material.color = new Color("red")
       }
@@ -155,13 +162,14 @@ export function Model(props: any) {
     <group
       {...props}
       dispose={null}
+
       position={[0, 0.015, 0]}
       rotation={[0, Math.PI / 2, 0]}
       onDoubleClick={handleRaycastPointer}
       onPointerEnter={handleRaycastPointerHover}
-      onPointerOut={handleRaycastPointerOut}
+      onPointerLeave={handleRaycastPointerOut}
     >
-      <Ground />
+      {/* <Ground />
       <mesh position={[0.5, 0, 0.5]} castShadow>
         <boxGeometry args={[8, 8, 0.1]} />
         <MetalMaterial />
@@ -173,7 +181,8 @@ export function Model(props: any) {
       <mesh position={[-3.2, 0, -3.5]} rotation={[0, 1.5, 0]} castShadow>
         <boxGeometry args={[8, 8, 0.1]} />
         <MetalMaterial />
-      </mesh>
+      </mesh> */}
+      <primitive object={room.scene} />
       {
         droppedModel[0] ?
           (

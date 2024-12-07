@@ -5,6 +5,22 @@ const BottomBar = (props: any) => {
   const setSelectedMaterial = useProductStore((select) => select.setSelectedMaterial);
   const price = useProductStore((select) => select.price);
   const setPrice = useProductStore((select) => select.setPrice);
+  
+  const setPiceFormat = (material: string, object: string) => {
+    for (let i = 0; i < price.categories.length; i++) {
+      if (material === price.categories[i].category) {
+        if (object === "Door") 
+          price.categories[i].components.doors++;
+        if (object === "Frame") 
+          price.categories[i].components.frame++;
+        if (object === "Shelf") 
+          price.categories[i].components.shelves++;
+        if (object === "Drawer") 
+          price.categories[i].components.drawers++;
+      }
+    }
+    setPrice(price);
+  }
   const RenderButtons: any = () => {
     return (
       <div className="col ml-3" style={{ display: "flex", justifyContent: "space-around" }} >
@@ -15,7 +31,8 @@ const BottomBar = (props: any) => {
           onClick={() => {
             setSelectedMaterial("Atlas");
             const temp: any = objectPrice;
-            setPrice({ ...price, [props.selectedMesh]: temp[props.selectedMesh].price.atlas });
+            // setPrice({ ...price, [props.selectedMesh]: temp[props.selectedMesh].price.atlas });
+            setPiceFormat
           }}
         />
         <img
@@ -25,7 +42,8 @@ const BottomBar = (props: any) => {
           onClick={() => {
             const temp: any = objectPrice;
             setSelectedMaterial("Eagger");
-            setPrice({ ...price, [props.selectedMesh]: temp[props.selectedMesh].price.eagger });
+            // setPrice({ ...price, [props.selectedMesh]: temp[props.selectedMesh].price.eagger });
+            setPiceFormat
           }}
         />
         <img
@@ -35,7 +53,8 @@ const BottomBar = (props: any) => {
           onClick={() => {
             const temp: any = objectPrice;
             setSelectedMaterial("Cleaf");
-            setPrice({ ...price, [props.selectedMesh]: temp[props.selectedMesh].price.cleaf });
+            // setPrice({ ...price, [props.selectedMesh]: temp[props.selectedMesh].price.cleaf });
+            setPiceFormat
           }}
         />
         < img
@@ -45,7 +64,8 @@ const BottomBar = (props: any) => {
           onClick={() => {
             const temp: any = objectPrice;
             setSelectedMaterial("Glass");
-            setPrice({ ...price, [props.selectedMesh]: temp[props.selectedMesh].price.glass });
+            // setPrice({ ...price, [props.selectedMesh]: temp[props.selectedMesh].price.glass });
+            setPiceFormat
           }}
         />
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, Suspense, useRef } from "react";
+import { useEffect, Suspense, useRef, useState } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
@@ -19,6 +19,7 @@ const Scene = () => {
   const setSeletedMesh = useProductStore((select) => select.setSeletedMesh);
   const setPrice = useProductStore((select) => select.setPrice);
   const draggedModel = useProductStore((select) => select.draggedModel);
+  const [orbitControlState, setOrbitControlState] = useState(false);
   const handleDrop = (event: any) => {
     event.preventDefault();
     mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
@@ -30,14 +31,14 @@ const Scene = () => {
         setWidth(100);
         setHeight(240);
         setDepth(60);
-        setPrice({
-          Frame: objectPrice.Frame.price.eagger,
-          Door: objectPrice.Door.price.eagger,
-          Handle: objectPrice.Handle.price.eagger,
-          Drawer: objectPrice.Drawer.price.eagger,
-          Shelf: objectPrice.Shelf.price.eagger,
-          Hang: objectPrice.Hang.price.eagger,
-        });
+        // setPrice({
+        //   Frame: objectPrice.Frame.price.eagger,
+        //   Door: objectPrice.Door.price.eagger,
+        //   Handle: objectPrice.Handle.price.eagger,
+        //   Drawer: objectPrice.Drawer.price.eagger,
+        //   Shelf: objectPrice.Shelf.price.eagger,
+        //   Hang: objectPrice.Hang.price.eagger,
+        // });
         intersects[0].point.z <= 0 ? (setDroppedModel([draggedModel, droppedModel[1]])) : setDroppedModel([droppedModel[0], draggedModel]);
         return;
       } else {
@@ -61,29 +62,20 @@ const Scene = () => {
 
   return (
     <>
-      <OrbitControls target={[5, 0.35, 0]} maxPolarAngle={1.45} />
-      <PerspectiveCamera makeDefault fov={50} position={[-5, 1, -3]} />
-      <color args={[0, 0, 0]} attach="background" />
+      <OrbitControls target={[5, 0, 0]} makeDefault maxPolarAngle={1.5} minPolarAngle={1.3} minAzimuthAngle={-1.8} maxAzimuthAngle={-1} enableDamping={true} dampingFactor={0.05} zoomSpeed={0.2} maxDistance={10.3} minDistance={1} onStart={() => setOrbitControlState(true)} onEnd={() => setOrbitControlState(false)} />
+      <PerspectiveCamera makeDefault fov={50} position={[-5, 1, 0]} />
+      <color args={[117/255, 121/255, 129/255]} attach="background" />
       <spotLight
         color={[0.8, 0.8, 0.8]}
         intensity={2}
-        angle={1}
-        penumbra={0.5}
-        position={[5, 5, 0]}
-        castShadow
-        shadow-bias={-0.0001}
-      />
-      <spotLight
-        color={[0.8, 0.8, 0.8]}
-        intensity={3}
-        angle={1}
+        angle={1.5}
         penumbra={0.5}
         position={[-5, 4, 0]}
         castShadow
         shadow-bias={-0.0001}
       />
       <Suspense fallback={<Loader />}>
-        <Model />
+        <Model orbitControlState={orbitControlState} />
       </Suspense>
     </>
   );

@@ -24,7 +24,7 @@ function Sidebar() {
   };
   return (
     <>
-      <Accordion data-bs-theme={"light"} defaultActiveKey="0">
+      <Accordion data-bs-theme={"dark"} defaultActiveKey="0">
         <Accordion.Item eventKey="0">
           <Accordion.Header>Cabinet models</Accordion.Header>
           <Accordion.Body>

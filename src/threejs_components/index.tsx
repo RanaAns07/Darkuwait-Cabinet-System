@@ -17,7 +17,6 @@ const Scene = () => {
   const setHeight = useProductStore((select) => select.setHeight);
   const setDepth = useProductStore((select) => select.setDepth);
   const setSeletedMesh = useProductStore((select) => select.setSeletedMesh);
-  const setPrice = useProductStore((select) => select.setPrice);
   const draggedModel = useProductStore((select) => select.draggedModel);
   const [orbitControlState, setOrbitControlState] = useState(false);
   const handleDrop = (event: any) => {
@@ -68,11 +67,11 @@ const Scene = () => {
         target={[5, 0, 0]}
         makeDefault
         maxPolarAngle={1.5}
-        minPolarAngle={1.3}
-        // minAzimuthAngle={-1.8}
-        // maxAzimuthAngle={-1}
-        // enableDamping={true}
-        // dampingFactor={0.05}
+        minPolarAngle={1.35}
+        minAzimuthAngle={-1.9}
+        maxAzimuthAngle={-1.3}
+        enableDamping={true}
+        dampingFactor={0.05}
         // zoomSpeed={0.2}
         // maxDistance={10.3}
         // minDistance={1}

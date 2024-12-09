@@ -7,9 +7,9 @@ const BottomBar = (props: any) => {
   );
   const price = useProductStore((select) => select.price);
   const setPrice = useProductStore((select) => select.setPrice);
-  const isclickedMaterialCategory = useProductStore(
-    (select) => select.isclickedMaterialCategory
-  );
+  const setIsSelectedMaterial = useProductStore((select) => select.setIsSelectedMaterial);
+  const isSelectedMaterial = useProductStore((select) => select.isSelectedMaterial);
+  const isclickedMaterialCategory = useProductStore((select) => select.isclickedMaterialCategory);
   const setIsclickedMaterialCategory = useProductStore(
     (select) => select.setIsclickedMaterialCategory
   );
@@ -55,13 +55,13 @@ const BottomBar = (props: any) => {
       >
         {isclickedMaterialCategory !== "" &&
           [...Array(3)].map((item, index) => {
-            console.log(
-              item,
-              index,
-              `/texture/${isclickedMaterialCategory}/${isclickedMaterialCategory} (${
-                index + 1
-              }).jpg`
-            );
+            // console.log(
+            //   item,
+            //   index,
+            //   `/texture/${isclickedMaterialCategory}/${isclickedMaterialCategory} (${
+            //     index + 1
+            //   }).jpg`
+            // );
             return (
               <div>
                 <img
@@ -81,15 +81,16 @@ const BottomBar = (props: any) => {
                       `${isclickedMaterialCategory} (${index + 1})`
                     );
                     const temp: any = objectPrice;
-                    setPrice({
-                      ...price,
-                      [props.selectedMesh]:
-                        temp[props.selectedMesh].price.atlas,
-                    });
+                    // setPrice({
+                    //   ...price,
+                    //   [props.selectedMesh]:
+                    //     temp[props.selectedMesh].price.atlas,
+                    // });
                     setPriceFormat(
                       selectedMaterial.replace(/[^a-zA-Z]/g, ""),
                       selectedMesh
                     );
+                    setIsSelectedMaterial(!isSelectedMaterial)
                   }}
                 />
               </div>
@@ -165,7 +166,7 @@ const BottomBar = (props: any) => {
         <h2>{props.selectedMesh}</h2>
         {isclickedMaterialCategory !== "" && (
           <div onClick={() => setIsclickedMaterialCategory("")}>
-            <img src={"/image/icon/icon1.png"} width={30} />
+            <img src={"/image/icon/bottomBarIcon.png"} width={30} style={{cursor:"pointer"}}/>
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
 import { Col, Form, Row } from "react-bootstrap";
 import { FrameMaterial, useProductStore } from "../store";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getPrice } from "../api/priceApi";
 const availableColors = [
   "#151515",
@@ -18,6 +18,7 @@ export function Configurator() {
   const depth = useProductStore((select) => select.depth);
   const setDepth = useProductStore((select) => select.setDepth);
   const price = useProductStore((select) => select.price);
+  const isSelectedMaterial = useProductStore((select) => select.isSelectedMaterial);
   const [computedPrice, setComputedPrice]: any = useState({
     A: {
       prices: {
@@ -57,94 +58,72 @@ export function Configurator() {
     },
     total: 0,
   });
-  // function computePrice(event: MouseEvent<HTMLButtonElement, MouseEvent>): void {
-  //   throw new Error("Function not implemented.");
-  // }
+  const fetchPrice = async () => {
+    const predictedPrice = await getPrice(price);
+    predictedPrice && setComputedPrice(predictedPrice);
+  }
+
+  useEffect(() => {
+    console.log("executed!");
+    fetchPrice();
+  }, [isSelectedMaterial])
 
   return (
     <div className="overlay">
-      <Form>
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <img src="./image/logo/logo.png" height={"70px"} />
+      </div>
+      <hr style={{ border: "2px solid #2c4d54" }} />
+      <Form style={{ fontSize: "14px", color: "#2c4d54", fontWeight: "bold" }}>
         <div className="mb-3 d-flex align-items-center p-3">
-          <label
-            htmlFor="formPlaintextWidth"
-            className="me-3"
+          <Form.Label style={{ flex: "0 0 60%" }}>Width: {width}cm</Form.Label>
+          <Form.Range step={5}
+            min={80}
+            max={120}
             style={{ flex: "0 0 40%" }}
-          >
-            Width: {width}cm
-          </label>
-          <div style={{ flex: "0 0 50%" }}>
-            <input
-              id="formPlaintextWidth"
-              type="range"
-              step={5}
-              min={80}
-              max={120}
-              className="form-control"
-              value={width}
-              onChange={(e) => {
-                setWidth(Number(e.target.value));
-              }}
-            />
-          </div>
+            value={width}
+            onChange={(e) => {
+              setWidth(Number(e.target.value));
+            }} />
+
+        </div>
+
+        <div className="mb-3 d-flex align-items-center p-3" style={{width:"300px"}}>
+          <Form.Label style={{ flex: "0 0 60%" }}>Height: {height}cm</Form.Label>
+          <Form.Range step={5}
+            min={220}
+            max={260} style={{ flex: "0 0 40%" }}
+            value={height}
+            onChange={(e) => {
+              setHeight(Number(e.target.value));
+            }} />
         </div>
 
         <div className="mb-3 d-flex align-items-center p-3">
-          <label
-            htmlFor="formPlaintextWidth"
-            className="me-3"
-            style={{ flex: "0 0 40%" }}
-          >
-            Height: {height}cm
-          </label>
-          <div style={{ flex: "0 0 50%" }}>
-            <input
-              id="formPlaintextWidth"
-              type="range"
-              step={5}
-              min={220}
-              max={260}
-              className="form-control"
-              value={height}
-              onChange={(e) => {
-                setHeight(Number(e.target.value));
-              }}
-            />
-          </div>
-        </div>
+          
 
-        <div className="mb-3 d-flex align-items-center p-3">
-          <label
-            htmlFor="formPlaintextWidth"
-            className="me-3"
+          <Form.Label style={{ flex: "0 0 60%" }}>Depth: {depth}cm</Form.Label>
+          <Form.Range step={5}
+            min={50}
+            max={70}
             style={{ flex: "0 0 40%" }}
-          >
-            Depth: {depth}cm
-          </label>
-          <div style={{ flex: "0 0 50%" }}>
-            <input
-              id="formPlaintextWidth"
-              type="range"
-              step={5}
-              min={50}
-              max={70}
-              className="form-control"
-              value={depth}
-              onChange={(e) => {
-                setDepth(Number(e.target.value));
-              }}
-            />
-          </div>
+            value={depth}
+            onChange={(e) => {
+              setDepth(Number(e.target.value));
+            }} />
+
+
         </div>
-        <br />
+        <hr style={{ border: "1px solid #2c4d54" }} />
         <div className="mb-3 d-flex align-items-center p-3">
           <label
             htmlFor="formPlaintextWidth"
             className="m-6"
-            style={{ flex: "0 0 40%" }}
+            style={{ flex: "0 0 60%" }}
           >
             Frame Price:
           </label>
-          <div style={{ flex: "0 0 50%" }}>
+          <div style={{ flex: "0 0 40%" }}>
             {(computedPrice?.A?.prices?.frame || 0) +
               (computedPrice?.B?.prices?.frame || 0) +
               (computedPrice?.C?.prices?.frame || 0) +
@@ -157,11 +136,11 @@ export function Configurator() {
           <label
             htmlFor="formPlaintextWidth"
             className="m-6"
-            style={{ flex: "0 0 40%" }}
+            style={{ flex: "0 0 60%" }}
           >
             Door Price:
           </label>
-          <div style={{ flex: "0 0 50%" }}>
+          <div style={{ flex: "0 0 40%" }}>
             {(computedPrice?.A?.prices?.doors || 0) +
               (computedPrice?.B?.prices?.doors || 0) +
               (computedPrice?.C?.prices?.doors || 0) +
@@ -170,28 +149,15 @@ export function Configurator() {
           </div>
         </div>
 
-        {/* <div className="mb-3 d-flex align-items-center p-3">
-          <label
-            htmlFor="formPlaintextWidth"
-            className="m-6"
-            style={{ flex: "0 0 40%" }}
-          >
-            Handle Price:
-          </label>
-          <div style={{ flex: "0 0 50%" }}>
-            {(computedPrice?.A?.prices?.drawers || 0).handle + (computedPrice?.B?.prices?.drawers || 0).handle + (computedPrice?.C?.prices?.drawers || 0).handle + (computedPrice?.D?.prices?.drawers || 0).handle }KD
-          </div>
-        </div> */}
-
         <div className="mb-3 d-flex align-items-center p-3">
           <label
             htmlFor="formPlaintextWidth"
             className="m-6"
-            style={{ flex: "0 0 40%" }}
+            style={{ flex: "0 0 60%" }}
           >
             Drawer Price:
           </label>
-          <div style={{ flex: "0 0 50%" }}>
+          <div style={{ flex: "0 0 40%" }}>
             {(computedPrice?.A?.prices?.drawers || 0) +
               (computedPrice?.B?.prices?.drawers || 0) +
               (computedPrice?.C?.prices?.drawers || 0) +
@@ -204,11 +170,11 @@ export function Configurator() {
           <label
             htmlFor="formPlaintextWidth"
             className="m-6"
-            style={{ flex: "0 0 40%" }}
+            style={{ flex: "0 0 60%" }}
           >
             Shelf Price:
           </label>
-          <div style={{ flex: "0 0 50%" }}>
+          <div style={{ flex: "0 0 40%" }}>
             {(computedPrice?.A?.prices?.shelves || 0) +
               (computedPrice?.B?.prices?.shelves || 0) +
               (computedPrice?.C?.prices?.shelves || 0) +
@@ -216,42 +182,16 @@ export function Configurator() {
             KD
           </div>
         </div>
-        {/* 
-        <div className="mb-3 d-flex align-items-center p-3">
-          <label
-            htmlFor="formPlaintextWidth"
-            className="m-6"
-            style={{ flex: "0 0 40%" }}
-          >
-            Hang Price:
-          </label>
-          <div style={{ flex: "0 0 50%" }}>
-            {price.Hang}KD
-          </div>
-        </div> */}
 
         <div className="mb-3 d-flex align-items-center p-3">
           <label
             htmlFor="formPlaintextWidth"
             className="m-6"
-            style={{ flex: "0 0 40%" }}
+            style={{ flex: "0 0 60%" }}
           >
             Total Price:
           </label>
-          <div style={{ flex: "0 0 50%" }}>{computedPrice.total}KD</div>
-        </div>
-
-        <div className="mb-3 d-flex align-items-center p-3">
-          <input
-            type="button"
-            className="m-10"
-            style={{ flex: "0 0 80%" }}
-            onClick={async () => {
-              const predictedPrice = await getPrice(price);
-              predictedPrice && setComputedPrice(predictedPrice);
-            }}
-            value={"Price Compute"}
-          />
+          <div style={{ flex: "0 0 40%" }}>{computedPrice.total}KD</div>
         </div>
       </Form>
     </div>

@@ -1,3 +1,12 @@
+@font-face {
+  font-family: myTitleFont;
+  src: url("../public/font/montserrat/Montserrat-Regular.ttf");
+}
+@font-face {
+  font-family: myHeaderFont;
+  src: url("../public/font/montserrat/Montserrat-Thin.ttf");
+}
+
 html,
 body,
 #root,
@@ -11,21 +20,25 @@ canvas {
   background-color: black;
 }
 
+
 .overlay {
   margin: 5px;
   padding: 9px;
   color: rgb(0, 0, 0);
   position: fixed;
   display: block;
-  top: 10%;
+  top: 3%;
   /*left: 0;*/
   left: 0%;
   /*bottom: 0;*/
   z-index: 2;
+  font-family: 'myTitleFont';
+  font-size: '100px';
+  width: "200px";
 
   backdrop-filter: blur(10px);
   box-shadow: inset 0px 0px 12px 6px rgba(0, 0, 0, 0.3);
-  text-shadow: 2px 2px 3px #ffffff;
+  text-shadow: 1px 1px 2px #ffffff;
 }
 
 h5 {
@@ -128,20 +141,24 @@ h2 {
 }
 
 .toggleBtn.active{
-  transform: translateX(-270px);
+  transform: translateX(-350px);
 }
-
+.sidebarRHeader {
+  font-size: 24px;
+  font-weight: bolder;
+}
 .sidebarR{
-  width: 270px;
+  font-family: myTitleFont;
+  width: 350px;
   top: 0%;
   background-color: rgb(226, 223, 223);
   overflow-y: scroll;
   position: fixed;
   right: 0px;
-  direction: rtl;
+  direction: ltr;
   z-index: 2;
   height: 100vh;
-  transform: translateX(270px);
+  transform: translateX(350px);
   transition: transform .2s ease-in-out;
 }
 

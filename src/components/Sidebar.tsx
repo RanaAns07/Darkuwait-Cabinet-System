@@ -10,14 +10,15 @@ function Sidebar() {
       setDraggedModel(id);
     }
     return CABINET_ITEMS.map((item) => (
-      <div className="row mb-3" key={item.id}>
+      <div className="row mb-3" key={item.id} >
         <div className="mb-2">
-          <b>Title:</b> {item.name}
+           <span style={{fontSize:"18px", color:" #e6e6e6",  fontFamily:"serif"}}>{item.name}</span>
         </div>
         <img
           src={`thumbnails/cabinets/${item.id}.jpg`}
           width="90%"
           onMouseDown={(event) => handleMouseDonwn(event, item.id)}
+          style={{borderRadius:"10%"}}
         />
       </div>
     ));
@@ -26,7 +27,7 @@ function Sidebar() {
     <>
       <Accordion data-bs-theme={"dark"} defaultActiveKey="0">
         <Accordion.Item eventKey="0">
-          <Accordion.Header>Cabinet models</Accordion.Header>
+          <Accordion.Header><span className="sidebarRHeader">Cabinet models</span></Accordion.Header>
           <Accordion.Body>
             <RenderButtons />
           </Accordion.Body>

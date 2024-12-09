@@ -54,6 +54,7 @@ interface ConfiguratorState {
   selectedMesh: string;
   modelComponents: string[];
   isclickedMaterialCategory: string;
+  isSelectedMaterial: boolean;
   setWidth: (width: number) => void;
   setHeight: (height: number) => void;
   setDepth: (depth: number) => void;
@@ -66,6 +67,7 @@ interface ConfiguratorState {
   setSeletedMesh: (selectedMesh: string) => void;
   setModelComponents: (modelComponents: string[]) => void;
   setIsclickedMaterialCategory: (modelComponents: string) => void;
+  setIsSelectedMaterial: (isSelectedMaterial: boolean) => void;
 }
 export const useProductStore = create<ConfiguratorState>((set) => ({
   width: 100,
@@ -119,6 +121,7 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   selectedMesh: "null",
   isclickedMaterialCategory: "",
   modelComponents: [],
+  isSelectedMaterial: false,
   setWidth: (width: number) => set({ width }),
   setHeight: (height: number) => set({ height }),
   setDepth: (depth: number) => set({ depth }),
@@ -130,6 +133,6 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   setIsOrbitState: (isOrbitState: boolean) => set({ isOrbitState }),
   setSeletedMesh: (selectedMesh: string) => set({ selectedMesh }),
   setModelComponents: (modelComponents: string[]) => set({ modelComponents }),
-  setIsclickedMaterialCategory: (isclickedMaterialCategory: string) =>
-    set({ isclickedMaterialCategory }),
+  setIsclickedMaterialCategory: (isclickedMaterialCategory: string) => set({ isclickedMaterialCategory }),
+  setIsSelectedMaterial: (isSelectedMaterial: boolean) => set({ isSelectedMaterial}),
 }));

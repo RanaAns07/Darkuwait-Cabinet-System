@@ -7,9 +7,15 @@ const BottomBar = (props: any) => {
   );
   const price = useProductStore((select) => select.price);
   const setPrice = useProductStore((select) => select.setPrice);
-  const setIsSelectedMaterial = useProductStore((select) => select.setIsSelectedMaterial);
-  const isSelectedMaterial = useProductStore((select) => select.isSelectedMaterial);
-  const isclickedMaterialCategory = useProductStore((select) => select.isclickedMaterialCategory);
+  const setIsSelectedMaterial = useProductStore(
+    (select) => select.setIsSelectedMaterial
+  );
+  const isSelectedMaterial = useProductStore(
+    (select) => select.isSelectedMaterial
+  );
+  const isclickedMaterialCategory = useProductStore(
+    (select) => select.isclickedMaterialCategory
+  );
   const setIsclickedMaterialCategory = useProductStore(
     (select) => select.setIsclickedMaterialCategory
   );
@@ -90,7 +96,7 @@ const BottomBar = (props: any) => {
                       selectedMaterial.replace(/[^a-zA-Z]/g, ""),
                       selectedMesh
                     );
-                    setIsSelectedMaterial(!isSelectedMaterial)
+                    setIsSelectedMaterial(!isSelectedMaterial);
                   }}
                 />
               </div>
@@ -115,7 +121,7 @@ const BottomBar = (props: any) => {
               }}
             />
             <img
-              src={"/texture/Wood/Wood005_2K_Color.jpg"}
+              src={"/Wood/Wood005_2K_Color.jpg"}
               className={
                 selectedMaterial === "Eagger"
                   ? "buttonColor buttonColorSelected"
@@ -166,7 +172,11 @@ const BottomBar = (props: any) => {
         <h2>{props.selectedMesh}</h2>
         {isclickedMaterialCategory !== "" && (
           <div onClick={() => setIsclickedMaterialCategory("")}>
-            <img src={"/image/icon/bottomBarIcon.png"} width={30} style={{cursor:"pointer"}}/>
+            <img
+              src={"/image/icon/bottomBarIcon.png"}
+              width={30}
+              style={{ cursor: "pointer" }}
+            />
           </div>
         )}
       </div>

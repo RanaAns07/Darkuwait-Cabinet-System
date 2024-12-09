@@ -39,7 +39,9 @@ const Scene = () => {
         //   Shelf: objectPrice.Shelf.price.eagger,
         //   Hang: objectPrice.Hang.price.eagger,
         // });
-        intersects[0].point.z <= 0 ? (setDroppedModel([draggedModel, droppedModel[1]])) : setDroppedModel([droppedModel[0], draggedModel]);
+        intersects[0].point.z <= 0
+          ? setDroppedModel([draggedModel, droppedModel[1]])
+          : setDroppedModel([droppedModel[0], draggedModel]);
         return;
       } else {
         setSeletedMesh("undefined");
@@ -62,10 +64,24 @@ const Scene = () => {
 
   return (
     <>
-      <OrbitControls target={[5, 0, 0]} makeDefault maxPolarAngle={1.5} minPolarAngle={1.3} minAzimuthAngle={-1.8} maxAzimuthAngle={-1} enableDamping={true} dampingFactor={0.05} zoomSpeed={0.2} maxDistance={10.3} minDistance={1} onStart={() => setOrbitControlState(true)} onEnd={() => setOrbitControlState(false)} />
-      <PerspectiveCamera makeDefault fov={50} position={[-5, 1, 0]} />
-      <color args={[117/255, 121/255, 129/255]} attach="background" />
-      <spotLight
+      <OrbitControls
+        target={[5, 0, 0]}
+        makeDefault
+        maxPolarAngle={1.5}
+        minPolarAngle={1.3}
+        // minAzimuthAngle={-1.8}
+        // maxAzimuthAngle={-1}
+        // enableDamping={true}
+        // dampingFactor={0.05}
+        // zoomSpeed={0.2}
+        // maxDistance={10.3}
+        // minDistance={1}
+        onStart={() => setOrbitControlState(true)}
+        onEnd={() => setOrbitControlState(false)}
+      />
+      <PerspectiveCamera makeDefault fov={50} position={[-7, 2, 0]} />
+      <color args={[117 / 255, 121 / 255, 129 / 255]} attach="background" />
+      {/* <spotLight
         color={[0.8, 0.8, 0.8]}
         intensity={2}
         angle={1.5}
@@ -73,7 +89,7 @@ const Scene = () => {
         position={[-5, 4, 0]}
         castShadow
         shadow-bias={-0.0001}
-      />
+      /> */}
       <Suspense fallback={<Loader />}>
         <Model orbitControlState={orbitControlState} />
       </Suspense>

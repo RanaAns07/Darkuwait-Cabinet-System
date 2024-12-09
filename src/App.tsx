@@ -9,9 +9,11 @@ function App() {
     <>
       <ConfigPanel />
       <Canvas shadows>
-        {/* <Environment
-          background preset="sunset" blur={1}
-        /> */}
+        <Environment
+          path="hdr/"
+          files="evening_road_01_puresky_4k.hdr"
+          blur={1}
+        />
         <Suspense fallback={<div>Loading...</div>}>
           <Scene />
         </Suspense>

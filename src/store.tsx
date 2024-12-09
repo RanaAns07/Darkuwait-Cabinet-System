@@ -4,43 +4,43 @@ export type FrameMaterial = "Atlas" | "Eagger" | "Cleaf" | "Glass";
 export type Price = {
   categories: [
     {
-      category: "Atlas",
+      category: "A";
       components: {
-        doors: number,
-        frame: number,
-        shelves: number,
-        drawers: number
-      }
+        doors: number;
+        frame: number;
+        shelves: number;
+        drawers: number;
+      };
     },
     {
-      category: "Eagger",
+      category: "B";
       components: {
-        doors: number,
-        frame: number,
-        shelves: number,
-        drawers: number
-      }
+        doors: number;
+        frame: number;
+        shelves: number;
+        drawers: number;
+      };
     },
     {
-      category: "Cleaf",
+      category: "C";
       components: {
-        doors: number,
-        frame: number,
-        shelves: number,
-        drawers: number
-      }
-    },
-    {
-      category: "Glass",
-      components: {
-        doors: number,
-        frame: number,
-        shelves: number,
-        drawers: number
-      }
-    },
-  ]
-}
+        doors: number;
+        frame: number;
+        shelves: number;
+        drawers: number;
+      };
+    }
+    // {
+    //   category: "D";
+    //   components: {
+    //     doors: number;
+    //     frame: number;
+    //     shelves: number;
+    //     drawers: number;
+    //   };
+    // }
+  ];
+};
 interface ConfiguratorState {
   width: number;
   height: number;
@@ -52,7 +52,8 @@ interface ConfiguratorState {
   price: Price;
   isOrbitState: boolean;
   selectedMesh: string;
-  modelComponents: string[],
+  modelComponents: string[];
+  isclickedMaterialCategory: string;
   setWidth: (width: number) => void;
   setHeight: (height: number) => void;
   setDepth: (depth: number) => void;
@@ -64,57 +65,59 @@ interface ConfiguratorState {
   setIsOrbitState: (isOrbitState: boolean) => void;
   setSeletedMesh: (selectedMesh: string) => void;
   setModelComponents: (modelComponents: string[]) => void;
+  setIsclickedMaterialCategory: (modelComponents: string) => void;
 }
 export const useProductStore = create<ConfiguratorState>((set) => ({
   width: 100,
   height: 240,
   depth: 60,
   color: "#fa0505",
-  selectedMaterial: "",
+  selectedMaterial: "Atlas (3)",
   draggedModel: "",
   droppedModel: [],
   price: {
     categories: [
       {
-        category: "Atlas",
+        category: "A",
         components: {
           doors: 0,
           frame: 0,
           shelves: 0,
-          drawers: 0
-        }
+          drawers: 0,
+        },
       },
       {
-        category: "Eagger",
+        category: "B",
         components: {
           doors: 0,
           frame: 0,
           shelves: 0,
-          drawers: 0
-        }
+          drawers: 0,
+        },
       },
       {
-        category: "Cleaf",
+        category: "C",
         components: {
           doors: 0,
           frame: 0,
           shelves: 0,
-          drawers: 0
-        }
+          drawers: 0,
+        },
       },
-      {
-        category: "Glass",
-        components: {
-          doors: 0,
-          frame: 0,
-          shelves: 0,
-          drawers: 0
-        }
-      },
-    ]
+      // {
+      //   category: "D",
+      //   components: {
+      //     doors: 0,
+      //     frame: 0,
+      //     shelves: 0,
+      //     drawers: 0,
+      //   },
+      // },
+    ],
   },
   isOrbitState: false,
   selectedMesh: "null",
+  isclickedMaterialCategory: "",
   modelComponents: [],
   setWidth: (width: number) => set({ width }),
   setHeight: (height: number) => set({ height }),
@@ -127,4 +130,6 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   setIsOrbitState: (isOrbitState: boolean) => set({ isOrbitState }),
   setSeletedMesh: (selectedMesh: string) => set({ selectedMesh }),
   setModelComponents: (modelComponents: string[]) => set({ modelComponents }),
+  setIsclickedMaterialCategory: (isclickedMaterialCategory: string) =>
+    set({ isclickedMaterialCategory }),
 }));

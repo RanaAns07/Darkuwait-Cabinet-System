@@ -162,7 +162,7 @@ h2 {
   bottom: 0%;
   right: 30%;
   background-color: rgb(161, 158, 158, 0.3);
-  overflow-x: scroll;
+  overflow-y: scroll;
   position: absolute;
   /* direction: rtl; */
   z-index: 2;

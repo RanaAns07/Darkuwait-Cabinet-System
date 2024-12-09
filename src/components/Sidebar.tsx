@@ -15,7 +15,7 @@ function Sidebar() {
           <b>Title:</b> {item.name}
         </div>
         <img
-          src={`thumbnails/cabinets/${item.id}.png`}
+          src={`thumbnails/cabinets/${item.id}.jpg`}
           width="90%"
           onMouseDown={(event) => handleMouseDonwn(event, item.id)}
         />

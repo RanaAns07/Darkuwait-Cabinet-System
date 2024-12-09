@@ -17,49 +17,13 @@ export function Model(props: any) {
   const width = useProductStore((select) => select.width);
   const height = useProductStore((select) => select.height);
   const depth = useProductStore((select) => select.depth);
+  const isclickedMaterialCategory = useProductStore((select) => select.isclickedMaterialCategory);
+  const setIsclickedMaterialCategory = useProductStore((select) => select.setIsclickedMaterialCategory);
   const room = useGLTF(`/models/room/room4.glb`)
-  const fabricTexture = useTexture({
-    normalMap: "./FabricPlain/FabricPlainGreyFlat015_NRM_1K.png",
-    map: "./FabricPlain/FabricPlainGreyFlat015_COL_1K.jpg",
-  });
 
-  const atlasMaterial = new MeshStandardMaterial
-    ({
-      ...fabricTexture,
-      metalness: 0,
-      roughness: 0.9,
-    });
-
-  const woodTexture = useTexture({
-    normalMap: "./Wood/Wood005_2K_NormalGL.jpg",
-    roughnessMap: "./Wood/Wood005_2K_Roughness.png",
-    map: "./Wood/Wood005_2K_Color.jpg",
-  }
-  );
-
-  const eaggerMaterial = new MeshStandardMaterial
-    ({
-      ...woodTexture,
-      roughness: 0.7,
-      metalness: 0.3,
-      emissive: "black",
-    });
-
-  const leatherTexture = useTexture({
-    normalMap: "./FabricLeather/FabricLeatherBuffaloRustic001_NRM_1K.jpg",
-    roughnessMap:
-      "./FabricLeather/FabricLeatherBuffaloRustic001_roughness_1K.jpg",
-    map: "./FabricLeather/FabricLeatherBuffaloRustic001_COL_VAR1_1K_mono_my.jpg",
-  }
-  );
-
-  const cleafMaterial = new MeshPhysicalMaterial
-    ({
-      ...leatherTexture,
-      color: "", roughness: 0.3, metalness: 1
-    });
-
+  let texture: any;
   const glassMaterial = new MeshPhysicalMaterial({
+    ...texture,
     metalness: .9,
     roughness: .9,
     envMapIntensity: 0.9,
@@ -73,20 +37,70 @@ export function Model(props: any) {
     // transmission:0.01
   })
 
+  if (selectedMaterial !== "") {
+    texture = useTexture({
+      // normalMap: "./texture/Wood/Wood005_2K_NormalGL.jpg",
+      // roughnessMap: "./texture/Wood/Wood005_2K_Roughness.png",
+      map: `./texture/${selectedMaterial.replace(/[^a-zA-Z]/g, '')}/${selectedMaterial}.jpg`,
+    });
+  } else {
+    texture = {};
+  }
+  const appliedMatrial = new MeshStandardMaterial
+    ({
+      ...texture,
+      metalness: 0.5,
+      // roughness: 0.9,
+    });
+
+  // const fabricTexture = useTexture({
+  //   normalMap: "./texture/Wood/Wood005_2K_NormalGL.jpg",
+  //   roughnessMap: "./texture/Wood/Wood005_2K_Roughness.png",
+  //   map: "./texture/material1/F029702_50x50.jpg_1670403439.jpg_1670561488.jpg",
+  // });
+
+  // const atlasMaterial = new MeshStandardMaterial
+  //   ({
+  //     ...fabricTexture,
+  //     metalness: 0.5,
+  //     // roughness: 0.9,
+  //   });
+
+  // const woodTexture = useTexture({
+  //   normalMap: "./texture/Wood/Wood005_2K_NormalGL.jpg",
+  //   roughnessMap: "./texture/Wood/Wood005_2K_Roughness.png",
+  //   map: "./texture/Wood/Wood005_2K_Color.jpg",
+  // }
+  // );
+
+  // const eaggerMaterial = new MeshStandardMaterial
+  //   ({
+  //     ...woodTexture,
+  //     roughness: 0.7,
+  //     metalness: 0.6
+  //   });
+
+  // const leatherTexture = useTexture({
+  //   normalMap: "./texture/Wood/Wood005_2K_NormalGL.jpg",
+  //   roughnessMap: "./texture/Wood/Wood005_2K_Roughness.png",
+  //   map: "./texture/material3/F066301_50X50.jpg_1670406117.jpg",
+  // }
+  // );
+
+  // const cleafMaterial = new MeshPhysicalMaterial
+  //   ({
+  //     ...leatherTexture,
+  //     color: "", roughness: 0.3
+  //   });
+
+
+
   useEffect(() => {
-    switch (selectedMaterial) {
-      case "Atlas":
-        mesh ? mesh.material = atlasMaterial : null; break;
-      case "Eagger":
-        mesh ? mesh.material = eaggerMaterial : null; break;
-      case "Cleaf":
-        mesh ? mesh.material = cleafMaterial : null; break;
-      case "Glass":
-        mesh ? mesh.material = glassMaterial : null; break;
-      default: break;
-    }
+    console.log("Did you do double click?");
+    mesh ? mesh.material = appliedMatrial : null;
     setMesh(mesh)
   }, [selectedMaterial])
+
   const { scene, camera } = useThree();
   const raycaster = useRef(new Raycaster());
   const mouse = useRef(new Vector2());
@@ -109,7 +123,8 @@ export function Model(props: any) {
     raycaster.current.setFromCamera(mouse.current, camera);
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     if (intersects.length > 0) {
-      setSelectedMaterial("")
+      // setSelectedMaterial("")
+      setIsclickedMaterialCategory("");
       const targetObject: any = intersects[0].object;
       if (targetObject.parent.parent.name !== "rightModel" && targetObject.parent.parent.name !== "leftModel") {
         setSeletedMesh("null");

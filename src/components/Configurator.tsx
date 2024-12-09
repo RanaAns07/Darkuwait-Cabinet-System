@@ -19,48 +19,47 @@ export function Configurator() {
   const setDepth = useProductStore((select) => select.setDepth);
   const price = useProductStore((select) => select.price);
   const [computedPrice, setComputedPrice]: any = useState({
-    atlas: {
+    A: {
       prices: {
         doors: 0,
         frame: 0,
         shelves: 0,
-        drawers: 0
+        drawers: 0,
       },
-      total: 0
+      total: 0,
     },
-    eagger: {
+    B: {
       prices: {
         doors: 0,
         frame: 0,
         shelves: 0,
-        drawers: 0
+        drawers: 0,
       },
-      total: 0
+      total: 0,
     },
-    cleaf: {
+    C: {
       prices: {
         doors: 0,
         frame: 0,
         shelves: 0,
-        drawers: 0
+        drawers: 0,
       },
-      total: 0
+      total: 0,
     },
-    glass: {
+    D: {
       prices: {
         doors: 0,
         frame: 0,
         shelves: 0,
-        drawers: 0
+        drawers: 0,
       },
-      total: 0
+      total: 0,
     },
-    total: 0
+    total: 0,
   });
   // function computePrice(event: MouseEvent<HTMLButtonElement, MouseEvent>): void {
   //   throw new Error("Function not implemented.");
   // }
-
 
   return (
     <div className="overlay">
@@ -146,7 +145,11 @@ export function Configurator() {
             Frame Price:
           </label>
           <div style={{ flex: "0 0 50%" }}>
-            {computedPrice.atlas.prices.frame + computedPrice.eagger.prices.frame + computedPrice.cleaf.prices.frame + computedPrice.glass.prices.frame}KD
+            {(computedPrice?.A?.prices?.frame || 0) +
+              (computedPrice?.B?.prices?.frame || 0) +
+              (computedPrice?.C?.prices?.frame || 0) +
+              (computedPrice?.D?.prices?.frame || 0)}
+            KD
           </div>
         </div>
 
@@ -159,7 +162,11 @@ export function Configurator() {
             Door Price:
           </label>
           <div style={{ flex: "0 0 50%" }}>
-            {computedPrice.atlas.prices.doors + computedPrice.eagger.prices.doors + computedPrice.cleaf.prices.doors + computedPrice.glass.prices.doors}KD
+            {(computedPrice?.A?.prices?.doors || 0) +
+              (computedPrice?.B?.prices?.doors || 0) +
+              (computedPrice?.C?.prices?.doors || 0) +
+              (computedPrice?.D?.prices?.doors || 0)}
+            KD
           </div>
         </div>
 
@@ -172,7 +179,7 @@ export function Configurator() {
             Handle Price:
           </label>
           <div style={{ flex: "0 0 50%" }}>
-            {computedPrice.atlas.prices.handle + computedPrice.eagger.prices.handle + computedPrice.cleaf.prices.handle + computedPrice.glass.prices.handle }KD
+            {(computedPrice?.A?.prices?.drawers || 0).handle + (computedPrice?.B?.prices?.drawers || 0).handle + (computedPrice?.C?.prices?.drawers || 0).handle + (computedPrice?.D?.prices?.drawers || 0).handle }KD
           </div>
         </div> */}
 
@@ -185,7 +192,11 @@ export function Configurator() {
             Drawer Price:
           </label>
           <div style={{ flex: "0 0 50%" }}>
-            {computedPrice.atlas.prices.drawers + computedPrice.eagger.prices.drawers + computedPrice.cleaf.prices.drawers + computedPrice.glass.prices.drawers}KD
+            {(computedPrice?.A?.prices?.drawers || 0) +
+              (computedPrice?.B?.prices?.drawers || 0) +
+              (computedPrice?.C?.prices?.drawers || 0) +
+              (computedPrice?.D?.prices?.drawers || 0)}
+            KD
           </div>
         </div>
 
@@ -198,7 +209,11 @@ export function Configurator() {
             Shelf Price:
           </label>
           <div style={{ flex: "0 0 50%" }}>
-            {computedPrice.atlas.prices.shelves + computedPrice.eagger.prices.shelves + computedPrice.cleaf.prices.shelves + computedPrice.glass.prices.shelves}KD
+            {(computedPrice?.A?.prices?.shelves || 0) +
+              (computedPrice?.B?.prices?.shelves || 0) +
+              (computedPrice?.C?.prices?.shelves || 0) +
+              (computedPrice?.D?.prices?.shelves || 0)}
+            KD
           </div>
         </div>
         {/* 
@@ -223,22 +238,20 @@ export function Configurator() {
           >
             Total Price:
           </label>
-          <div style={{ flex: "0 0 50%" }}>
-            {computedPrice.total}KD
-          </div>
+          <div style={{ flex: "0 0 50%" }}>{computedPrice.total}KD</div>
         </div>
 
         <div className="mb-3 d-flex align-items-center p-3">
-          <input type="button"
+          <input
+            type="button"
             className="m-10"
             style={{ flex: "0 0 80%" }}
             onClick={async () => {
               const predictedPrice = await getPrice(price);
               predictedPrice && setComputedPrice(predictedPrice);
             }}
-            value={'Price Compute'}
+            value={"Price Compute"}
           />
-
         </div>
       </Form>
     </div>

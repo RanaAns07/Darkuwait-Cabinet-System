@@ -6,6 +6,10 @@
   font-family: myHeaderFont;
   src: url("../public/font/montserrat/Montserrat-Thin.ttf");
 }
+@font-face {
+  font-family: TSdeniz;
+  src: url("../public/font/font5.ttf");
+}
 
 html,
 body,
@@ -15,13 +19,13 @@ canvas {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  font-family: 'Trebuchet MS', sans-serif;
   color:white;
   background-color: black;
+  font-family: "TSdeniz";
 }
 
 
-.overlay {
+.overlay1 {
   margin: 5px;
   padding: 9px;
   color: rgb(0, 0, 0);
@@ -32,10 +36,34 @@ canvas {
   left: 0%;
   /*bottom: 0;*/
   z-index: 2;
-  font-family: 'myTitleFont';
   font-size: '100px';
-  width: "200px";
-
+  width: "300px";
+  background: url("/image/logo/logo.png") ;
+  background-size: 150%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-color: "0,0,0,0.3";
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0px 0px 12px 6px rgba(0, 0, 0, 0.3);
+  text-shadow: 1px 1px 2px #ffffff;
+}
+.overlay2 {
+  margin: 5px;
+  padding: 9px;
+  color: rgb(0, 0, 0);
+  position: fixed;
+  display: block;
+  top: 43%;
+  /*left: 0;*/
+  left: 0%;
+  /*bottom: 0;*/
+  z-index: 2;
+  font-size: '100px';
+  width: 100%;
+  background-image: url("/image/logo/logo.png") ;
+  background-size: 150%;
+  background-repeat: no-repeat;
+  background-position: center;
   backdrop-filter: blur(10px);
   box-shadow: inset 0px 0px 12px 6px rgba(0, 0, 0, 0.3);
   text-shadow: 1px 1px 2px #ffffff;
@@ -109,7 +137,7 @@ h2 {
   margin: 3px 2px;
   transition-duration: 0.4s;
   cursor: pointer;
-  box-shadow: 2px 2px 3px #000000;
+  box-shadow: 1px 1px 2px #fffafa;
 }
 
 .buttonColorSelected {
@@ -133,7 +161,7 @@ h2 {
 .toggleBtn{
   cursor: pointer;
   position: fixed;
-  top: 3%;
+  top: 1.5%;
   right: -10px;
   transform: translateX(0);
   transition: background-color .5s ease-in-out, transform .5s ease-in-out;
@@ -141,25 +169,30 @@ h2 {
 }
 
 .toggleBtn.active{
-  transform: translateX(-350px);
+  transform: translateX(-300px);
 }
 .sidebarRHeader {
   font-size: 24px;
   font-weight: bolder;
+  margin-bottom: 15px;
+  color: #000;
 }
 .sidebarR{
-  font-family: myTitleFont;
-  width: 350px;
-  top: 0%;
-  background-color: rgb(226, 223, 223);
-  overflow-y: scroll;
+  width: 300px;
+  top: 1%;
+  /* background-color: #e6dddd; */
+  overflow-y: auto;
   position: fixed;
   right: 0px;
   direction: ltr;
   z-index: 2;
-  height: 100vh;
-  transform: translateX(350px);
+  height: 98vh;
+  transform: translateX(300px);
   transition: transform .2s ease-in-out;
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0px 0px 12px 6px rgba(0, 0, 0, 0.3);
+  text-shadow: 1px 1px 2px #ffffff;
+  border-radius: 20px;
 }
 
 .sidebarR.active{
@@ -169,17 +202,17 @@ h2 {
 .sidebarB{
   backdrop-filter: blur(10px);
   box-shadow: inset 0px 0px 12px 6px rgba(0, 0, 0, 0.3);
-  text-shadow: 2px 2px 3px #000000;
+  text-shadow: 1px 1px 2px #fcfcfc;
   margin: 5px;
   padding: 9px;
   color: white;
-
-  width: 40vw;
+  border-radius: 20px;
+  width: 50vw;
   height: 270px;
   bottom: 0%;
   right: 30%;
   background-color: rgb(161, 158, 158, 0.3);
-  overflow-y: scroll;
+ 
   position: absolute;
   /* direction: rtl; */
   z-index: 2;
@@ -201,7 +234,6 @@ h2 {
   border-radius: 0.5em;
   box-sizing: border-box;
   text-decoration: none;
-  font-family: "Roboto", sans-serif;
   font-weight: 300;
   color: #ffffff;
   text-shadow: 0 0.04em 0.04em rgba(12, 12, 12, 0.253);
@@ -213,4 +245,120 @@ h2 {
 
 .keybind:hover {
   border: 0.02em solid rgb(88, 88, 88);
+}
+
+.sidebarRHeader {
+  font-size: 24px;
+  background-color: darkgray;
+  height: 50px;
+  text-align: center;
+  padding-top: 10px;
+}
+
+.cabinetItemContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+ 
+}
+.cabinetItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1.5px solid darkgray;
+  padding-bottom: 15px;
+}
+
+.cabinetItemHeader {
+  color: #2a2a2a;
+  font-weight: bold;
+}
+
+.cabinetItemBody {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.cabbinetItemImg {
+  border-radius: 8px;
+}
+
+.cabinetDescription{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+  color: #2a2a2a;
+  gap: 6px;
+  font-weight: bold;
+}
+
+.bottombarHeader {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.bottombarContainer {
+
+  overflow-y: auto;
+}
+.bottombarHeader {
+  /* color: black; */
+  position: relative;
+  text-align: center;
+  width: 100%;
+}
+
+.bottombarBackBtn {
+  position: absolute;
+  top: 10%;
+  left: 1%;
+}
+
+.bottombarCategory {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+  gap: 20px;
+}
+
+.bottombarCategoryItem {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  height: 200px;
+}
+
+
+.range-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 25px;
+  background: #ffffff;
+  outline: none;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 3px;
+  height: 30px;
+  background: #615f5f;
+  cursor: pointer;
+}
+
+.range-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  background: #020202;
+  border-radius: 50%;
+  cursor: pointer;
 }

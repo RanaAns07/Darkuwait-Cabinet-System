@@ -1,0 +1,1 @@
+export const API_GET_PRICE = "http://51.20.103.181:3500/materials/calculate-price";

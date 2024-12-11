@@ -45,40 +45,33 @@ function FabricMaterial({ color }: { color: string }) {
 
 
 function UnitObject(props: any) {
-  // console.log(props.position)
   const color = useProductStore((state) => state.color)
-  // const mainMaterial = useProductStore(select => select.mainMaterial)
 
   return (
     <>
       {/* left */}
       <mesh position={props.position} castShadow>
         <boxGeometry args={[1, 0.98, 0.02]} />
-        {/* {frameMaterial === 'Wood' ? <WoodMaterial /> : <MetalMaterial />} */}
       </mesh>
 
       {/* right */}
       <mesh position={[props.position[0], props.position[1], props.position[2] - props.depth]} castShadow>
         <boxGeometry args={[1, 0.98, 0.02]} />
-        {/* {frameMaterial === 'Wood' ? <WoodMaterial /> : <MetalMaterial />} */}
       </mesh>
 
       {/* bottom */}
       <mesh position={[props.position[0], props.position[1] - 0.5, props.position[2] - 0.5 - (props.depth - 1) / 2]} castShadow>
         <boxGeometry args={[1, 0.02, props.depth - 0.02]} />
-        {/* {frameMaterial === 'Wood' ? <WoodMaterial /> : <MetalMaterial />} */}
       </mesh>
 
       {/* top */}
       <mesh position={[props.position[0], props.position[1] + 0.5, props.position[2] - 0.5 - (props.depth - 1) / 2]} castShadow>
         <boxGeometry args={[1, 0.02, props.depth + 0.02]} />
-        {/* {frameMaterial === 'Wood' ? <WoodMaterial /> : <MetalMaterial />} */}
       </mesh>
 
       {/* back */}
       <mesh position={[props.position[0] - 0.45, props.position[1], props.position[2] - 0.5 - (props.depth - 1) / 2]} castShadow>
         <boxGeometry args={[0.02, 1, props.depth]} />
-        {/* {frameMaterial === 'Wood' ? <WoodMaterial /> : <MetalMaterial />} */}
       </mesh>
     </>
   )
@@ -92,27 +85,20 @@ function MetalMaterial() {
   />
 }
 
-// console.log("----------------------------------------------------------------");
 export function Cabinet1(props: any) {
   const matrix: [] = props?.matrix;
 
-  // values taken from Zustand global store
 
-  // console.log(matrix)
   return (
     <>
       <group {...props} dispose={null} position={[3, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
         {
-          // console.log("matrix => " + matrix)
           matrix?.map((ele, index) => (
             new Array(ele).fill(0).map((value, i) => (
-              // console.log("value => ", value)
-              <UnitObject position={[0, 0.5 + index, -i * Math.max(...matrix) / ele]} depth={Math.max(...matrix) / ele} />
+              <UnitObject position={[0, 0.5 + index, -i * Math.max(...matrix) / ele]} depth={Math.max(...matrix) / ele} key={i} />
             )))
           )
         }
-        {/* <UnitObject position={[0, 0.5, 0]} /> */}
-        {/* <UnitObject position={[0, 0, -1]} /> */}
       </group>
     </>
   )

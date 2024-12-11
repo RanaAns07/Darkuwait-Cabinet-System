@@ -5,9 +5,7 @@ import { Ground } from '../ground/Ground';
 import { Mesh, Raycaster, Vector2, MeshPhysicalMaterial, Vector3, MeshStandardMaterial, Color } from 'three';
 import { gsap } from "gsap"
 import { useProductStore } from '../../store';
-function MetalMaterial() {
-  return <meshStandardMaterial color={"white"} roughness={0.3} metalness={1} />;
-}
+
 export function Model(props: any) {
   const [mesh, setMesh] = useState<Mesh | null>(null);
   const droppedModel = useProductStore((select) => select.droppedModel);
@@ -19,23 +17,23 @@ export function Model(props: any) {
   const depth = useProductStore((select) => select.depth);
   const isclickedMaterialCategory = useProductStore((select) => select.isclickedMaterialCategory);
   const setIsclickedMaterialCategory = useProductStore((select) => select.setIsclickedMaterialCategory);
-  const room = useGLTF(`/models/room/room4.glb`)
+  const room = useGLTF(`/models/room/room_new.glb`)
 
   let texture: any;
-  const glassMaterial = new MeshPhysicalMaterial({
-    ...texture,
-    metalness: .9,
-    roughness: .9,
-    envMapIntensity: 0.9,
-    clearcoat: 0.1,
-    transparent: true,
-    opacity: .5,
-    reflectivity: 0.2,
-    ior: 12,
-    thickness: 13,
-    color: "#a1dff0"
-    // transmission:0.01
-  })
+  // const glassMaterial = new MeshPhysicalMaterial({
+  //   ...texture,
+  //   metalness: .9,
+  //   roughness: .9,
+  //   envMapIntensity: 0.9,
+  //   clearcoat: 0.1,
+  //   transparent: true,
+  //   opacity: .5,
+  //   reflectivity: 0.2,
+  //   ior: 12,
+  //   thickness: 13,
+  //   color: "#a1dff0"
+  //   // transmission:0.01
+  // })
 
   if (selectedMaterial !== "") {
     texture = useTexture({
@@ -49,8 +47,8 @@ export function Model(props: any) {
   const appliedMatrial = new MeshStandardMaterial
     ({
       ...texture,
-      metalness: 0.5,
-      // roughness: 0.9,
+      metalness: 0.9,
+      roughness: 0.9,
     });
 
   // const fabricTexture = useTexture({
@@ -96,7 +94,6 @@ export function Model(props: any) {
 
 
   useEffect(() => {
-    console.log("Did you do double click?");
     mesh ? mesh.material = appliedMatrial : null;
     setMesh(mesh)
   }, [selectedMaterial])
@@ -129,7 +126,7 @@ export function Model(props: any) {
       if (targetObject.parent.parent.name !== "rightModel" && targetObject.parent.parent.name !== "leftModel") {
         setSeletedMesh("null");
         gsap.to(camera.position, {
-          x: -5,
+          x: -8,
           y: 1.5,
           z: 0,
           duration: 1,
@@ -202,13 +199,13 @@ export function Model(props: any) {
         droppedModel[0] ?
           (
             <group name={"leftModel"}>
-              <Gltf src={`/models/cabinets/${droppedModel[0]}.glb`} position={[2, 0, 0]} scale={[width / 100, height / 240, depth / 60]} />
+              <Gltf src={`/models/cabinets/${droppedModel[0]}.glb`} position={[2.5, 0, 0]} scale={[width / 100, height / 240, depth / 60]} />
             </group>) : null
       }
       {
         droppedModel[1] ?
           <group name={"rightModel"}>
-            <Gltf src={`/models/cabinets/${droppedModel[1]}.glb`} position={[-2, 0, 0]} scale={[width / 100, height / 240, depth / 60]} />
+            <Gltf src={`/models/cabinets/${droppedModel[1]}.glb`} position={[-2.8, 0, 0]} scale={[width / 100, height / 240, depth / 60]} />
           </group> : null
       }
     </group>

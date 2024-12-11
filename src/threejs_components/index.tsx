@@ -68,27 +68,49 @@ const Scene = () => {
         makeDefault
         maxPolarAngle={1.5}
         minPolarAngle={1.35}
-        minAzimuthAngle={-1.9}
-        maxAzimuthAngle={-1.3}
+        // minAzimuthAngle={-1.8}
+        // maxAzimuthAngle={-1.3}
         enableDamping={true}
         dampingFactor={0.05}
-        // zoomSpeed={0.2}
-        // maxDistance={10.3}
-        // minDistance={1}
+        zoomSpeed={0.2}
+        maxDistance={13}
+        minDistance={1}
         onStart={() => setOrbitControlState(true)}
         onEnd={() => setOrbitControlState(false)}
       />
-      <PerspectiveCamera makeDefault fov={50} position={[-7, 2, 0]} />
-      <color args={[117 / 255, 121 / 255, 129 / 255]} attach="background" />
-      {/* <spotLight
-        color={[0.8, 0.8, 0.8]}
-        intensity={2}
-        angle={1.5}
-        penumbra={0.5}
-        position={[-5, 4, 0]}
+      <PerspectiveCamera makeDefault fov={50} position={[-7, 1, 0]} />
+      {/* <color args={[117 / 255, 121 / 255, 129 / 255]} attach="background" /> */}
+      {/* <directionalLight color={"white"} intensity={6} position={[-5, 2, 4]} /> */}
+      <spotLight
+        color={"#ffac4d"}
+        intensity={60}
+        angle={2}
+        penumbra={1}
+        distance={6}
+        position={[-1, 4, 0]}
         castShadow
         shadow-bias={-0.0001}
-      /> */}
+      />
+      <spotLight
+        color={"#ffac4d"}
+        intensity={60}
+        angle={2}
+        distance={6}
+        penumbra={1}
+        position={[-1, 4, -5]}
+        castShadow
+        shadow-bias={-0.0001}
+      />
+      <spotLight
+        color={"#ffac4d"}
+        intensity={60}
+        angle={2}
+        distance={6}
+        penumbra={1}
+        position={[-1, 4, 4]}
+        castShadow
+        shadow-bias={-0.0001}
+      />
       <Suspense fallback={<Loader />}>
         <Model orbitControlState={orbitControlState} />
       </Suspense>

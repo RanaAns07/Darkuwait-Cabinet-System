@@ -64,136 +64,184 @@ export function Configurator() {
   }
 
   useEffect(() => {
-    console.log("executed!");
     fetchPrice();
   }, [isSelectedMaterial])
 
   return (
-    <div className="overlay">
-      <div style={{ display: "flex", justifyContent: "center" }}>
-        <img src="./image/logo/logo.png" height={"70px"} />
+    <div>
+      <div style={{ borderRadius: "20px" }} className="overlay1">
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          <h4>EACH SIZE MATTERS</h4>
+          {/* <img src="./image/logo/logo.png" height={"70px"} /> */}
+        </div>
+        <hr style={{ border: "2px solid #2c4d54" }} />
+        <Form style={{ fontSize: "18px", color: "#2c4d54", fontWeight: "bold" }}>
+          <div className="mb-3 d-flex align-items-center p-3">
+            <label
+              htmlFor="formPlaintextWidth"
+              className="me-3"
+              style={{ flex: "0 0 25%" }}
+            >
+              Width
+            </label>
+            <div style={{ flex: "0 0 50%" }}>
+              <input
+                id="formPlaintextWidth"
+                type="range"
+                step={5}
+                min={80}
+                max={120}
+                className="range-slider"
+                value={width}
+                onChange={(e) => {
+                  setWidth(Number(e.target.value));
+                }}
+              />
+            </div>
+            <span style={{ borderRadius: "10px", flex: "0 0 20%", backgroundColor: "white", marginLeft: "10px", display: "flex", justifyContent: 'center' }}>{width}</span>
+          </div>
+
+          <div className="mb-3 d-flex align-items-center p-3">
+            <label
+              htmlFor="formPlaintextWidth"
+              className="me-3"
+              style={{ flex: "0 0 25%" }}
+            >
+              Height
+            </label>
+            <div style={{ flex: "0 0 50%" }}>
+              <input
+                id="formPlaintextWidth"
+                type="range"
+                step={5}
+                min={220}
+                max={260}
+                className="range-slider"
+                value={height}
+                onChange={(e) => {
+                  setHeight(Number(e.target.value));
+                }}
+              />
+            </div><span style={{ borderRadius: "10px", flex: "0 0 20%", backgroundColor: "white", marginLeft: "10px", display: "flex", justifyContent: 'center' }}>{height}</span>
+          </div>
+
+          <div className="mb-3 d-flex align-items-center p-3">
+            <label
+              htmlFor="formPlaintextWidth"
+              className="me-3"
+              style={{ flex: "0 0 25%" }}
+            >
+              Depth
+            </label>
+            <div style={{ flex: "0 0 50%" }}>
+              <input
+                id="formPlaintextWidth"
+                type="range"
+                step={5}
+                min={50}
+                max={70}
+                className="range-slider"
+                value={depth}
+                onChange={(e) => {
+                  setDepth(Number(e.target.value));
+                }}
+              />
+            </div><span style={{ borderRadius: "10px", flex: "0 0 20%", backgroundColor: "white", marginLeft: "10px", display: "flex", justifyContent: 'center' }}>{depth}</span>
+          </div>
+        </Form>
       </div>
-      <hr style={{ border: "2px solid #2c4d54" }} />
-      <Form style={{ fontSize: "14px", color: "#2c4d54", fontWeight: "bold" }}>
-        <div className="mb-3 d-flex align-items-center p-3">
-          <Form.Label style={{ flex: "0 0 60%" }}>Width: {width}cm</Form.Label>
-          <Form.Range step={5}
-            min={80}
-            max={120}
-            style={{ flex: "0 0 40%" }}
-            value={width}
-            onChange={(e) => {
-              setWidth(Number(e.target.value));
-            }} />
 
+      {/* <hr style={{ border: "1px solid #2c4d54" }} /> */}
+      <div style={{ borderRadius: "20px", width: "300px", backgroundImage: "/image/logo/logo.png" }} className="overlay2" >
+
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          <h4>EACH SIZE MATTERS</h4>
+          {/* <img src="./image/logo/logo.png" height={"70px"} /> */}
         </div>
+        <hr style={{ border: "2px solid #2c4d54" }} />
+        <Form style={{ fontSize: "14px", color: "#2c4d54", fontWeight: "bold" }}>
 
-        <div className="mb-3 d-flex align-items-center p-3" style={{width:"300px"}}>
-          <Form.Label style={{ flex: "0 0 60%" }}>Height: {height}cm</Form.Label>
-          <Form.Range step={5}
-            min={220}
-            max={260} style={{ flex: "0 0 40%" }}
-            value={height}
-            onChange={(e) => {
-              setHeight(Number(e.target.value));
-            }} />
-        </div>
-
-        <div className="mb-3 d-flex align-items-center p-3">
-          
-
-          <Form.Label style={{ flex: "0 0 60%" }}>Depth: {depth}cm</Form.Label>
-          <Form.Range step={5}
-            min={50}
-            max={70}
-            style={{ flex: "0 0 40%" }}
-            value={depth}
-            onChange={(e) => {
-              setDepth(Number(e.target.value));
-            }} />
-
-
-        </div>
-        <hr style={{ border: "1px solid #2c4d54" }} />
-        <div className="mb-3 d-flex align-items-center p-3">
-          <label
-            htmlFor="formPlaintextWidth"
-            className="m-6"
-            style={{ flex: "0 0 60%" }}
-          >
-            Frame Price:
-          </label>
-          <div style={{ flex: "0 0 40%" }}>
-            {(computedPrice?.A?.prices?.frame || 0) +
-              (computedPrice?.B?.prices?.frame || 0) +
-              (computedPrice?.C?.prices?.frame || 0) +
-              (computedPrice?.D?.prices?.frame || 0)}
-            KD
+          <div className="mb-3 d-flex align-items-center p-3">
+            <label
+              htmlFor="formPlaintextWidth"
+              className="m-6"
+              style={{ flex: "0 0 80%", fontSize: "18px" }}
+            >
+              Frame Price:
+            </label>
+            <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+              {(computedPrice?.A?.prices?.frame || 0) +
+                (computedPrice?.B?.prices?.frame || 0) +
+                (computedPrice?.C?.prices?.frame || 0) +
+                (computedPrice?.D?.prices?.frame || 0)}
+              KD
+            </div>
           </div>
-        </div>
 
-        <div className="mb-3 d-flex align-items-center p-3">
-          <label
-            htmlFor="formPlaintextWidth"
-            className="m-6"
-            style={{ flex: "0 0 60%" }}
-          >
-            Door Price:
-          </label>
-          <div style={{ flex: "0 0 40%" }}>
-            {(computedPrice?.A?.prices?.doors || 0) +
-              (computedPrice?.B?.prices?.doors || 0) +
-              (computedPrice?.C?.prices?.doors || 0) +
-              (computedPrice?.D?.prices?.doors || 0)}
-            KD
+
+
+          <div className="mb-3 d-flex align-items-center p-3">
+            <label
+              htmlFor="formPlaintextWidth"
+              className="m-6"
+              style={{ flex: "0 0 80%", fontSize: "18px" }}
+            >
+              Drawer Price:
+            </label>
+            <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+              {(computedPrice?.A?.prices?.drawers || 0) +
+                (computedPrice?.B?.prices?.drawers || 0) +
+                (computedPrice?.C?.prices?.drawers || 0) +
+                (computedPrice?.D?.prices?.drawers || 0)}
+              KD
+            </div>
           </div>
-        </div>
 
-        <div className="mb-3 d-flex align-items-center p-3">
-          <label
-            htmlFor="formPlaintextWidth"
-            className="m-6"
-            style={{ flex: "0 0 60%" }}
-          >
-            Drawer Price:
-          </label>
-          <div style={{ flex: "0 0 40%" }}>
-            {(computedPrice?.A?.prices?.drawers || 0) +
-              (computedPrice?.B?.prices?.drawers || 0) +
-              (computedPrice?.C?.prices?.drawers || 0) +
-              (computedPrice?.D?.prices?.drawers || 0)}
-            KD
+          <div className="mb-3 d-flex align-items-center p-3">
+            <label
+              htmlFor="formPlaintextWidth"
+              className="m-6"
+              style={{ flex: "0 0 80%", fontSize: "18px" }}
+            >
+              Shelf Price:
+            </label>
+            <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+              {(computedPrice?.A?.prices?.shelves || 0) +
+                (computedPrice?.B?.prices?.shelves || 0) +
+                (computedPrice?.C?.prices?.shelves || 0) +
+                (computedPrice?.D?.prices?.shelves || 0)}
+              KD
+            </div>
           </div>
-        </div>
-
-        <div className="mb-3 d-flex align-items-center p-3">
-          <label
-            htmlFor="formPlaintextWidth"
-            className="m-6"
-            style={{ flex: "0 0 60%" }}
-          >
-            Shelf Price:
-          </label>
-          <div style={{ flex: "0 0 40%" }}>
-            {(computedPrice?.A?.prices?.shelves || 0) +
-              (computedPrice?.B?.prices?.shelves || 0) +
-              (computedPrice?.C?.prices?.shelves || 0) +
-              (computedPrice?.D?.prices?.shelves || 0)}
-            KD
+          <div className="mb-3 d-flex align-items-center p-3">
+            <label
+              htmlFor="formPlaintextWidth"
+              className="m-6"
+              style={{ flex: "0 0 80%", fontSize: "18px" }}
+            >
+              Accessories Price:
+            </label>
+            <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+              {(computedPrice?.A?.prices?.doors || 0) +
+                (computedPrice?.B?.prices?.doors || 0) +
+                (computedPrice?.C?.prices?.doors || 0) +
+                (computedPrice?.D?.prices?.doors || 0)}
+              KD
+            </div>
           </div>
-        </div>
-
-        <div className="mb-3 d-flex align-items-center p-3">
-          <label
-            htmlFor="formPlaintextWidth"
-            className="m-6"
-            style={{ flex: "0 0 60%" }}
-          >
-            Total Price:
-          </label>
-          <div style={{ flex: "0 0 40%" }}>{computedPrice.total}KD</div>
-        </div>
-      </Form>
-    </div>
+          <hr style={{ border: "1px solid #2c4d54" }} />
+          <div className=" d-flex align-items-center p-3">
+            <label
+              htmlFor="formPlaintextWidth"
+              className="m-6"
+              style={{ flex: "0 0 80%", fontSize: "18px" }}
+            >
+              Total Price:
+            </label>
+            <div style={{ flex: "0 0 20%", fontSize: "20px" }}>{computedPrice.total}KD</div>
+          </div>
+        </Form>
+      </div>
+    </div >
   );
 }

@@ -1,5 +1,5 @@
 export const CABINET_ITEMS = [
-  
+
   {
     id: 'cabinet1',
     name: ' Cabinet 1',
@@ -8,6 +8,11 @@ export const CABINET_ITEMS = [
     width: 71,
     height: 240,
     depth: 60,
+    childObjInfo: {
+      shelves: 2,
+      drawers: 0,
+      doors: 2
+    },
     materialInfo: {
       frame: "Eagger",
       handle: "Eagger",
@@ -26,6 +31,12 @@ export const CABINET_ITEMS = [
     width: 71,
     height: 240,
     depth: 60,
+
+    childObjInfo: {
+      shelves: 2,
+      drawers: 0,
+      doors: 2
+    },
     materialInfo: {
       frame: "Eagger",
       handle: "Eagger",
@@ -44,6 +55,11 @@ export const CABINET_ITEMS = [
     width: 66,
     height: 240,
     depth: 60,
+    childObjInfo: {
+      shelves: 5,
+      drawers: 0,
+      doors: 2
+    },
     materialInfo: {
       frame: "Eagger",
       handle: "Eagger",
@@ -62,6 +78,11 @@ export const CABINET_ITEMS = [
     width: 71,
     height: 240,
     depth: 60,
+    childObjInfo: {
+      shelves: 8,
+      drawers: 0,
+      doors: 2
+    },
     materialInfo: {
       frame: "Eagger",
       handle: "Eagger",
@@ -80,6 +101,11 @@ export const CABINET_ITEMS = [
     width: 69,
     height: 240,
     depth: 60,
+    childObjInfo: {
+      shelves: 2,
+      drawers: 2,
+      doors: 2
+    },
     materialInfo: {
       frame: "Eagger",
       handle: "Eagger",
@@ -98,6 +124,11 @@ export const CABINET_ITEMS = [
     width: 74,
     height: 240,
     depth: 60,
+    childObjInfo: {
+      shelves: 1,
+      drawers: 4,
+      doors: 2
+    },
     materialInfo: {
       frame: "Eagger",
       handle: "Eagger",
@@ -116,6 +147,11 @@ export const CABINET_ITEMS = [
     width: 66,
     height: 240,
     depth: 60,
+    childObjInfo: {
+      shelves: 2,
+      drawers: 0,
+      doors: 1
+    },
     materialInfo: {
       frame: "Eagger",
       handle: "Eagger",
@@ -134,6 +170,11 @@ export const CABINET_ITEMS = [
     width: 63,
     height: 240,
     depth: 60,
+    childObjInfo: {
+      shelves: 2,
+      drawers: 0,
+      doors: 1
+    },
     materialInfo: {
       frame: "Eagger",
       handle: "Eagger",
@@ -152,6 +193,11 @@ export const CABINET_ITEMS = [
     width: 69,
     height: 240,
     depth: 60,
+    childObjInfo: {
+      shelves: 5,
+      drawers: 0,
+      doors: 1
+    },
     materialInfo: {
       frame: "Eagger",
       handle: "Eagger",
@@ -170,6 +216,11 @@ export const CABINET_ITEMS = [
     width: 71,
     height: 240,
     depth: 60,
+    childObjInfo: {
+      shelves: 2,
+      drawers: 0,
+      doors: 1
+    },
     materialInfo: {
       frame: "Eagger",
       handle: "Eagger",
@@ -188,6 +239,11 @@ export const CABINET_ITEMS = [
     width: 66,
     height: 240,
     depth: 60,
+    childObjInfo: {
+      shelves: 8,
+      drawers: 0,
+      doors: 1
+    },
     materialInfo: {
       frame: "Eagger",
       handle: "Eagger",

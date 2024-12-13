@@ -98,60 +98,63 @@ const BottomBar = (props: any) => {
         {isclickedMaterialCategory === "" && (
           <div className="bottombarCategory">
 
+
             <div style={{ display: "flex", alignItems: "center", flexDirection: "column" }}>
-              <div style={{ color: "rgb(44, 77, 84)", fontSize: "20px" }}>ATLAS</div>
+              <div style={{ color: "black", marginBottom: "10px", fontSize: "20px", borderBottom: "1px solid" }} >EAGGER</div>
               <img
-                src={
-                  "/texture/FabricLeather/FabricLeatherBuffaloRustic001_AO_1K.jpg"
-                }
-                className={
-                  selectedMaterial === "Atlas"
-                    ? "buttonColor buttonColorSelected"
-                    : "buttonColor"
-                }
-                width={150}
-                height={100}
-                onClick={() => {
-                  setIsclickedMaterialCategory("Atlas");
-                }}
-              />
-            </div>
-            <div style={{ display: "flex", alignItems: "center", flexDirection: "column" }}>
-              <div style={{ color: "rgb(44, 77, 84)", fontSize: "20px" }} >EAGGER</div>
-              <img
-                src={"/Wood/Wood005_2K_Color.jpg"}
+                src={"/thumbnails/materialCatetory/IMG-20241213-WA0006.jpg"}
                 className={
                   selectedMaterial === "Eagger"
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
-                width={150}
-                height={100}
+                width={180}
+                height={90}
                 onClick={() => {
                   setIsclickedMaterialCategory("Eagger");
                 }}
               />
             </div>
             <div style={{ display: "flex", alignItems: "center", flexDirection: "column" }}>
-              <div style={{ color: "rgb(44, 77, 84)", fontSize: "20px" }}>CLEAF</div>
+              <div style={{ color: "black", marginBottom: "10px", fontSize: "20px", borderBottom: "1px solid" }}>KINDLE</div>
               <img
                 src={
-                  "/texture/FabricLeather/FabricLeatherBuffaloRustic001_COL_VAR1_1K_mono_my.jpg"
+                  "/thumbnails/materialCatetory/IMG-20241213-WA0005.jpg"
                 }
                 className={
                   selectedMaterial === "Cleaf"
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
-                width={150}
-                height={100}
+                width={180}
+                height={90}
                 onClick={() => {
                   setIsclickedMaterialCategory("Cleaf");
                 }}
               />
             </div>
+
             <div style={{ display: "flex", alignItems: "center", flexDirection: "column" }}>
-              <div style={{ color: "rgb(44, 77, 84)", fontSize: "20px" }}>OTHER</div>
+              <div style={{ color: "black", marginBottom: "10px", fontSize: "20px", borderBottom: "1px solid" }}>ATLAS</div>
+              <img
+                src={
+                  "/thumbnails/materialCatetory/IMG-20241213-WA0007.jpg"
+                }
+                className={
+                  selectedMaterial === "Atlas"
+                    ? "buttonColor buttonColorSelected"
+                    : "buttonColor"
+                }
+                width={180}
+                height={90}
+                onClick={() => {
+                  setIsclickedMaterialCategory("Atlas");
+                }}
+              />
+            </div>
+
+            {selectedMesh === "Door" && <div style={{ display: "flex", alignItems: "center", flexDirection: "column" }}>
+              <div style={{ color: "black", marginBottom: "10px", fontSize: "20px", borderBottom: "1px solid" }}>OTHER</div>
               <img
                 src={"/texture/Glass/glass.jpg"}
                 className={
@@ -159,13 +162,13 @@ const BottomBar = (props: any) => {
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
-                width={150}
-                height={100}
+                width={180}
+                height={90}
                 onClick={() => {
                   setIsclickedMaterialCategory("Glass");
                 }}
               />
-            </div>
+            </div>}
           </div>
         )}
       </div>
@@ -178,6 +181,11 @@ const BottomBar = (props: any) => {
           <div>
             <h2 style={{ color: "black", borderBottom: "1px solid black" }}>EACH COLOR MATTERS</h2>
           </div>
+          <span style={{ borderRadius: "15px", backgroundColor: "lightgrey", width: "80%", height: "30px", display: "flex", justifyContent: "space-around", color: "black", fontSize: "20px", fontWeight: "bold" }}>
+            <span style={{ width: "33%", borderRight: "1px solid" }}>FRAME</span>
+            <span style={{ width: "33%", borderRight: "1px solid" }}>INTERIOR</span>
+            <span style={{ width: "33%" }}>DOOR</span>
+          </span>
           {isclickedMaterialCategory !== "" && (
             <div onClick={() => setIsclickedMaterialCategory("")} className="bottombarBackBtn">
               <img

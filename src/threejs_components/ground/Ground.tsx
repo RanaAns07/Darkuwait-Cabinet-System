@@ -1,27 +1,39 @@
 import { MeshReflectorMaterial, Reflector } from "@react-three/drei";
 import { useTexture } from "@react-three/drei";
-import { RepeatWrapping } from "three";
-
+import { useLoader } from "@react-three/fiber";
+import { MeshStandardMaterial, RepeatWrapping } from "three";
+import * as THREE from 'three'
+import { useProductStore } from "../../store";
 export function Ground() {
+  const texture = useLoader(THREE.TextureLoader, './texture/Floor/E040.jpg')
+  texture.wrapS = THREE.RepeatWrapping; // Repeat horizontally
+  texture.wrapT = THREE.RepeatWrapping; // Repeat vertically
+  texture.repeat.set(14, 14); // Adjust the repetition scale
+  const roomSize: any = useProductStore((select) => select.roomSize);
+  // const fabricTexture = useTexture({
+  //   // normalMap: "./texture/Wood/Wood005_2K_NormalGL.jpg",
+  //   // roughnessMap: "./texture/Wood/Wood005_2K_Roughness.png",
+  //   map: "./texture/Floor/E040.jpg",
+  // });
+
+  // return <meshStandardMaterial
+  //   {...fabricTexture}
+  //   metalness={0.6}
+  // // roughness={0.7}
+  // />
   return (
-    <mesh rotation-x={-Math.PI * 0.5} castShadow receiveShadow>
-      <planeGeometry args={[30, 30]} />
-      <MeshReflectorMaterial
-        envMapIntensity={0}
-        dithering={true}
-        color={[0.015, 0.015, 0.015]}
-        roughness={0.7}
-        blur={[100, 40]}
-        mixBlur={3}
-        mixStrength={60}
-        mixContrast={0.9}
-        resolution={1024}
-        mirror={0}
-        depthScale={0.01}
-        minDepthThreshold={0.9}
-        maxDepthThreshold={1}
-        depthToBlurRatioBias={0.25}
-        reflectorOffset={0.2}
-      />
-    </mesh>)
+    <mesh rotation-x={-Math.PI * 0.5} castShadow receiveShadow position={[0, 0.01, -4]} scale={[roomSize.width / 600, roomSize.length / 600, 1]}>
+      {/* Geometry */}
+      <planeGeometry args={[8.4, 10]} />
+      <meshStandardMaterial map={texture} />
+    </mesh>
+  );
 }
+
+// export function Ground() {
+//   return (
+//     <mesh rotation-x={-Math.PI * 0.5} castShadow receiveShadow position={[0, 0.01, 0]}>
+//       <planeGeometry args={[15, 15]} />
+//       <LeatherMaterial />
+//     </mesh>)
+// }

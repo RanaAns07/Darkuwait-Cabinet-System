@@ -1,3 +1,4 @@
+import { BlendingEquation } from "three";
 import { create } from "zustand";
 // export type DoorMaterial = "Fabric" | "Leather" | "LeatherMaterial" | "FabricMaterial";
 export type FrameMaterial = "Atlas" | "Eagger" | "Cleaf" | "Glass";
@@ -48,29 +49,35 @@ interface ConfiguratorState {
   color: string;
   selectedMaterial: string;
   draggedModel: string;
-  droppedModel: string[];
+  droppedModel: object[];
   price: Price;
   isOrbitState: boolean;
   selectedMesh: string;
   modelComponents: string[];
   isclickedMaterialCategory: string;
   isSelectedMaterial: boolean;
+  roomSize: object;
+  gaps: object[];
+  isClickRoom: boolean;
   setWidth: (width: number) => void;
   setHeight: (height: number) => void;
   setDepth: (depth: number) => void;
   setColor: (color: string) => void;
   setSelectedMaterial: (selectedMaterial: string) => void;
   setDraggedModel: (model: string) => void;
-  setDroppedModel: (model: string[]) => void;
+  setDroppedModel: (model: object[]) => void;
   setPrice: (price: Price) => void;
   setIsOrbitState: (isOrbitState: boolean) => void;
   setSeletedMesh: (selectedMesh: string) => void;
   setModelComponents: (modelComponents: string[]) => void;
   setIsclickedMaterialCategory: (modelComponents: string) => void;
   setIsSelectedMaterial: (isSelectedMaterial: boolean) => void;
+  setRoomSize: (roomSize: object) => void;
+  setGaps: (gaps: object[]) => void;
+  setIsClickRoom: (gaps: boolean) => void;
 }
 export const useProductStore = create<ConfiguratorState>((set) => ({
-  width: 100,
+  width: 1,
   height: 240,
   depth: 60,
   color: "#fa0505",
@@ -122,17 +129,27 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   isclickedMaterialCategory: "",
   modelComponents: [],
   isSelectedMaterial: false,
+  roomSize: {
+    width: 600,
+    height: 285,
+    length: 600
+  },
+  gaps: [{ xmin: -3.8, xmax: 3.8 }],
+  isClickRoom: false,
   setWidth: (width: number) => set({ width }),
   setHeight: (height: number) => set({ height }),
   setDepth: (depth: number) => set({ depth }),
   setColor: (color: string) => set({ color }),
   setSelectedMaterial: (selectedMaterial: string) => set({ selectedMaterial }),
   setDraggedModel: (model: string) => set({ draggedModel: model }),
-  setDroppedModel: (droppedModel: string[]) => set({ droppedModel }),
+  setDroppedModel: (droppedModel: object[]) => set({ droppedModel }),
   setPrice: (price: Price) => set({ price }),
   setIsOrbitState: (isOrbitState: boolean) => set({ isOrbitState }),
   setSeletedMesh: (selectedMesh: string) => set({ selectedMesh }),
   setModelComponents: (modelComponents: string[]) => set({ modelComponents }),
   setIsclickedMaterialCategory: (isclickedMaterialCategory: string) => set({ isclickedMaterialCategory }),
-  setIsSelectedMaterial: (isSelectedMaterial: boolean) => set({ isSelectedMaterial}),
+  setIsSelectedMaterial: (isSelectedMaterial: boolean) => set({ isSelectedMaterial }),
+  setRoomSize: (roomSize: object) => set({ roomSize }),
+  setGaps: (gaps: object[]) => set({ gaps }),
+  setIsClickRoom: (isClickRoom: boolean) => set({ isClickRoom }),
 }));

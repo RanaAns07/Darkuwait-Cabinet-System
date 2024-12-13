@@ -5,13 +5,14 @@ export const CABINET_ITEMS = [
     name: ' Cabinet 1',
     thumbnailSrc: '/thumbnails/cabinets/cabinet1.jpg',
     modelUrl: 'models/cabinets/cabinet1.glb',
-    width: 71,
+    width: 1,
     height: 240,
     depth: 60,
     childObjInfo: {
       shelves: 2,
       drawers: 0,
-      doors: 2
+      doors: 2,
+      hanger: 2
     },
     materialInfo: {
       frame: "Eagger",
@@ -28,14 +29,15 @@ export const CABINET_ITEMS = [
     name: ' Cabinet 2',
     thumbnailSrc: '/thumbnails/cabinets/cabinet2.jpg',
     modelUrl: 'models/cabinets/cabinet2.glb',
-    width: 71,
+    width: 1,
     height: 240,
     depth: 60,
 
     childObjInfo: {
       shelves: 2,
       drawers: 0,
-      doors: 2
+      doors: 2,
+      hanger: 2
     },
     materialInfo: {
       frame: "Eagger",
@@ -49,16 +51,17 @@ export const CABINET_ITEMS = [
   },
   {
     id: 'cabinet3',
-    name: ' Cabinet 6',
+    name: ' Cabinet 3',
     thumbnailSrc: '/thumbnails/cabinets/cabinet3.jpg',
     modelUrl: 'models/cabinets/cabinet3.glb',
-    width: 66,
+    width: 1,
     height: 240,
     depth: 60,
     childObjInfo: {
       shelves: 5,
       drawers: 0,
-      doors: 2
+      doors: 2,
+      hanger: 2
     },
     materialInfo: {
       frame: "Eagger",
@@ -72,16 +75,17 @@ export const CABINET_ITEMS = [
   },
   {
     id: 'cabinet4',
-    name: ' Cabinet 7',
+    name: ' Cabinet 3',
     thumbnailSrc: '/thumbnails/cabinets/cabinet4.jpg',
     modelUrl: 'models/cabinets/cabinet4.glb',
-    width: 71,
+    width: 1,
     height: 240,
     depth: 60,
     childObjInfo: {
       shelves: 8,
       drawers: 0,
-      doors: 2
+      doors: 2,
+      hanger: 2
     },
     materialInfo: {
       frame: "Eagger",
@@ -95,16 +99,17 @@ export const CABINET_ITEMS = [
   },
   {
     id: 'cabinet5',
-    name: ' Cabinet 8',
+    name: ' Cabinet 5',
     thumbnailSrc: '/thumbnails/cabinets/cabinet5.jpg',
     modelUrl: 'models/cabinets/cabinet5.glb',
-    width: 69,
+    width: 1,
     height: 240,
     depth: 60,
     childObjInfo: {
       shelves: 2,
       drawers: 2,
-      doors: 2
+      doors: 2,
+      hanger: 2
     },
     materialInfo: {
       frame: "Eagger",
@@ -118,16 +123,17 @@ export const CABINET_ITEMS = [
   },
   {
     id: 'cabinet6',
-    name: ' Cabinet 9',
+    name: ' Cabinet 6',
     thumbnailSrc: '/thumbnails/cabinets/cabinet6.jpg',
     modelUrl: 'models/cabinets/cabinet6.glb',
-    width: 74,
+    width: 1,
     height: 240,
     depth: 60,
     childObjInfo: {
       shelves: 1,
       drawers: 4,
-      doors: 2
+      doors: 2,
+      hanger: 2
     },
     materialInfo: {
       frame: "Eagger",
@@ -141,16 +147,17 @@ export const CABINET_ITEMS = [
   },
   {
     id: 'cabinet7',
-    name: ' Cabinet 10',
+    name: ' Cabinet 7',
     thumbnailSrc: '/thumbnails/cabinets/cabinet7.jpg',
     modelUrl: 'models/cabinets/cabinet7.glb',
-    width: 66,
+    width: 1,
     height: 240,
     depth: 60,
     childObjInfo: {
       shelves: 2,
       drawers: 0,
-      doors: 1
+      doors: 1,
+      hanger: 1
     },
     materialInfo: {
       frame: "Eagger",
@@ -164,16 +171,17 @@ export const CABINET_ITEMS = [
   },
   {
     id: 'cabinet8',
-    name: ' Cabinet 11',
+    name: ' Cabinet 8',
     thumbnailSrc: '/thumbnails/cabinets/cabinet8.jpg',
     modelUrl: 'models/cabinets/cabinet8.glb',
-    width: 63,
+    width: 1,
     height: 240,
     depth: 60,
     childObjInfo: {
       shelves: 2,
       drawers: 0,
-      doors: 1
+      doors: 1,
+      hanger: 1
     },
     materialInfo: {
       frame: "Eagger",
@@ -187,16 +195,17 @@ export const CABINET_ITEMS = [
   },
   {
     id: 'cabinet9',
-    name: ' Cabinet 12',
+    name: ' Cabinet 9',
     thumbnailSrc: '/thumbnails/cabinets/cabinet9.jpg',
     modelUrl: 'models/cabinets/cabinet9.glb',
-    width: 69,
+    width: 1,
     height: 240,
     depth: 60,
     childObjInfo: {
       shelves: 5,
       drawers: 0,
-      doors: 1
+      doors: 1,
+      hanger: 1
     },
     materialInfo: {
       frame: "Eagger",
@@ -210,16 +219,17 @@ export const CABINET_ITEMS = [
   },
   {
     id: 'cabinet10',
-    name: ' Cabinet 13',
+    name: ' Cabinet 10',
     thumbnailSrc: '/thumbnails/cabinets/cabinet10.jpg',
     modelUrl: 'models/cabinets/cabinet10.glb',
-    width: 71,
+    width: 1,
     height: 240,
     depth: 60,
     childObjInfo: {
       shelves: 2,
       drawers: 0,
-      doors: 1
+      doors: 1,
+      hanger: 1
     },
     materialInfo: {
       frame: "Eagger",
@@ -233,16 +243,17 @@ export const CABINET_ITEMS = [
   },
   {
     id: 'cabinet11',
-    name: ' Cabinet 14',
+    name: ' Cabinet 11',
     thumbnailSrc: '/thumbnails/cabinets/cabinet11.jpg',
     modelUrl: 'models/cabinets/cabinet11.glb',
-    width: 66,
+    width: 1,
     height: 240,
     depth: 60,
     childObjInfo: {
       shelves: 8,
       drawers: 0,
-      doors: 1
+      doors: 1,
+      hanger: 1
     },
     materialInfo: {
       frame: "Eagger",

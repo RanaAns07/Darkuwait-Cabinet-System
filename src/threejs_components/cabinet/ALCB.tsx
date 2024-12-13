@@ -15,9 +15,13 @@ export function Model(props: any) {
   const width = useProductStore((select) => select.width);
   const height = useProductStore((select) => select.height);
   const depth = useProductStore((select) => select.depth);
+  const roomSize: any = useProductStore((select) => select.roomSize);
   const isclickedMaterialCategory = useProductStore((select) => select.isclickedMaterialCategory);
   const setIsclickedMaterialCategory = useProductStore((select) => select.setIsclickedMaterialCategory);
-  const room = useGLTF(`/models/room/room_new.glb`)
+  const setIsClickRoom = useProductStore((select) => select.setIsClickRoom);
+
+  const room = useGLTF(`/models/room/room_new1.glb`)
+  console.log(droppedModel);
 
   let texture: any;
   // const glassMaterial = new MeshPhysicalMaterial({
@@ -104,13 +108,13 @@ export function Model(props: any) {
 
   const moveCameraToMesh = (mesh: { getWorldPosition: (arg0: Vector3) => void; }, name: any, raycastPoint: any) => {
     const targetPosition = raycastPoint;
-    gsap.to(camera.position, {
-      x: targetPosition.x - 2,
-      y: targetPosition.y,
-      z: targetPosition.z,
-      duration: 1,
-      onUpdate: () => camera.lookAt(targetPosition.x, targetPosition.y - 1, targetPosition.z),
-    })
+    // gsap.to(camera.position, {
+    //   x: targetPosition.x - 2,
+    //   y: targetPosition.y,
+    //   z: targetPosition.z,
+    //   duration: 1,
+    //   onUpdate: () => camera.lookAt(targetPosition.x, targetPosition.y - 1, targetPosition.z),
+    // })
   }
 
   const handleRaycastPointer = (event: any) => {
@@ -123,15 +127,16 @@ export function Model(props: any) {
       // setSelectedMaterial("")
       setIsclickedMaterialCategory("");
       const targetObject: any = intersects[0].object;
-      if (targetObject.parent.parent.name !== "rightModel" && targetObject.parent.parent.name !== "leftModel") {
+      if (targetObject.parent.parent.name !== "placedModel") {
         setSeletedMesh("null");
-        gsap.to(camera.position, {
-          x: -8,
-          y: 1.5,
-          z: 0,
-          duration: 1,
-          onUpdate: () => camera.lookAt(0, 0, 0),
-        })
+        setIsClickRoom(true);
+        // gsap.to(camera.position, {
+        //   x: -6,
+        //   y: 1.5,
+        //   z: 0,
+        //   duration: 1,
+        //   onUpdate: () => camera.lookAt(0, 0, 0),
+        // })
         return;
       }
       setSeletedMesh(targetObject.name);
@@ -151,7 +156,7 @@ export function Model(props: any) {
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     if (intersects.length > 0) {
       const targetObj: any = intersects[0].object;
-      if ((targetObj.parent.parent.name === "rightModel" || targetObj.parent.parent.name === "leftModel") && props.orbitControlState === false) {
+      if ((targetObj.parent.parent.name === "placedModel" && props.orbitControlState === false)) {
         targetObj.material = targetObj.material.clone();
         targetObj.material.color = new Color("red")
       }
@@ -165,11 +170,15 @@ export function Model(props: any) {
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     if (intersects.length > 0) {
       const targetObj: any = intersects[0].object;
-      if (targetObj.parent.parent.name === "rightModel" || targetObj.parent.parent.name === "leftModel")
+      if (targetObj.parent.parent.name === "placedModel")
         targetObj.material.color = new Color("white")
     }
   }
 
+  const handleClickModel = () => {
+    console.log("model clicled!!");
+
+  }
   return (
     <group
       {...props}
@@ -181,8 +190,8 @@ export function Model(props: any) {
       onPointerEnter={handleRaycastPointerHover}
       onPointerLeave={handleRaycastPointerOut}
     >
-      {/* <Ground />
-      <mesh position={[0.5, 0, 0.5]} castShadow>
+      <Ground />
+      {/* <mesh position={[0.5, 0, 0.5]} castShadow>
         <boxGeometry args={[8, 8, 0.1]} />
         <MetalMaterial />
       </mesh>
@@ -191,22 +200,35 @@ export function Model(props: any) {
         <MetalMaterial />
       </mesh>
       <mesh position={[-3.2, 0, -3.5]} rotation={[0, 1.5, 0]} castShadow>
-        <boxGeometry args={[8, 8, 0.1]} />
+        <boxGeometry args={[8, 8, 0.1]} />F&&
         <MetalMaterial />
       </mesh> */}
-      <primitive object={room.scene} />
-      {
+      <group scale={[roomSize.width / 600, roomSize.height / 285, roomSize.length / 600]} >
+        <primitive object={room.scene} />
+      </group>
+      {/* {
         droppedModel[0] ?
           (
             <group name={"leftModel"}>
-              <Gltf src={`/models/cabinets/${droppedModel[0]}.glb`} position={[2.5, 0, 0]} scale={[width / 100, height / 240, depth / 60]} />
+              <Gltf src={`/models/cabinets/cabinet1.glb`} position={[3, 0, 0]} scale={[width / 100, height / 240, depth / 60]} />
             </group>) : null
       }
       {
         droppedModel[1] ?
           <group name={"rightModel"}>
-            <Gltf src={`/models/cabinets/${droppedModel[1]}.glb`} position={[-2.8, 0, 0]} scale={[width / 100, height / 240, depth / 60]} />
+            <Gltf src={`/models/cabinets/cabinet2.glb`} position={[-3, 0, 0]} scale={[width / 100, height / 240, depth / 60]} />
           </group> : null
+      } */}
+      {
+        droppedModel.map((item: any, index: any) => {
+          console.log("imported models: ", item);
+          return (
+            <group name={"placedModel"} onClick={handleClickModel}>
+              <Gltf src={`/models/cabinets/${item.id}.glb`} position={item.position} scale={[width, height / 240, depth / 60]} />
+            </group>
+          )
+        }
+        )
       }
     </group>
   );

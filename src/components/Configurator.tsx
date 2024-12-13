@@ -17,7 +17,12 @@ export function Configurator() {
   const setHeight = useProductStore((select) => select.setHeight);
   const depth = useProductStore((select) => select.depth);
   const setDepth = useProductStore((select) => select.setDepth);
+  const roomSize: any = useProductStore((select) => select.roomSize);
+  const setRoomSize = useProductStore((select) => select.setRoomSize);
   const price = useProductStore((select) => select.price);
+  const setGaps = useProductStore((select) => select.setGaps);
+  const isClickRoom = useProductStore((select) => select.isClickRoom);
+  const setIsClickRoom = useProductStore((select) => select.setIsClickRoom);
   const isSelectedMaterial = useProductStore((select) => select.isSelectedMaterial);
   const [computedPrice, setComputedPrice]: any = useState({
     A: {
@@ -69,14 +74,16 @@ export function Configurator() {
 
   return (
     <div>
-      <div style={{ borderRadius: "20px" }} className="overlay1">
-        <div style={{ display: "flex", justifyContent: "center" }}>
-          <h4>EACH SIZE MATTERS</h4>
-          {/* <img src="./image/logo/logo.png" height={"70px"} /> */}
-        </div>
-        <hr style={{ border: "2px solid #2c4d54" }} />
+      <div className="overlay1" style={{ display: "flex", justifyContent: "center", borderRadius: "10px", zIndex: 99 }}>
+        <img className="m-0 p-0" src="./image/logo/logo.png" height={"40px"} />
+        <h4 style={{ fontSize: "23px", letterSpacing: "-1px", marginLeft: "10px", fontWeight: "bold" }}>EACH SIZE MATTERS</h4>
+      </div>
+
+      <div style={{ borderRadius: "20px", width: "300px", top: "10%" }} className="overlay1">
+
+        {/* <hr style={{ border: "2px solid #2c4d54" }} /> */}
         <Form style={{ fontSize: "18px", color: "#2c4d54", fontWeight: "bold" }}>
-          <div className="mb-3 d-flex align-items-center p-3">
+          <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
               className="me-3"
@@ -84,7 +91,7 @@ export function Configurator() {
             >
               Width
             </label>
-            <div style={{ flex: "0 0 50%" }}>
+            <div style={{ flex: "0 0 40%" }}>
               <input
                 id="formPlaintextWidth"
                 type="range"
@@ -92,16 +99,16 @@ export function Configurator() {
                 min={80}
                 max={120}
                 className="range-slider"
-                value={width}
-                onChange={(e) => {
-                  setWidth(Number(e.target.value));
+                value={width * 100}
+                onChange={(e: any) => {
+                  setWidth(Number(e.target.value / 100));
                 }}
               />
             </div>
-            <span style={{ borderRadius: "10px", flex: "0 0 20%", backgroundColor: "white", marginLeft: "10px", display: "flex", justifyContent: 'center' }}>{width}</span>
+            <span style={{ borderRadius: "10px", flex: "0 0 20%", backgroundColor: "white", marginLeft: "10px", display: "flex", justifyContent: 'center' }}>{Math.floor(width * 100 + 0.5)}</span>
           </div>
 
-          <div className="mb-3 d-flex align-items-center p-3">
+          <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
               className="me-3"
@@ -109,7 +116,7 @@ export function Configurator() {
             >
               Height
             </label>
-            <div style={{ flex: "0 0 50%" }}>
+            <div style={{ flex: "0 0 40%" }}>
               <input
                 id="formPlaintextWidth"
                 type="range"
@@ -125,7 +132,7 @@ export function Configurator() {
             </div><span style={{ borderRadius: "10px", flex: "0 0 20%", backgroundColor: "white", marginLeft: "10px", display: "flex", justifyContent: 'center' }}>{height}</span>
           </div>
 
-          <div className="mb-3 d-flex align-items-center p-3">
+          <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
               className="me-3"
@@ -133,7 +140,7 @@ export function Configurator() {
             >
               Depth
             </label>
-            <div style={{ flex: "0 0 50%" }}>
+            <div style={{ flex: "0 0 40%" }}>
               <input
                 id="formPlaintextWidth"
                 type="range"
@@ -151,17 +158,18 @@ export function Configurator() {
         </Form>
       </div>
 
+
       {/* <hr style={{ border: "1px solid #2c4d54" }} /> */}
       <div style={{ borderRadius: "20px", width: "300px", backgroundImage: "/image/logo/logo.png" }} className="overlay2" >
 
         <div style={{ display: "flex", justifyContent: "center" }}>
-          <h4>EACH SIZE MATTERS</h4>
+          <h4 style={{ fontSize: "23px", fontWeight: "bold" }}>EACH SIZE MATTERS</h4>
           {/* <img src="./image/logo/logo.png" height={"70px"} /> */}
         </div>
         <hr style={{ border: "2px solid #2c4d54" }} />
         <Form style={{ fontSize: "14px", color: "#2c4d54", fontWeight: "bold" }}>
 
-          <div className="mb-3 d-flex align-items-center p-3">
+          <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
               className="m-6"
@@ -180,7 +188,7 @@ export function Configurator() {
 
 
 
-          <div className="mb-3 d-flex align-items-center p-3">
+          <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
               className="m-6"
@@ -197,7 +205,7 @@ export function Configurator() {
             </div>
           </div>
 
-          <div className="mb-3 d-flex align-items-center p-3">
+          <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
               className="m-6"
@@ -213,7 +221,7 @@ export function Configurator() {
               KD
             </div>
           </div>
-          <div className="mb-3 d-flex align-items-center p-3">
+          <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
               className="m-6"
@@ -230,7 +238,7 @@ export function Configurator() {
             </div>
           </div>
           <hr style={{ border: "1px solid #2c4d54" }} />
-          <div className=" d-flex align-items-center p-3">
+          <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
               className="m-6"
@@ -242,6 +250,95 @@ export function Configurator() {
           </div>
         </Form>
       </div>
+
+
+
+      {isClickRoom && <div style={{ borderRadius: "20px", top: "70%", width: "300px" }} className="overlay1">
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          <h4 style={{ fontSize: "23px", fontWeight: "bold" }}>ROOM DIMENTION</h4>
+        </div>
+        <span onClick={() => setIsClickRoom(false)} style={{ position: "absolute", top: "2%", right: "2%", cursor: "pointer" }}>
+          <img src="/image/icon/close.svg" width={"20px"} />
+        </span>
+        <hr style={{ border: "2px solid #2c4d54" }} />
+        <Form style={{ fontSize: "18px", color: "#2c4d54", fontWeight: "bold" }}>
+          <div className=" d-flex align-items-center p-2">
+            <label
+              htmlFor="formPlaintextWidth"
+              className="me-3"
+              style={{ flex: "0 0 25%" }}
+            >
+              Width
+            </label>
+            <div style={{ flex: "0 0 40%" }}>
+              <input
+                id="formPlaintextWidth"
+                type="range"
+                step={5}
+                min={500}
+                max={700}
+                className="range-slider"
+                value={roomSize.width}
+                onChange={(e: any) => {
+                  setRoomSize({ ...roomSize, width: e.target.value });
+                  setGaps([{ xmin: -1 * e.target.value * 7.6 / 600 / 2, xmax: e.target.value * 7.6 / 600 / 2 }]);
+                }}
+              />
+            </div>
+            <span style={{ borderRadius: "10px", flex: "0 0 20%", backgroundColor: "white", marginLeft: "10px", display: "flex", justifyContent: 'center' }}>{roomSize.width}</span>
+          </div>
+
+          <div className=" d-flex align-items-center p-2">
+            <label
+              htmlFor="formPlaintextWidth"
+              className="me-3"
+              style={{ flex: "0 0 25%" }}
+            >
+              Height
+            </label>
+            <div style={{ flex: "0 0 40%" }}>
+              <input
+                id="formPlaintextWidth"
+                type="range"
+                step={5}
+                min={270}
+                max={300}
+                className="range-slider"
+                value={roomSize.height}
+                onChange={(e: any) => {
+                  setRoomSize({ ...roomSize, height: e.target.value });
+                }}
+              />
+            </div>
+            <span style={{ borderRadius: "10px", flex: "0 0 20%", backgroundColor: "white", marginLeft: "10px", display: "flex", justifyContent: 'center' }}>{roomSize.height}</span>
+          </div>
+
+          <div className=" d-flex align-items-center p-2">
+            <label
+              htmlFor="formPlaintextWidth"
+              className="me-3"
+              style={{ flex: "0 0 25%" }}
+            >
+              Length
+            </label>
+            <div style={{ flex: "0 0 40%" }}>
+              <input
+                id="formPlaintextWidth"
+                type="range"
+                step={5}
+                min={500}
+                max={700}
+                className="range-slider"
+                value={roomSize.length}
+                onChange={(e) => {
+                  setRoomSize({ ...roomSize, length: e.target.value });
+                }}
+              />
+            </div><span style={{ borderRadius: "10px", flex: "0 0 20%", backgroundColor: "white", marginLeft: "10px", display: "flex", justifyContent: 'center' }}>{roomSize.length}</span>
+          </div>
+        </Form>
+      </div>}
+
     </div >
   );
 }

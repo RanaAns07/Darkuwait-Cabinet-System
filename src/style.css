@@ -2,10 +2,12 @@
   font-family: myTitleFont;
   src: url("../public/font/montserrat/Montserrat-Regular.ttf");
 }
+
 @font-face {
   font-family: myHeaderFont;
   src: url("../public/font/montserrat/Montserrat-Thin.ttf");
 }
+
 @font-face {
   font-family: TSdeniz;
   src: url("../public/font/font5.ttf");
@@ -19,7 +21,7 @@ canvas {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  color:white;
+  color: white;
   background-color: black;
   font-family: "TSdeniz";
 }
@@ -28,6 +30,7 @@ canvas {
 .overlay1 {
   margin: 5px;
   padding: 9px;
+  background-color: rgba(190, 190, 187, 0.616);
   color: rgb(0, 0, 0);
   position: fixed;
   display: block;
@@ -38,34 +41,37 @@ canvas {
   z-index: 2;
   font-size: '100px';
   width: "300px";
-  background: url("/image/logo/logo.png") ;
-  background-size: 150%;
+  /* background: url("/image/logo/logo.png");
+  background-size: 130%;
   background-repeat: no-repeat;
   background-position: center;
-  background-color: "0,0,0,0.3";
-  backdrop-filter: blur(10px);
-  box-shadow: inset 0px 0px 12px 6px rgba(0, 0, 0, 0.3);
+  background-color: "0,0,0,0.3"; */
+  
+  box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
   text-shadow: 1px 1px 2px #ffffff;
 }
+
 .overlay2 {
   margin: 5px;
   padding: 9px;
+  background-color: rgba(190, 190, 187, 0.616);
   color: rgb(0, 0, 0);
   position: fixed;
   display: block;
-  top: 43%;
+  top: 30%;
   /*left: 0;*/
   left: 0%;
   /*bottom: 0;*/
   z-index: 2;
   font-size: '100px';
-  width: 100%;
-  background-image: url("/image/logo/logo.png") ;
-  background-size: 150%;
+  width:  "300px";
+  
+  /* background-image: url("/image/logo/logo.png");
+  background-size: 130%;
   background-repeat: no-repeat;
-  background-position: center;
-  backdrop-filter: blur(10px);
-  box-shadow: inset 0px 0px 12px 6px rgba(0, 0, 0, 0.3);
+  background-position: center; */
+  
+  box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
   text-shadow: 1px 1px 2px #ffffff;
 }
 
@@ -145,39 +151,41 @@ h2 {
 }
 
 .custom-loader {
-  width:50px;
-  height:50px;
-  border-radius:50%;
-  background:conic-gradient(#0000 10%,#ddb400);
-  -webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 8px),#000 0);
-  animation:s3 1s infinite linear;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: conic-gradient(#0000 10%, #ddb400);
+  -webkit-mask: radial-gradient(farthest-side, #0000 calc(100% - 8px), #000 0);
+  animation: s3 1s infinite linear;
 }
-@keyframes s3 {to{transform: rotate(1turn)}}
+
+@keyframes s3 {
+  to {
+    transform: rotate(1turn)
+  }
+}
 
 
 
-  /* Toggle sidebar CSS */
-  
-.toggleBtn{
+/* Toggle sidebar CSS */
+
+.toggleBtn {
   cursor: pointer;
   position: fixed;
-  top: 1.5%;
-  right: -10px;
+  top: 2%;
+  right: -1px;
   transform: translateX(0);
   transition: background-color .5s ease-in-out, transform .5s ease-in-out;
   z-index: 2;
 }
 
-.toggleBtn.active{
+.toggleBtn.active {
   transform: translateX(-300px);
 }
-.sidebarRHeader {
-  font-size: 24px;
-  font-weight: bolder;
-  margin-bottom: 15px;
-  color: #000;
-}
-.sidebarR{
+
+
+
+.sidebarR {
   width: 300px;
   top: 1%;
   /* background-color: #e6dddd; */
@@ -189,20 +197,17 @@ h2 {
   height: 98vh;
   transform: translateX(300px);
   transition: transform .2s ease-in-out;
-  backdrop-filter: blur(10px);
-  box-shadow: inset 0px 0px 12px 6px rgba(0, 0, 0, 0.3);
-  text-shadow: 1px 1px 2px #ffffff;
-  border-radius: 20px;
+ border-radius: 20px;
 }
 
-.sidebarR.active{
+.sidebarR.active {
   transform: translateX(0);
 }
 
-.sidebarB{
-  backdrop-filter: blur(10px);
-  box-shadow: inset 0px 0px 12px 6px rgba(0, 0, 0, 0.3);
-  text-shadow: 1px 1px 2px #fcfcfc;
+.sidebarB {
+  
+  box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
+
   margin: 5px;
   padding: 9px;
   color: white;
@@ -211,8 +216,8 @@ h2 {
   height: 270px;
   bottom: 0%;
   right: 30%;
-  background-color: rgb(161, 158, 158, 0.3);
- 
+  background-color: rgba(190, 190, 187, 0.616);
+
   position: absolute;
   /* direction: rtl; */
   z-index: 2;
@@ -220,7 +225,7 @@ h2 {
   transition: transform .2s ease-in-out;
 }
 
-.sidebarB.active{
+.sidebarB.active {
   transform: translateX(0);
 }
 
@@ -249,10 +254,15 @@ h2 {
 
 .sidebarRHeader {
   font-size: 24px;
-  background-color: darkgray;
-  height: 50px;
+  height: 60px;
   text-align: center;
   padding-top: 10px;
+  background-color: rgba(228, 225, 225, 0.438);
+  box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
+  text-shadow: 1px 1px 2px #ffffff;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  color: #000;
 }
 
 .cabinetItemContainer {
@@ -260,15 +270,19 @@ h2 {
   flex-direction: column;
   justify-content: center;
   width: 100%;
- 
 }
+
 .cabinetItem {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-bottom: 1.5px solid darkgray;
+  /* border-bottom: 1.5px solid darkgray; */
   padding-bottom: 15px;
+  background-color: rgba(228, 225, 225, 0.438);
+  
+  box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
+  text-shadow: 1px 1px 2px #ffffff;
 }
 
 .cabinetItemHeader {
@@ -284,9 +298,10 @@ h2 {
 
 .cabbinetItemImg {
   border-radius: 8px;
+  aspect-ratio: 1.2;
 }
 
-.cabinetDescription{
+.cabinetDescription {
   display: flex;
   flex-direction: row;
   justify-content: space-evenly;
@@ -301,10 +316,12 @@ h2 {
   justify-content: center;
   align-items: center;
 }
+
 .bottombarContainer {
 
   overflow-y: auto;
 }
+
 .bottombarHeader {
   /* color: black; */
   position: relative;
@@ -323,6 +340,7 @@ h2 {
   flex-direction: row;
   justify-content: space-evenly;
   gap: 20px;
+  width:100%;
 }
 
 .bottombarCategoryItem {

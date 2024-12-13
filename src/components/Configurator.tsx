@@ -82,7 +82,7 @@ export function Configurator() {
       <div style={{ borderRadius: "20px", width: "300px", top: "10%" }} className="overlay1">
 
         {/* <hr style={{ border: "2px solid #2c4d54" }} /> */}
-        <Form style={{ fontSize: "18px", color: "#2c4d54", fontWeight: "bold" }}>
+        <Form style={{ fontSize: "18px", color: "black", fontWeight: "bold" }}>
           <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
@@ -163,11 +163,11 @@ export function Configurator() {
       <div style={{ borderRadius: "20px", width: "300px", backgroundImage: "/image/logo/logo.png" }} className="overlay2" >
 
         <div style={{ display: "flex", justifyContent: "center" }}>
-          <h4 style={{ fontSize: "23px", fontWeight: "bold" }}>EACH SIZE MATTERS</h4>
+          <h4 style={{ fontSize: "23px", fontWeight: "bold" }}>EACH PRICE MATTERS</h4>
           {/* <img src="./image/logo/logo.png" height={"70px"} /> */}
         </div>
         <hr style={{ border: "2px solid #2c4d54" }} />
-        <Form style={{ fontSize: "14px", color: "#2c4d54", fontWeight: "bold" }}>
+        <Form style={{ fontSize: "14px", color: "black", fontWeight: "bold" }}>
 
           <div className=" d-flex align-items-center p-2">
             <label
@@ -261,7 +261,7 @@ export function Configurator() {
           <img src="/image/icon/close.svg" width={"20px"} />
         </span>
         <hr style={{ border: "2px solid #2c4d54" }} />
-        <Form style={{ fontSize: "18px", color: "#2c4d54", fontWeight: "bold" }}>
+        <Form style={{ fontSize: "18px", color: "black", fontWeight: "bold" }}>
           <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"

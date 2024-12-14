@@ -59,6 +59,8 @@ interface ConfiguratorState {
   roomSize: object;
   gaps: object[];
   isClickRoom: boolean;
+  clickedComponent: string;
+  clickedModel: any;
   setWidth: (width: number) => void;
   setHeight: (height: number) => void;
   setDepth: (depth: number) => void;
@@ -68,13 +70,15 @@ interface ConfiguratorState {
   setDroppedModel: (model: object[]) => void;
   setPrice: (price: Price) => void;
   setIsOrbitState: (isOrbitState: boolean) => void;
-  setSeletedMesh: (selectedMesh: string) => void;
+  setSelectedMesh: (selectedMesh: string) => void;
   setModelComponents: (modelComponents: string[]) => void;
   setIsclickedMaterialCategory: (modelComponents: string) => void;
   setIsSelectedMaterial: (isSelectedMaterial: boolean) => void;
+  setClickedComponent: (clickedComponent: string) => void;
   setRoomSize: (roomSize: object) => void;
   setGaps: (gaps: object[]) => void;
   setIsClickRoom: (gaps: boolean) => void;
+  setClickedModel: (clickedModel: any) => void;
 }
 export const useProductStore = create<ConfiguratorState>((set) => ({
   width: 1,
@@ -136,6 +140,8 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   },
   gaps: [{ xmin: -3.8, xmax: 3.8 }],
   isClickRoom: false,
+  clickedComponent: "",
+  clickedModel: null,
   setWidth: (width: number) => set({ width }),
   setHeight: (height: number) => set({ height }),
   setDepth: (depth: number) => set({ depth }),
@@ -145,11 +151,13 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   setDroppedModel: (droppedModel: object[]) => set({ droppedModel }),
   setPrice: (price: Price) => set({ price }),
   setIsOrbitState: (isOrbitState: boolean) => set({ isOrbitState }),
-  setSeletedMesh: (selectedMesh: string) => set({ selectedMesh }),
+  setSelectedMesh: (selectedMesh: string) => set({ selectedMesh }),
   setModelComponents: (modelComponents: string[]) => set({ modelComponents }),
   setIsclickedMaterialCategory: (isclickedMaterialCategory: string) => set({ isclickedMaterialCategory }),
   setIsSelectedMaterial: (isSelectedMaterial: boolean) => set({ isSelectedMaterial }),
   setRoomSize: (roomSize: object) => set({ roomSize }),
   setGaps: (gaps: object[]) => set({ gaps }),
   setIsClickRoom: (isClickRoom: boolean) => set({ isClickRoom }),
+  setClickedComponent: (clickedComponent: string) => set({ clickedComponent }),
+  setClickedModel: (clickedModel: string) => set({ clickedModel }),
 }));

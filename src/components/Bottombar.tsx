@@ -10,6 +10,9 @@ const BottomBar = (props: any) => {
   const setIsSelectedMaterial = useProductStore(
     (select) => select.setIsSelectedMaterial
   );
+  const setClickedComponent = useProductStore(
+    (select) => select.setClickedComponent
+  );
   const isSelectedMaterial = useProductStore(
     (select) => select.isSelectedMaterial
   );
@@ -19,7 +22,16 @@ const BottomBar = (props: any) => {
   const setIsclickedMaterialCategory = useProductStore(
     (select) => select.setIsclickedMaterialCategory
   );
-  const selectedMesh = useProductStore((select) => select.selectedMesh);
+  const setClickedModel = useProductStore(
+    (select) => select.setClickedModel
+  );
+  const clickedModel = useProductStore(
+    (select) => select.clickedModel
+  );
+  const setSelectedMesh = useProductStore(
+    (select) => select.setSelectedMesh
+  );
+  const selectedMesh: any = useProductStore((select) => select.selectedMesh);
 
   const setPriceFormat = (material: string, object: string) => {
     for (let i = 0; i < price.categories.length; i++) {
@@ -47,6 +59,14 @@ const BottomBar = (props: any) => {
     }
     setPrice(price);
   };
+  const handleComponent = (component: string) => {
+    let temp: string = component;
+    if (temp === "Interior") {
+      temp = "Shelf";
+    }
+    setSelectedMesh(temp);
+    setClickedComponent(temp);
+  }
   const RenderButtons: any = () => {
     return (
       <div
@@ -54,13 +74,7 @@ const BottomBar = (props: any) => {
       >
         {isclickedMaterialCategory !== "" &&
           [...Array(20)].map((item, index) => {
-            // console.log(
-            //   item,
-            //   index,
-            //   `/texture/${isclickedMaterialCategory}/${isclickedMaterialCategory} (${
-            //     index + 1
-            //   }).jpg`
-            // );
+
             return (
               <div key={index}>
                 <img
@@ -79,11 +93,6 @@ const BottomBar = (props: any) => {
                       `${isclickedMaterialCategory} (${index + 1})`
                     );
                     const temp: any = objectPrice;
-                    // setPrice({
-                    //   ...price,
-                    //   [props.selectedMesh]:
-                    //     temp[props.selectedMesh].price.atlas,
-                    // });
                     setPriceFormat(
                       selectedMaterial.replace(/[^a-zA-Z]/g, ""),
                       selectedMesh
@@ -182,9 +191,9 @@ const BottomBar = (props: any) => {
             <h2 style={{ color: "black", borderBottom: "1px solid black" }}>EACH COLOR MATTERS</h2>
           </div>
           <span style={{ borderRadius: "15px", backgroundColor: "lightgrey", width: "80%", height: "30px", display: "flex", justifyContent: "space-around", color: "black", fontSize: "20px", fontWeight: "bold" }}>
-            <span style={{ width: "33%", borderRight: "1px solid" }}>FRAME</span>
-            <span style={{ width: "33%", borderRight: "1px solid" }}>INTERIOR</span>
-            <span style={{ width: "33%" }}>DOOR</span>
+            <span style={{ width: "33%", borderRight: "1px solid" }} onClick={() => handleComponent("Frame")}>FRAME</span>
+            <span style={{ width: "33%", borderRight: "1px solid" }} onClick={() => handleComponent("Interior")}>INTERIOR</span>
+            <span style={{ width: "33%" }} onClick={() => handleComponent("Door")}>DOOR</span>
           </span>
           {isclickedMaterialCategory !== "" && (
             <div onClick={() => setIsclickedMaterialCategory("")} className="bottombarBackBtn">

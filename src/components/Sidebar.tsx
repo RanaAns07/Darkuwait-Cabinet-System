@@ -27,17 +27,6 @@ function Sidebar() {
           </div>
         </div>
       </div>
-      // <div className=" mb-3" key={item.id} style={{display:"flex", justifyContent:"center", width:"100%"}}>
-      //   <div className="mb-2">
-      //     <span style={{ fontSize: "18px", color: " #e6e6e6" }}>{item.name}</span>
-      //   </div>
-      //   <img
-      //     src={`thumbnails/cabinets/${item.id}.jpg`}
-
-      //     onMouseDown={(event) => handleMouseDonwn(event, item.id)}
-      //     style={{ borderRadius: "8%", width:"90%" }}
-      //   />
-      // </div>
     ));
   };
   return (

@@ -74,14 +74,11 @@ export function Configurator() {
 
   return (
     <div>
-      <div className="overlay1" style={{ display: "flex", justifyContent: "center", borderRadius: "10px", zIndex: 99 }}>
+      <div className="overlay1" style={{ display: "flex", justifyContent: "center", borderRadius: "20px", zIndex: 99, width: "300px" }}>
         <img className="m-0 p-0" src="./image/logo/logo.png" height={"40px"} />
         <h4 style={{ fontSize: "23px", letterSpacing: "-1px", marginLeft: "10px", fontWeight: "bold" }}>EACH SIZE MATTERS</h4>
       </div>
-
       <div style={{ borderRadius: "20px", width: "300px", top: "10%" }} className="overlay1">
-
-        {/* <hr style={{ border: "2px solid #2c4d54" }} /> */}
         <Form style={{ fontSize: "18px", color: "black", fontWeight: "bold" }}>
           <div className=" d-flex align-items-center p-2">
             <label
@@ -107,7 +104,6 @@ export function Configurator() {
             </div>
             <span style={{ borderRadius: "10px", flex: "0 0 20%", backgroundColor: "white", marginLeft: "10px", display: "flex", justifyContent: 'center' }}>{Math.floor(width * 100 + 0.5)}</span>
           </div>
-
           <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
@@ -157,18 +153,12 @@ export function Configurator() {
           </div>
         </Form>
       </div>
-
-
-      {/* <hr style={{ border: "1px solid #2c4d54" }} /> */}
       <div style={{ borderRadius: "20px", width: "300px", backgroundImage: "/image/logo/logo.png" }} className="overlay2" >
-
         <div style={{ display: "flex", justifyContent: "center" }}>
           <h4 style={{ fontSize: "23px", fontWeight: "bold" }}>EACH PRICE MATTERS</h4>
-          {/* <img src="./image/logo/logo.png" height={"70px"} /> */}
         </div>
         <hr style={{ border: "2px solid #2c4d54" }} />
         <Form style={{ fontSize: "14px", color: "black", fontWeight: "bold" }}>
-
           <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
@@ -185,9 +175,6 @@ export function Configurator() {
               KD
             </div>
           </div>
-
-
-
           <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
@@ -250,9 +237,6 @@ export function Configurator() {
           </div>
         </Form>
       </div>
-
-
-
       {isClickRoom && <div style={{ borderRadius: "20px", top: "70%", width: "300px" }} className="overlay1">
         <div style={{ display: "flex", justifyContent: "center" }}>
           <h4 style={{ fontSize: "23px", fontWeight: "bold" }}>ROOM DIMENTION</h4>
@@ -287,7 +271,6 @@ export function Configurator() {
             </div>
             <span style={{ borderRadius: "10px", flex: "0 0 20%", backgroundColor: "white", marginLeft: "10px", display: "flex", justifyContent: 'center' }}>{roomSize.width}</span>
           </div>
-
           <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
@@ -312,7 +295,6 @@ export function Configurator() {
             </div>
             <span style={{ borderRadius: "10px", flex: "0 0 20%", backgroundColor: "white", marginLeft: "10px", display: "flex", justifyContent: 'center' }}>{roomSize.height}</span>
           </div>
-
           <div className=" d-flex align-items-center p-2">
             <label
               htmlFor="formPlaintextWidth"
@@ -338,7 +320,6 @@ export function Configurator() {
           </div>
         </Form>
       </div>}
-
     </div >
   );
 }

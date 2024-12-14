@@ -163,7 +163,7 @@ export function Configurator() {
             <label
               htmlFor="formPlaintextWidth"
               className="m-6"
-              style={{ flex: "0 0 80%", fontSize: "18px" }}
+              style={{ flex: "0 0 70%", fontSize: "18px" }}
             >
               Frame Price:
             </label>
@@ -179,7 +179,7 @@ export function Configurator() {
             <label
               htmlFor="formPlaintextWidth"
               className="m-6"
-              style={{ flex: "0 0 80%", fontSize: "18px" }}
+              style={{ flex: "0 0 70%", fontSize: "18px" }}
             >
               Drawer Price:
             </label>
@@ -196,7 +196,7 @@ export function Configurator() {
             <label
               htmlFor="formPlaintextWidth"
               className="m-6"
-              style={{ flex: "0 0 80%", fontSize: "18px" }}
+              style={{ flex: "0 0 70%", fontSize: "18px" }}
             >
               Shelf Price:
             </label>
@@ -212,7 +212,7 @@ export function Configurator() {
             <label
               htmlFor="formPlaintextWidth"
               className="m-6"
-              style={{ flex: "0 0 80%", fontSize: "18px" }}
+              style={{ flex: "0 0 70%", fontSize: "18px" }} placeholder=""
             >
               Accessories Price:
             </label>
@@ -229,7 +229,7 @@ export function Configurator() {
             <label
               htmlFor="formPlaintextWidth"
               className="m-6"
-              style={{ flex: "0 0 80%", fontSize: "18px" }}
+              style={{ flex: "0 0 70%", fontSize: "18px" }}
             >
               Total Price:
             </label>

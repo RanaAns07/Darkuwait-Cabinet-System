@@ -1,12 +1,34 @@
-import { Gltf, useGLTF, useTexture } from '@react-three/drei';
+import { FaceLandmarker, Gltf, useGLTF, useTexture } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import { Ground } from '../ground/Ground';
-import { Mesh, Raycaster, Vector2, MeshPhysicalMaterial, Vector3, MeshStandardMaterial, Color } from 'three';
+import { Mesh, Raycaster, Vector2, MeshPhysicalMaterial, Vector3, MeshStandardMaterial, Color, BoxGeometry } from 'three';
 import { gsap } from "gsap"
 import { useProductStore } from '../../store';
 import React from 'react';
+import { Selection, Select, EffectComposer, Outline } from '@react-three/postprocessing'
 
+let prevSelectedModel: any
+function Box(props: any) {
+  const handleCabinetClick = (e: any) => {
+    const formattedArray = Array(props.modelCount).fill(false);
+    formattedArray[props.modelID] = true;
+    props.setClickOutline(formattedArray);
+    if (!props.clickOutline) props.setSelectedMesh('null');
+    console.log("==========================================", props.clickOutline);
+    props.handleClickModel(e, props.item);
+  }
+  return (
+    <Select enabled={props.clickOutline[props.modelID]}>
+      <mesh {...props}
+        onClick={handleCabinetClick} >
+        <group name={"placedModel"} >
+          <Gltf src={`/models/cabinets/${props.item.id}.glb`} />
+        </group>
+      </mesh>
+    </Select >
+  )
+}
 export function Model(props: any) {
   const [mesh, setMesh] = useState<Mesh | null>(null);
   const droppedModel = useProductStore((select) => select.droppedModel);
@@ -23,6 +45,8 @@ export function Model(props: any) {
   const isclickedMaterialCategory = useProductStore((select) => select.isclickedMaterialCategory);
   const setIsclickedMaterialCategory = useProductStore((select) => select.setIsclickedMaterialCategory);
   const setIsClickRoom = useProductStore((select) => select.setIsClickRoom);
+  const setClickOutline = useProductStore((select) => select.setClickOutline);
+  const clickOutline = useProductStore((select) => select.clickOutline);
 
   const room = useGLTF(`/models/room/room_new1.glb`)
 
@@ -67,13 +91,6 @@ export function Model(props: any) {
 
   const moveCameraToMesh = (mesh: { getWorldPosition: (arg0: Vector3) => void; }, name: any, raycastPoint: any) => {
     const targetPosition = raycastPoint;
-    // gsap.to(camera.position, {
-    //   x: targetPosition.x - 2,
-    //   y: targetPosition.y,
-    //   z: targetPosition.z,
-    //   duration: 1,
-    //   onUpdate: () => camera.lookAt(targetPosition.x, targetPosition.y - 1, targetPosition.z),
-    // })
   }
 
   const handleRaycastPointer = (event: any) => {
@@ -128,15 +145,16 @@ export function Model(props: any) {
   const handleClickModel = (e: any, item: any) => {
     setSelectedMesh(item);
     setClickedModel(e.eventObject);
+    prevSelectedModel = props.item;
   }
   let tempClickedModel: any = null;
   useEffect(() => {
     if (clickedModel !== null && clickedModel.children) {
-      clickedModel.children[0].children.map((item: any, index: any) => {
+      clickedModel.children[0].children[0].children.map((item: any, index: any) => {
         item.material = item.material.clone();
         item.material.color = new Color("white")
       })
-      const meshTemp = clickedModel.children[0].children.find((mesh: any) => mesh.name === clickedComponent)
+      const meshTemp = clickedModel.children[0].children[0].children.find((mesh: any) => mesh.name === clickedComponent)
       meshTemp.material = meshTemp.material.clone();
       meshTemp.material.color = new Color("red");
       tempClickedModel = clickedComponent;
@@ -148,7 +166,6 @@ export function Model(props: any) {
     <group
       {...props}
       dispose={null}
-
       position={[0, 0.015, 0]}
       rotation={[0, Math.PI / 2, 0]}
       onDoubleClick={handleRaycastPointer}
@@ -159,16 +176,30 @@ export function Model(props: any) {
       <group scale={[roomSize.width / 600, roomSize.height / 285, roomSize.length / 600]} >
         <primitive object={room.scene} />
       </group>
-      {
-        droppedModel.map((item: any, index: any) => {
-          return (
-            <group name={"placedModel"} key={item} onClick={(e) => handleClickModel(e, item)}>
-              <Gltf src={`/models/cabinets/${item.id}.glb`} position={item.position} scale={[width, height / 240, depth / 60]} />
-            </group>
+      <Selection>
+        <EffectComposer multisampling={8} autoClear={false}>
+          <Outline blur edgeStrength={100} width={1000} />
+        </EffectComposer>
+        {
+          droppedModel.map((item: any, index: any) => {
+            return (
+              <Box
+                position={item.position}
+                key={index}
+                scale={[width, height / 240, depth / 60]}
+                handleClickModel={(e: any,) => handleClickModel(e, item)}
+                item={item}
+                modelID={index}
+                setSelectedMaterial={setSelectedMesh}
+                setClickOutline={setClickOutline}
+                clickOutline={clickOutline}
+                modelCount={droppedModel.length}
+              />
+            )
+          }
           )
         }
-        )
-      }
+      </Selection>
     </group>
   );
 }

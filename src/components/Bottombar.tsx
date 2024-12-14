@@ -191,9 +191,9 @@ const BottomBar = (props: any) => {
             <h2 style={{ color: "black", borderBottom: "1px solid black" }}>EACH COLOR MATTERS</h2>
           </div>
           <span style={{ borderRadius: "15px", backgroundColor: "lightgrey", width: "80%", height: "30px", display: "flex", justifyContent: "space-around", color: "black", fontSize: "20px", fontWeight: "bold" }}>
-            <span style={{ width: "33%", borderRight: "1px solid" }} onClick={() => handleComponent("Frame")}>FRAME</span>
-            <span style={{ width: "33%", borderRight: "1px solid" }} onClick={() => handleComponent("Interior")}>INTERIOR</span>
-            <span style={{ width: "33%" }} onClick={() => handleComponent("Door")}>DOOR</span>
+            <span style={{ width: "33%", borderRight: "1px solid", cursor: "pointer" }} onClick={() => handleComponent("Frame")}>FRAME</span>
+            <span style={{ width: "33%", borderRight: "1px solid", cursor: "pointer" }} onClick={() => handleComponent("Interior")}>INTERIOR</span>
+            <span style={{ width: "33%", cursor: "pointer" }} onClick={() => handleComponent("Door")}>DOOR</span>
           </span>
           {isclickedMaterialCategory !== "" && (
             <div onClick={() => setIsclickedMaterialCategory("")} className="bottombarBackBtn">

@@ -22,6 +22,8 @@ const Scene = () => {
   const setGaps = useProductStore((select) => select.setGaps);
   const gaps: any = useProductStore((select) => select.gaps);
   const roomSize: any = useProductStore((select) => select.roomSize);
+  const setClickOutline: any = useProductStore((select) => select.setClickOutline);
+  const clickOutline: any = useProductStore((select) => select.clickOutline);
   const [orbitControlState, setOrbitControlState] = useState(false);
 
   const getGap = (id: any, position: any) => {
@@ -79,6 +81,8 @@ const Scene = () => {
             getGap(draggedModel, [-1 * intersects[0].point.z, 0, 0]);
           }
         })
+        setClickOutline([...clickOutline, false])
+
         return;
       } else {
         setSeletedMesh("undefined");

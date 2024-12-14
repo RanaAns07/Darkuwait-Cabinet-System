@@ -61,6 +61,7 @@ interface ConfiguratorState {
   isClickRoom: boolean;
   clickedComponent: string;
   clickedModel: any;
+  clickOutline: boolean[];
   setWidth: (width: number) => void;
   setHeight: (height: number) => void;
   setDepth: (depth: number) => void;
@@ -79,6 +80,7 @@ interface ConfiguratorState {
   setGaps: (gaps: object[]) => void;
   setIsClickRoom: (gaps: boolean) => void;
   setClickedModel: (clickedModel: any) => void;
+  setClickOutline: (clickOutline: boolean[]) => void;
 }
 export const useProductStore = create<ConfiguratorState>((set) => ({
   width: 1,
@@ -142,6 +144,7 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   isClickRoom: false,
   clickedComponent: "",
   clickedModel: null,
+  clickOutline: [],
   setWidth: (width: number) => set({ width }),
   setHeight: (height: number) => set({ height }),
   setDepth: (depth: number) => set({ depth }),
@@ -160,4 +163,5 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   setIsClickRoom: (isClickRoom: boolean) => set({ isClickRoom }),
   setClickedComponent: (clickedComponent: string) => set({ clickedComponent }),
   setClickedModel: (clickedModel: string) => set({ clickedModel }),
+  setClickOutline: (clickOutline: boolean[]) => set({ clickOutline }),
 }));

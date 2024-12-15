@@ -3,13 +3,11 @@ import { useGLTF } from "@react-three/drei";
 import { useProductStore } from "../store";
 import { URL } from "../const/urls";
 function Topbar() {
-
   let droppedModel = useProductStore((select) => select.droppedModel);
   const setDroppedModel = useProductStore((select) => select.setDroppedModel);
   const selectedMesh: any = useProductStore((select) => select.selectedMesh);
   const setGaps = useProductStore((select) => select.setGaps);
   let gaps: any = useProductStore((select) => select.gaps);
-
   const handleClickDelBtn = () => {
     console.log(droppedModel, selectedMesh);
     droppedModel = droppedModel.filter((model: any) => model.position !== selectedMesh.position);
@@ -26,7 +24,6 @@ function Topbar() {
     gaps = gaps.filter((gap: any) => gap !== gapsTemp[0] && gap !== gapsTemp[1]);
     gaps = [...gaps, newGap];
     console.log("gaps: ", gaps);
-
     setGaps(gaps);
     setDroppedModel(droppedModel);
   }

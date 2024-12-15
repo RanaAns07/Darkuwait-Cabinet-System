@@ -2,11 +2,10 @@ import { Gltf, useGLTF, useTexture } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import { Ground } from '../ground/Ground';
-import { Mesh, Raycaster, Vector2, Vector3, MeshStandardMaterial, Color } from 'three';
+import { Mesh, Raycaster, Vector2, Vector3, MeshStandardMaterial, Color, MeshPhysicalMaterial } from 'three';
 import { useProductStore } from '../../store';
 import { Selection, Select, EffectComposer, Outline } from '@react-three/postprocessing'
 import { URL } from '../../const/urls';
-
 function Box(props: any) {
   const handleCabinetClick = (e: any) => {
     const formattedArray = Array(props.modelCount).fill(false);
@@ -43,22 +42,26 @@ export function Model(props: any) {
   const setClickOutline = useProductStore((select) => select.setClickOutline);
   const clickOutline = useProductStore((select) => select.clickOutline);
   const room = useGLTF(URL.ROOM_MODEL);
-
   let texture: any;
-  // const glassMaterial = new MeshPhysicalMaterial({
-  //   ...texture,
-  //   metalness: .9,
-  //   roughness: .9,
-  //   envMapIntensity: 0.9,
-  //   clearcoat: 0.1,
-  //   transparent: true,
-  //   opacity: .5,
-  //   reflectivity: 0.2,
-  //   ior: 12,
-  //   thickness: 13,
-  //   color: "#a1dff0"
-  //   // transmission:0.01
-  // })
+  const glassMaterial = new MeshPhysicalMaterial({
+    metalness: .9,
+    roughness: .9,
+    envMapIntensity: 0.9,
+    clearcoat: 0.1,
+    transparent: true,
+    opacity: .5,
+    reflectivity: 0.2,
+    ior: 12,
+    thickness: 13,
+    color: "#a1dff0"
+  })
+
+  const metalMaterial = new MeshPhysicalMaterial({
+    metalness: 1,
+    roughness: 0,
+    reflectivity: 0.2,
+    thickness: 13,
+  })
 
   if (selectedMaterial !== "") {
     texture = useTexture({
@@ -67,24 +70,33 @@ export function Model(props: any) {
   } else {
     texture = {};
   }
-  const appliedMatrial = new MeshStandardMaterial
-    ({
-      ...texture,
-      metalness: 0.9,
-      roughness: 0.9,
-    });
+  let appliedMatrial: any
+  switch (selectedMaterial) {
+    case "Glass (1)":
+      appliedMatrial = glassMaterial;
+      break;
+    case "Glass (2)":
+      appliedMatrial = metalMaterial;
+      break;
+    default:
+      appliedMatrial = new MeshStandardMaterial
+        ({
+          ...texture,
+          metalness: 0.9,
+          roughness: 0.9,
+        });
+      break;
+  }
+  console.log("selectedMaterial", selectedMaterial);
+
   useEffect(() => {
+    console.log("tracked==================", mesh, appliedMatrial);
     mesh ? mesh.material = appliedMatrial : null;
     setMesh(mesh)
   }, [selectedMaterial])
-
   const { scene, camera } = useThree();
   const raycaster = useRef(new Raycaster());
   const mouse = useRef(new Vector2());
-
-  const moveCameraToMesh = (mesh: { getWorldPosition: (arg0: Vector3) => void; }, name: any, raycastPoint: any) => {
-    const targetPosition = raycastPoint;
-  }
 
   const handleRaycastPointer = (event: any) => {
     event.stopPropagation();
@@ -95,6 +107,7 @@ export function Model(props: any) {
     if (intersects.length > 0) {
       setIsclickedMaterialCategory("");
       const targetObject: any = intersects[0].object;
+
       if (targetObject.parent.parent.name !== "placedModel") {
         setSelectedMesh("null");
         setIsClickRoom(true);
@@ -102,7 +115,7 @@ export function Model(props: any) {
       }
       setSelectedMesh(targetObject.name);
       setMesh(targetObject);
-      moveCameraToMesh(intersects[0].object, intersects[0].object.name, intersects[0].point);
+      // moveCameraToMesh(intersects[0].object, intersects[0].object.name, intersects[0].point);
     } else {
       setSelectedMesh('undefined');
       console.log("No mesh intersected.");
@@ -174,8 +187,6 @@ export function Model(props: any) {
         </EffectComposer>
         {
           droppedModel.map((item: any, index: any) => {
-            console.log("final dropped model", droppedModel);
-
             return (
               <Box
                 position={item.position}

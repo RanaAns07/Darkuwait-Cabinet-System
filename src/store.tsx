@@ -1,6 +1,5 @@
 import { BlendingEquation } from "three";
 import { create } from "zustand";
-// export type DoorMaterial = "Fabric" | "Leather" | "LeatherMaterial" | "FabricMaterial";
 export type FrameMaterial = "Atlas" | "Eagger" | "Cleaf" | "Glass";
 export type Price = {
   categories: [
@@ -31,15 +30,6 @@ export type Price = {
         drawers: number;
       };
     }
-    // {
-    //   category: "D";
-    //   components: {
-    //     doors: number;
-    //     frame: number;
-    //     shelves: number;
-    //     drawers: number;
-    //   };
-    // }
   ];
 };
 interface ConfiguratorState {
@@ -119,15 +109,6 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
           drawers: 0,
         },
       },
-      // {
-      //   category: "D",
-      //   components: {
-      //     doors: 0,
-      //     frame: 0,
-      //     shelves: 0,
-      //     drawers: 0,
-      //   },
-      // },
     ],
   },
   isOrbitState: false,

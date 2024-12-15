@@ -2,14 +2,14 @@ import { Col, Form, Row } from "react-bootstrap";
 import { FrameMaterial, useProductStore } from "../store";
 import { useEffect, useState } from "react";
 import { getPrice } from "../api/priceApi";
-const availableColors = [
-  "#151515",
-  "#f0f0f0",
-  "#f01515",
-  "#15f015",
-  "#1515f0",
-  "#964B00",
-];
+// const availableColors = [
+//   "#151515",
+//   "#f0f0f0",
+//   "#f01515",
+//   "#15f015",
+//   "#1515f0",
+//   "#964B00",
+// ];
 export function Configurator() {
   const width = useProductStore((select) => select.width);
   const setWidth = useProductStore((select) => select.setWidth);

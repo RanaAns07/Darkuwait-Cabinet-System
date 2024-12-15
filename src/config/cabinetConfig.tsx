@@ -266,3 +266,10 @@ export const CABINET_ITEMS = [
     }
   }
 ];
+
+export const COUNTBYCATEGORY = {
+  Atlas: 20,
+  Eagger: 20,
+  Cleaf: 20,
+  Other: 3
+}

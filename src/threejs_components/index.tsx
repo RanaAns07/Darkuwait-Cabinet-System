@@ -5,7 +5,6 @@ import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import { Loader } from "./loader/Loader";
 import { Model } from "./cabinet/ALCB";
 import { useProductStore } from "../store";
-import { objectPrice } from "../config/price";
 import { CABINET_ITEMS } from "../config/cabinetConfig";
 
 const Scene = () => {
@@ -81,8 +80,7 @@ const Scene = () => {
             getGap(draggedModel, [-1 * intersects[0].point.z, 0, 0]);
           }
         })
-        setClickOutline([...clickOutline, false])
-
+        setClickOutline([...clickOutline, false]);
         return;
       } else {
         setSeletedMesh("undefined");

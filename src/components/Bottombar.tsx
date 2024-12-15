@@ -2,6 +2,7 @@ import { useProductStore } from "../store";
 import { objectPrice } from "../config/price";
 import { URL } from "../const/urls";
 import { UI } from "../const/canva";
+import { COUNTBYCATEGORY } from "../config/cabinetConfig";
 const BottomBar = (props: any) => {
   const selectedMaterial = useProductStore((select) => select.selectedMaterial);
   const setSelectedMaterial = useProductStore(
@@ -24,17 +25,10 @@ const BottomBar = (props: any) => {
   const setIsclickedMaterialCategory = useProductStore(
     (select) => select.setIsclickedMaterialCategory
   );
-  const setClickedModel = useProductStore(
-    (select) => select.setClickedModel
-  );
-  const clickedModel = useProductStore(
-    (select) => select.clickedModel
-  );
   const setSelectedMesh = useProductStore(
     (select) => select.setSelectedMesh
   );
   const selectedMesh: any = useProductStore((select) => select.selectedMesh);
-
   const setPriceFormat = (material: string, object: string) => {
     for (let i = 0; i < price.categories.length; i++) {
       let compareMaterial;
@@ -51,7 +45,6 @@ const BottomBar = (props: any) => {
         default:
           break;
       }
-
       if (compareMaterial === price.categories[i].category) {
         if (object === "Door") price.categories[i].components.doors++;
         if (object === "Frame") price.categories[i].components.frame++;
@@ -75,13 +68,11 @@ const BottomBar = (props: any) => {
         className="bottombarCategoryItem ml-3"
       >
         {isclickedMaterialCategory !== "" &&
-          [...Array(20)].map((item, index) => {
-
+          [...Array(isclickedMaterialCategory === "Atlas" ? COUNTBYCATEGORY.Atlas : isclickedMaterialCategory === "Eagger" ? COUNTBYCATEGORY.Eagger : isclickedMaterialCategory === "Cleaf" ? COUNTBYCATEGORY.Cleaf : COUNTBYCATEGORY.Other)].map((item, index) => {
             return (
               <div key={index}>
                 <img
-                  src={`/texture/${isclickedMaterialCategory}/${isclickedMaterialCategory} (${index + 1
-                    }).jpg`}
+                  src={`/texture/${isclickedMaterialCategory}/${isclickedMaterialCategory} (${index + 1}).jpg`}
                   className={
                     selectedMaterial ===
                       `${isclickedMaterialCategory} (${index + 1})`
@@ -108,19 +99,17 @@ const BottomBar = (props: any) => {
 
         {isclickedMaterialCategory === "" && (
           <div className="bottombarCategory">
-
-
             <div style={{ display: "flex", alignItems: "center", flexDirection: "column" }}>
               <div style={{ color: "black", marginBottom: "10px", fontSize: "20px", borderBottom: "1px solid" }} >EAGGER</div>
               <img
-                src={"/thumbnails/materialCatetory/IMG-20241213-WA0006.jpg"}
+                src={URL.EAGGERCATEGORY}
                 className={
                   selectedMaterial === "Eagger"
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
-                width={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.WIDTH}
-                height={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.HEIGHT}
+                width={UI?.MATERIAL_CATEGORY_IMG_BTN_SIZE?.WIDTH}
+                height={UI?.MATERIAL_CATEGORY_IMG_BTN_SIZE?.HEIGHT}
                 onClick={() => {
                   setIsclickedMaterialCategory("Eagger");
                 }}
@@ -129,16 +118,14 @@ const BottomBar = (props: any) => {
             <div style={{ display: "flex", alignItems: "center", flexDirection: "column" }}>
               <div style={{ color: "black", marginBottom: "10px", fontSize: "20px", borderBottom: "1px solid" }}>KINDLE</div>
               <img
-                src={
-                  "/thumbnails/materialCatetory/IMG-20241213-WA0005.jpg"
-                }
+                src={URL.KINDLEMATERIAL}
                 className={
                   selectedMaterial === "Cleaf"
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
-                width={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.WIDTH}
-                height={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.HEIGHT}
+                width={UI?.MATERIAL_CATEGORY_IMG_BTN_SIZE?.WIDTH}
+                height={UI?.MATERIAL_CATEGORY_IMG_BTN_SIZE?.HEIGHT}
                 onClick={() => {
                   setIsclickedMaterialCategory("Cleaf");
                 }}
@@ -148,9 +135,7 @@ const BottomBar = (props: any) => {
             <div style={{ display: "flex", alignItems: "center", flexDirection: "column" }}>
               <div style={{ color: "black", marginBottom: "10px", fontSize: "20px", borderBottom: "1px solid" }}>ATLAS</div>
               <img
-                src={
-                  "/thumbnails/materialCatetory/IMG-20241213-WA0007.jpg"
-                }
+                src={URL.ATLASCATEGORY}
                 className={
                   selectedMaterial === "Atlas"
                     ? "buttonColor buttonColorSelected"
@@ -167,14 +152,14 @@ const BottomBar = (props: any) => {
             {selectedMesh === "Door" && <div style={{ display: "flex", alignItems: "center", flexDirection: "column" }}>
               <div style={{ color: "black", marginBottom: "10px", fontSize: "20px", borderBottom: "1px solid" }}>OTHER</div>
               <img
-                src={"/texture/Glass/glass.jpg"}
+                src={URL.OTHERCATEGORY}
                 className={
                   selectedMaterial === "Glass"
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
-                width={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.WIDTH}
-                height={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.HEIGHT}
+                width={UI?.MATERIAL_CATEGORY_IMG_BTN_SIZE?.WIDTH}
+                height={UI?.MATERIAL_CATEGORY_IMG_BTN_SIZE?.HEIGHT}
                 onClick={() => {
                   setIsclickedMaterialCategory("Glass");
                 }}

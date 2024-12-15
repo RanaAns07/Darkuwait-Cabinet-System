@@ -3,6 +3,7 @@ import { Configurator } from "../../components/Configurator";
 import Sidebar from "../../components/Sidebar";
 import BottomBar from "../../components/Bottombar";
 import { useProductStore } from "../../store";
+import Topbar from "../../components/Topbar";
 
 const ConfigPanel = () => {
   const [toggleBtn, setToggleBtn] = useState(false);
@@ -10,6 +11,9 @@ const ConfigPanel = () => {
 
   return (
     <>
+      <div className={selectedMesh !== "null" ? "sidebarT active" : "sidebarT"}>
+        <Topbar />
+      </div>
       <div className={selectedMesh !== "null" ? "sidebarB active" : "sidebarB"}>
         <BottomBar selectedMesh={selectedMesh} />
       </div>

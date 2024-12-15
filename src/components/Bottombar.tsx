@@ -1,5 +1,7 @@
 import { useProductStore } from "../store";
 import { objectPrice } from "../config/price";
+import { URL } from "../const/urls";
+import { UI } from "../const/canva";
 const BottomBar = (props: any) => {
   const selectedMaterial = useProductStore((select) => select.selectedMaterial);
   const setSelectedMaterial = useProductStore(
@@ -117,8 +119,8 @@ const BottomBar = (props: any) => {
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
-                width={180}
-                height={90}
+                width={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.WIDTH}
+                height={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.HEIGHT}
                 onClick={() => {
                   setIsclickedMaterialCategory("Eagger");
                 }}
@@ -135,8 +137,8 @@ const BottomBar = (props: any) => {
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
-                width={180}
-                height={90}
+                width={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.WIDTH}
+                height={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.HEIGHT}
                 onClick={() => {
                   setIsclickedMaterialCategory("Cleaf");
                 }}
@@ -154,8 +156,8 @@ const BottomBar = (props: any) => {
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
-                width={180}
-                height={90}
+                width={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.WIDTH}
+                height={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.HEIGHT}
                 onClick={() => {
                   setIsclickedMaterialCategory("Atlas");
                 }}
@@ -171,8 +173,8 @@ const BottomBar = (props: any) => {
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
-                width={180}
-                height={90}
+                width={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.WIDTH}
+                height={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.HEIGHT}
                 onClick={() => {
                   setIsclickedMaterialCategory("Glass");
                 }}
@@ -198,7 +200,7 @@ const BottomBar = (props: any) => {
           {isclickedMaterialCategory !== "" && (
             <div onClick={() => setIsclickedMaterialCategory("")} className="bottombarBackBtn">
               <img
-                src={"/image/icon/bottomBarIcon.png"}
+                src={URL.BOTTOMBAR_APP_ICON}
                 width={30}
                 style={{ cursor: "pointer" }}
               />

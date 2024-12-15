@@ -1,21 +1,18 @@
-import { FaceLandmarker, Gltf, useGLTF, useTexture } from '@react-three/drei';
+import { Gltf, useGLTF, useTexture } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import { Ground } from '../ground/Ground';
-import { Mesh, Raycaster, Vector2, MeshPhysicalMaterial, Vector3, MeshStandardMaterial, Color, BoxGeometry } from 'three';
-import { gsap } from "gsap"
+import { Mesh, Raycaster, Vector2, Vector3, MeshStandardMaterial, Color } from 'three';
 import { useProductStore } from '../../store';
-import React from 'react';
 import { Selection, Select, EffectComposer, Outline } from '@react-three/postprocessing'
+import { URL } from '../../const/urls';
 
-let prevSelectedModel: any
 function Box(props: any) {
   const handleCabinetClick = (e: any) => {
     const formattedArray = Array(props.modelCount).fill(false);
     formattedArray[props.modelID] = true;
     props.setClickOutline(formattedArray);
     if (!props.clickOutline) props.setSelectedMesh('null');
-    console.log("==========================================", props.clickOutline);
     props.handleClickModel(e, props.item);
   }
   return (
@@ -35,21 +32,17 @@ export function Model(props: any) {
   const setSelectedMesh = useProductStore((select) => select.setSelectedMesh);
   const clickedModel = useProductStore((select) => select.clickedModel);
   const setClickedModel = useProductStore((select) => select.setClickedModel);
-  const setSelectedMaterial = useProductStore((select) => select.setSelectedMaterial);
   const selectedMaterial: any = useProductStore((select) => select.selectedMaterial);
   const width = useProductStore((select) => select.width);
   const height = useProductStore((select) => select.height);
   const depth = useProductStore((select) => select.depth);
   const roomSize: any = useProductStore((select) => select.roomSize);
   const clickedComponent: any = useProductStore((select) => select.clickedComponent);
-  const isclickedMaterialCategory = useProductStore((select) => select.isclickedMaterialCategory);
   const setIsclickedMaterialCategory = useProductStore((select) => select.setIsclickedMaterialCategory);
   const setIsClickRoom = useProductStore((select) => select.setIsClickRoom);
   const setClickOutline = useProductStore((select) => select.setClickOutline);
   const clickOutline = useProductStore((select) => select.clickOutline);
-
-  const room = useGLTF(`/models/room/room_new1.glb`)
-
+  const room = useGLTF(URL.ROOM_MODEL);
 
   let texture: any;
   // const glassMaterial = new MeshPhysicalMaterial({
@@ -145,7 +138,6 @@ export function Model(props: any) {
   const handleClickModel = (e: any, item: any) => {
     setSelectedMesh(item);
     setClickedModel(e.eventObject);
-    prevSelectedModel = props.item;
   }
   let tempClickedModel: any = null;
   useEffect(() => {
@@ -182,6 +174,8 @@ export function Model(props: any) {
         </EffectComposer>
         {
           droppedModel.map((item: any, index: any) => {
+            console.log("final dropped model", droppedModel);
+
             return (
               <Box
                 position={item.position}

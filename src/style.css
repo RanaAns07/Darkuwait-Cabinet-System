@@ -203,6 +203,20 @@ h2 {
 .sidebarB.active {
   transform: translateX(0);
 }
+.sidebarT {
+  top: 0%;
+  width: 100VW;
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  z-index: 22;
+  transform: translateY(-270px);
+  transition: transform .2s ease-in-out;
+}
+
+.sidebarT.active {
+  transform: translateY(0);
+}
 
 .keybind {
   width: 100px;
@@ -352,4 +366,11 @@ h2 {
   background: #020202;
   border-radius: 50%;
   cursor: pointer;
+}
+
+.topbarItemContainer {
+  top: 0%;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
 }

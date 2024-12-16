@@ -1,30 +1,48 @@
+.left-sidebar-container {
+  position: fixed;
+  left: 0;
+  top: 20px;
+  z-index: 100;
+}
+
+.left-sidebar-container-body {
+  border-radius: 20px;
+  max-height: calc(100vh - 100px);
+  overflow-y: scroll;
+}
+
+.left-sidebar-container-body::-webkit-scrollbar {
+  display: none;
+}
+
 .overlay1 {
+  width: 320px;
   margin: 5px;
   padding: 9px;
   background-color: rgba(190, 190, 187, 0.616);
   color: rgb(0, 0, 0);
-  position: fixed;
-  left: 0%;
   font-size: "100px";
   box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
   text-shadow: 1px 1px 2px #ffffff;
   display: flex;
   justify-content: center;
+  align-items: center;
+  gap: 5px;
   border-radius: 20px;
-  z-index: 99;
-  width: 300px;
 }
-.sidebarLtop1 {
-  top: 3%;
-}
-.sidebarLtop2 {
-  top: 10%;
-}
+
 .configTitle {
   font-size: 23px;
   letter-spacing: -1px;
-  margin-left: 10px;
   font-weight: bold;
+}
+
+.left-sidebar-toggle-icon {
+  cursor: pointer;
+}
+
+.left-sidebar-toggle-icon:hover {
+  opacity: 0.5;
 }
 
 .range-slider {
@@ -55,17 +73,31 @@
 }
 
 .overlay2 {
+  width: 320px;
   margin: 5px;
   padding: 9px;
   background-color: rgba(190, 190, 187, 0.616);
   color: rgb(0, 0, 0);
-  position: fixed;
   display: block;
-  top: 30%;
-  left: 0%;
-  z-index: 2;
   font-size: "100px";
-  width: "300px";
   box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
   text-shadow: 1px 1px 2px #ffffff;
+  border-radius: 20px;
+}
+
+.toggle-container {
+  color: rgb(0, 0, 0);
+  background-color: rgba(190, 190, 187, 0.616);
+  margin: 5px;
+  padding: 9px;
+  border-radius: 20px;
+}
+
+@media (max-width: 320px) {
+  .overlay1 {
+    width: calc(100vw - 10px);
+  }
+  .overlay2 {
+    width: calc(100vw - 10px);
+  }
 }

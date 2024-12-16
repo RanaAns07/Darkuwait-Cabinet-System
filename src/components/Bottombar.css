@@ -3,12 +3,14 @@
   top: 10%;
   left: 1%;
 }
+
 .bottombarCategory {
   display: flex;
   flex-direction: row;
-  justify-content: space-evenly;
-  gap: 20px;
+  justify-content: center;
   width: 100%;
+  height: 100%;
+  gap: 15px;
 }
 
 .bottombarCategoryItem {
@@ -18,10 +20,13 @@
   align-items: center;
   flex-wrap: wrap;
   width: 100%;
-  height: 200px;
+  max-height: 150px;
+  overflow-y: auto;
 }
 
 .buttonColor {
+  width: 5vw;
+  height: 5vw;
   border: solid;
   border-width: 1px;
   border-color: white;
@@ -45,19 +50,21 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  position: relative;
   text-align: center;
   width: 100%;
 }
 
 .bottombarContainer {
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
 }
 
 .columnCenter {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
+  height: 100%;
 }
 
 .categoryTitle {
@@ -71,11 +78,11 @@
   color: black;
   border-bottom: 1px solid black;
 }
+
 .bottomBarComponentTitleContainer {
   border-radius: 15px;
   background-color: lightgrey;
   width: 80%;
-  height: 30px;
   display: flex;
   justify-content: space-around;
   color: black;
@@ -85,6 +92,55 @@
 
 .bottomBarComponentTitle {
   width: 33%;
-  border-right: 1px solid;
   cursor: pointer;
+}
+
+.seperateLine {
+  border-right: 1px solid;
+}
+
+@media only screen and (max-width: 1440px) {
+  .bottombarContainer {
+    gap: 10px;
+  }
+
+  .bottomBarTitle {
+    font-size: 25px;
+  }
+
+  .bottomBarComponentTitle {
+    font-size: 17px;
+  }
+}
+
+@media only screen and (max-width: 1024px) {
+  .buttonColor {
+    width: 50px;
+    height: 50px;
+  }
+
+  .bottombarContainer {
+    gap: 10px;
+  }
+
+  .bottomBarTitle {
+    font-size: 15px;
+    font-weight: bold;
+  }
+
+  .bottomBarComponentTitle {
+    font-size: 10px;
+  }
+
+  .categoryTitle {
+    font-size: 9px;
+  }
+
+  .bottombarCategory {
+    width: 50%;
+  }
+
+  .categoryTitle {
+    text-align: center;
+  }
 }

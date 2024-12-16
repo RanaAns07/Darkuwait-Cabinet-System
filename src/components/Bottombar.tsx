@@ -3,6 +3,7 @@ import { objectPrice } from "../config/price";
 import { URL } from "../const/urls";
 import { UI } from "../const/canva";
 import { COUNTBYCATEGORY } from "../config/cabinetConfig";
+import './Bottombar.css'
 const BottomBar = (props: any) => {
   const selectedMaterial = useProductStore((select) => select.selectedMaterial);
   const setSelectedMaterial = useProductStore(
@@ -99,8 +100,8 @@ const BottomBar = (props: any) => {
 
         {isclickedMaterialCategory === "" && (
           <div className="bottombarCategory">
-            <div style={{ display: "flex", alignItems: "center", flexDirection: "column" }}>
-              <div style={{ color: "black", marginBottom: "10px", fontSize: "20px", borderBottom: "1px solid" }} >EAGGER</div>
+            <div className="columnCenter">
+              <div className="categoryTitle" >EAGGER</div>
               <img
                 src={URL.EAGGERCATEGORY}
                 className={
@@ -115,8 +116,8 @@ const BottomBar = (props: any) => {
                 }}
               />
             </div>
-            <div style={{ display: "flex", alignItems: "center", flexDirection: "column" }}>
-              <div style={{ color: "black", marginBottom: "10px", fontSize: "20px", borderBottom: "1px solid" }}>KINDLE</div>
+            <div className="columnCenter">
+              <div className="categoryTitle" >KINDLE</div>
               <img
                 src={URL.KINDLEMATERIAL}
                 className={
@@ -132,8 +133,8 @@ const BottomBar = (props: any) => {
               />
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", flexDirection: "column" }}>
-              <div style={{ color: "black", marginBottom: "10px", fontSize: "20px", borderBottom: "1px solid" }}>ATLAS</div>
+            <div className="columnCenter">
+              <div className="categoryTitle">ATLAS</div>
               <img
                 src={URL.ATLASCATEGORY}
                 className={
@@ -149,8 +150,8 @@ const BottomBar = (props: any) => {
               />
             </div>
 
-            {selectedMesh === "Door" && <div style={{ display: "flex", alignItems: "center", flexDirection: "column" }}>
-              <div style={{ color: "black", marginBottom: "10px", fontSize: "20px", borderBottom: "1px solid" }}>OTHER</div>
+            {selectedMesh === "Door" && <div className="columnCenter">
+              <div className="categoryTitle">OTHER</div>
               <img
                 src={URL.OTHERCATEGORY}
                 className={
@@ -175,12 +176,12 @@ const BottomBar = (props: any) => {
       <div className="bottombarContainer">
         <div className="bottombarHeader">
           <div>
-            <h2 style={{ color: "black", borderBottom: "1px solid black" }}>EACH COLOR MATTERS</h2>
+            <h2 className="bottomBarTitle">EACH COLOR MATTERS</h2>
           </div>
-          <span style={{ borderRadius: "15px", backgroundColor: "lightgrey", width: "80%", height: "30px", display: "flex", justifyContent: "space-around", color: "black", fontSize: "20px", fontWeight: "bold" }}>
-            <span style={{ width: "33%", borderRight: "1px solid", cursor: "pointer" }} onClick={() => handleComponent("Frame")}>FRAME</span>
-            <span style={{ width: "33%", borderRight: "1px solid", cursor: "pointer" }} onClick={() => handleComponent("Interior")}>INTERIOR</span>
-            <span style={{ width: "33%", cursor: "pointer" }} onClick={() => handleComponent("Door")}>DOOR</span>
+          <span className="bottomBarComponentTitleContainer">
+            <span className="bottomBarComponentTitle" onClick={() => handleComponent("Frame")}>FRAME</span>
+            <span className="bottomBarComponentTitle" onClick={() => handleComponent("Interior")}>INTERIOR</span>
+            <span className="bottomBarComponentTitle" onClick={() => handleComponent("Door")}>DOOR</span>
           </span>
           {isclickedMaterialCategory !== "" && (
             <div onClick={() => setIsclickedMaterialCategory("")} className="bottombarBackBtn">

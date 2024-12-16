@@ -5,7 +5,7 @@ import { Ground } from '../ground/Ground';
 import { Mesh, Raycaster, Vector2, Vector3, MeshStandardMaterial, Color, MeshPhysicalMaterial } from 'three';
 import { useProductStore } from '../../store';
 import { Selection, Select, EffectComposer, Outline } from '@react-three/postprocessing'
-import { URL } from '../../const/urls';
+import { URL } from '../../const/urls'
 function Box(props: any) {
   const handleCabinetClick = (e: any) => {
     const formattedArray = Array(props.modelCount).fill(false);

@@ -4,7 +4,7 @@ import Sidebar from "../../components/Sidebar";
 import BottomBar from "../../components/Bottombar";
 import { useProductStore } from "../../store";
 import Topbar from "../../components/Topbar";
-
+import './ConfigPanel.css'
 const ConfigPanel = () => {
   const [toggleBtn, setToggleBtn] = useState(false);
   const selectedMesh = useProductStore((select) => select.selectedMesh);

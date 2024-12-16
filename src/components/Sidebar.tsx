@@ -1,6 +1,7 @@
 import { CABINET_ITEMS } from "../config/cabinetConfig";
 import { useGLTF } from "@react-three/drei";
 import { useProductStore } from "../store";
+import './Sidebar.css'
 function Sidebar() {
   const RenderButtons: any = () => {
     const setDraggedModel = useProductStore((select) => select.setDraggedModel);
@@ -17,7 +18,7 @@ function Sidebar() {
             onMouseDown={(event) => handleMouseDonwn(event, item.id)}
             className="cabbinetItemImg"
           />
-        </div><span style={{ color: "black", fontWeight: "bold", marginTop: "10px" }}>description</span>
+        </div><span style={{ color: "black", fontWeight: "bold", marginTop: "1vh" }}>description</span>
         <div className="cabinetDescription">
           <div>
             <b>{item.childObjInfo.shelves}</b>Shelve/
@@ -31,7 +32,7 @@ function Sidebar() {
   };
   return (
     <div className="cabinetItemContainer">
-      <span className="sidebarRHeader mb-2">EACH DEIGN MATTERS</span>
+      <span className="sidebarRHeader mb-2">EACH DESIGN MATTERS</span>
       <div style={{ boxShadow: "inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6)", backgroundColor: "rgba(228, 225, 225, 0.438)", height: "60px", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
         <div style={{ backgroundColor: "lightgrey", bottom: "0", color: "black", right: "0px", height: "37px", width: "95%", fontSize: "22px", textAlign: "center", borderRadius: "40px" }}>
           <span style={{ display: "flex", justifyContent: "center", alignItems: "flex-end" }}>DAR CABINETS</span>

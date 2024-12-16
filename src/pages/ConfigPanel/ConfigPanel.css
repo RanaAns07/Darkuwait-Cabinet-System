@@ -1,0 +1,129 @@
+.sidebarT {
+  top: 0%;
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  width: 100vw;
+  z-index: 22;
+  transform: translateY(-270px);
+  transition: transform 0.2s ease-in-out;
+  transition: 0.2s;
+}
+.sidebarT:hover {
+  scale: 1.1;
+}
+
+.sidebarT.active {
+  transform: translateY(0);
+}
+
+.toggleBtn {
+  cursor: pointer;
+  position: fixed;
+  top: 2%;
+  right: -1vw;
+  transform: translateX(0);
+  transition: background-color 0.5s ease-in-out, transform 0.5s ease-in-out;
+  z-index: 2;
+}
+
+.toggleBtn.active {
+  transform: translateX(-16vw);
+}
+
+.sidebarB {
+  box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
+  margin: 5px;
+  padding: 9px;
+  color: white;
+  border-radius: 20px;
+  width: 50vw;
+  height: 15vw;
+  bottom: 0%;
+  right: 25%;
+  background-color: rgba(190, 190, 187, 0.616);
+  position: absolute;
+  z-index: 2;
+  transform: translateY(15vw);
+  transition: transform 0.2s ease-in-out;
+}
+
+.sidebarB.active {
+  transform: translateX(0);
+}
+
+.sidebarR {
+  width: 15vw;
+  top: 1%;
+  overflow-y: auto;
+  position: fixed;
+  right: 0px;
+  direction: ltr;
+  z-index: 2;
+  height: 98vh;
+  transform: translateX(15vw);
+  transition: transform 0.2s ease-in-out;
+  border-radius: 20px;
+}
+
+.sidebarR.active {
+  transform: translateX(0);
+}
+
+.keybind {
+  width: 100px;
+  display: inline-flex;
+  justify-content: center;
+  padding: 0.3em 0em;
+  margin: 0 0.3em 0 0.3em;
+  border: 0.01em solid rgb(253, 254, 255);
+  border-radius: 0.5em;
+  box-sizing: border-box;
+  text-decoration: none;
+  font-weight: 300;
+  color: #ffffff;
+  text-shadow: 0 0.04em 0.04em rgba(12, 12, 12, 0.253);
+  text-align: center;
+  transition: all 0.2s;
+  background-color: rgba(228, 225, 225, 0.438);
+  font-size: 25px;
+}
+
+.keybind:hover {
+  border: 0.02em solid rgb(88, 88, 88);
+}
+
+@media screen and (max-width: 768px) {
+  .sidebarR {
+    width: 150px;
+    top: 1%;
+    overflow-y: auto;
+    position: fixed;
+    right: 0px;
+    direction: ltr;
+    z-index: 2;
+    transform: translateX(150px);
+    transition: transform 0.2s ease-in-out;
+    border-radius: 10px;
+  }
+
+  .toggleBtn.active {
+    transform: translateX(-150px);
+  }
+  .sidebarB {
+    box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
+    margin: 2px;
+    padding: 4px;
+    color: white;
+    border-radius: 8px;
+    width: 380px;
+    height: 150px;
+    bottom: 0%;
+    right: 25%;
+    background-color: rgba(190, 190, 187, 0.616);
+    position: absolute;
+    z-index: 2;
+    transform: translateY(150px);
+    transition: transform 0.2s ease-in-out;
+  }
+}

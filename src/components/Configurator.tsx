@@ -2,6 +2,7 @@ import { Col, Form, Row } from "react-bootstrap";
 import { FrameMaterial, useProductStore } from "../store";
 import { useEffect, useState } from "react";
 import { getPrice } from "../api/priceApi";
+import './Configurator.css'
 // const availableColors = [
 //   "#151515",
 //   "#f0f0f0",
@@ -74,11 +75,11 @@ export function Configurator() {
 
   return (
     <div>
-      <div className="overlay1" style={{ display: "flex", justifyContent: "center", borderRadius: "20px", zIndex: 99, width: "300px" }}>
+      <div className="overlay1 sidebarLtop1">
         <img className="m-0 p-0" src="./image/logo/logo.png" height={"40px"} />
-        <h4 style={{ fontSize: "23px", letterSpacing: "-1px", marginLeft: "10px", fontWeight: "bold" }}>EACH SIZE MATTERS</h4>
+        <h4 className="configTitle">EACH SIZE MATTERS</h4>
       </div>
-      <div style={{ borderRadius: "20px", width: "300px", top: "10%" }} className="overlay1">
+      <div className="overlay1 sidebarLtop2">
         <Form style={{ fontSize: "18px", color: "black", fontWeight: "bold" }}>
           <div className=" d-flex align-items-center p-2">
             <label

@@ -1,5 +1,4 @@
 import { CABINET_ITEMS } from "../config/cabinetConfig";
-import { useGLTF } from "@react-three/drei";
 import { useProductStore } from "../store";
 import { URL } from "../const/urls";
 function Topbar() {
@@ -29,7 +28,7 @@ function Topbar() {
   }
 
   return (
-    <div className="">
+    <div >
       <img src={URL.DELETE_ICON} alt="delete" width={"80px"} onClick={handleClickDelBtn} style={{ cursor: "pointer" }} />
     </div >
   );

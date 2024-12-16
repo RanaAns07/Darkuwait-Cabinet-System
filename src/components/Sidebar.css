@@ -43,14 +43,30 @@
 }
 
 .sidebarRHeader {
-  font-size: 24px;
-  height: 60px;
+  font-size: 1rem;
   text-align: center;
-  padding-top: 10px;
+  padding: 10px;
+  justify-content: center;
+  align-items: center;
   background-color: rgba(228, 225, 225, 0.438);
   box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
   text-shadow: 1px 1px 2px #ffffff;
   border-top-left-radius: 20px;
   border-top-right-radius: 20px;
   color: #000;
+}
+
+.sidebarCabinetTitle {
+  background-color: lightgrey;
+  bottom: 0px;
+  color: black;
+  right: 0px;
+  width: 95%;
+  padding: 10px;
+  font-size: 0.9rem;
+  text-align: center;
+  border-radius: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }

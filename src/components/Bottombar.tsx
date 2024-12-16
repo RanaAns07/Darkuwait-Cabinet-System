@@ -3,7 +3,7 @@ import { objectPrice } from "../config/price";
 import { URL } from "../const/urls";
 import { UI } from "../const/canva";
 import { COUNTBYCATEGORY } from "../config/cabinetConfig";
-import './Bottombar.css'
+import "./Bottombar.css";
 const BottomBar = (props: any) => {
   const selectedMaterial = useProductStore((select) => select.selectedMaterial);
   const setSelectedMaterial = useProductStore(
@@ -26,9 +26,7 @@ const BottomBar = (props: any) => {
   const setIsclickedMaterialCategory = useProductStore(
     (select) => select.setIsclickedMaterialCategory
   );
-  const setSelectedMesh = useProductStore(
-    (select) => select.setSelectedMesh
-  );
+  const setSelectedMesh = useProductStore((select) => select.setSelectedMesh);
   const selectedMesh: any = useProductStore((select) => select.selectedMesh);
   const setPriceFormat = (material: string, object: string) => {
     for (let i = 0; i < price.categories.length; i++) {
@@ -62,21 +60,31 @@ const BottomBar = (props: any) => {
     }
     setSelectedMesh(temp);
     setClickedComponent(temp);
-  }
+  };
   const RenderButtons: any = () => {
     return (
-      <div
-        className="bottombarCategoryItem ml-3"
-      >
+      <div className="bottombarCategoryItem ml-3">
         {isclickedMaterialCategory !== "" &&
-          [...Array(isclickedMaterialCategory === "Atlas" ? COUNTBYCATEGORY.Atlas : isclickedMaterialCategory === "Eagger" ? COUNTBYCATEGORY.Eagger : isclickedMaterialCategory === "Cleaf" ? COUNTBYCATEGORY.Cleaf : COUNTBYCATEGORY.Other)].map((item, index) => {
+          [
+            ...Array(
+              isclickedMaterialCategory === "Atlas"
+                ? COUNTBYCATEGORY.Atlas
+                : isclickedMaterialCategory === "Eagger"
+                ? COUNTBYCATEGORY.Eagger
+                : isclickedMaterialCategory === "Cleaf"
+                ? COUNTBYCATEGORY.Cleaf
+                : COUNTBYCATEGORY.Other
+            ),
+          ].map((item, index) => {
             return (
               <div key={index}>
                 <img
-                  src={`/texture/${isclickedMaterialCategory}/${isclickedMaterialCategory} (${index + 1}).jpg`}
+                  src={`/texture/${isclickedMaterialCategory}/${isclickedMaterialCategory} (${
+                    index + 1
+                  }).jpg`}
                   className={
                     selectedMaterial ===
-                      `${isclickedMaterialCategory} (${index + 1})`
+                    `${isclickedMaterialCategory} (${index + 1})`
                       ? "buttonColor buttonColorSelected"
                       : "buttonColor"
                   }
@@ -101,7 +109,7 @@ const BottomBar = (props: any) => {
         {isclickedMaterialCategory === "" && (
           <div className="bottombarCategory">
             <div className="columnCenter">
-              <div className="categoryTitle" >EAGGER</div>
+              <div className="categoryTitle">EAGGER</div>
               <img
                 src={URL.EAGGERCATEGORY}
                 className={
@@ -109,15 +117,13 @@ const BottomBar = (props: any) => {
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
-                width={UI?.MATERIAL_CATEGORY_IMG_BTN_SIZE?.WIDTH}
-                height={UI?.MATERIAL_CATEGORY_IMG_BTN_SIZE?.HEIGHT}
                 onClick={() => {
                   setIsclickedMaterialCategory("Eagger");
                 }}
               />
             </div>
             <div className="columnCenter">
-              <div className="categoryTitle" >KINDLE</div>
+              <div className="categoryTitle">KINDLE</div>
               <img
                 src={URL.KINDLEMATERIAL}
                 className={
@@ -125,8 +131,6 @@ const BottomBar = (props: any) => {
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
-                width={UI?.MATERIAL_CATEGORY_IMG_BTN_SIZE?.WIDTH}
-                height={UI?.MATERIAL_CATEGORY_IMG_BTN_SIZE?.HEIGHT}
                 onClick={() => {
                   setIsclickedMaterialCategory("Cleaf");
                 }}
@@ -142,30 +146,28 @@ const BottomBar = (props: any) => {
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
-                width={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.WIDTH}
-                height={UI.MATERIAL_CATEGORY_IMG_BTN_SIZE.HEIGHT}
                 onClick={() => {
                   setIsclickedMaterialCategory("Atlas");
                 }}
               />
             </div>
 
-            {selectedMesh === "Door" && <div className="columnCenter">
-              <div className="categoryTitle">OTHER</div>
-              <img
-                src={URL.OTHERCATEGORY}
-                className={
-                  selectedMaterial === "Glass"
-                    ? "buttonColor buttonColorSelected"
-                    : "buttonColor"
-                }
-                width={UI?.MATERIAL_CATEGORY_IMG_BTN_SIZE?.WIDTH}
-                height={UI?.MATERIAL_CATEGORY_IMG_BTN_SIZE?.HEIGHT}
-                onClick={() => {
-                  setIsclickedMaterialCategory("Glass");
-                }}
-              />
-            </div>}
+            {selectedMesh === "Door" && (
+              <div className="columnCenter">
+                <div className="categoryTitle">OTHER</div>
+                <img
+                  src={URL.OTHERCATEGORY}
+                  className={
+                    selectedMaterial === "Glass"
+                      ? "buttonColor buttonColorSelected"
+                      : "buttonColor"
+                  }
+                  onClick={() => {
+                    setIsclickedMaterialCategory("Glass");
+                  }}
+                />
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -179,12 +181,32 @@ const BottomBar = (props: any) => {
             <h2 className="bottomBarTitle">EACH COLOR MATTERS</h2>
           </div>
           <span className="bottomBarComponentTitleContainer">
-            <span className="bottomBarComponentTitle" onClick={() => handleComponent("Frame")}>FRAME</span>
-            <span className="bottomBarComponentTitle" onClick={() => handleComponent("Interior")}>INTERIOR</span>
-            <span className="bottomBarComponentTitle" onClick={() => handleComponent("Door")}>DOOR</span>
+            <span
+              className="bottomBarComponentTitle"
+              onClick={() => handleComponent("Frame")}
+            >
+              FRAME
+            </span>
+            <div className="seperateLine"></div>
+            <span
+              className="bottomBarComponentTitle"
+              onClick={() => handleComponent("Interior")}
+            >
+              INTERIOR
+            </span>
+            <div className="seperateLine"></div>
+            <span
+              className="bottomBarComponentTitle"
+              onClick={() => handleComponent("Door")}
+            >
+              DOOR
+            </span>
           </span>
           {isclickedMaterialCategory !== "" && (
-            <div onClick={() => setIsclickedMaterialCategory("")} className="bottombarBackBtn">
+            <div
+              onClick={() => setIsclickedMaterialCategory("")}
+              className="bottombarBackBtn"
+            >
               <img
                 src={URL.BOTTOMBAR_APP_ICON}
                 width={30}
@@ -195,7 +217,6 @@ const BottomBar = (props: any) => {
         </div>
         <RenderButtons />
       </div>
-
     </>
   );
 };

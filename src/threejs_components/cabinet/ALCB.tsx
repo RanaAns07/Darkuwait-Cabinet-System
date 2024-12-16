@@ -1,29 +1,41 @@
-import { Gltf, useGLTF, useTexture } from '@react-three/drei';
-import { useThree } from '@react-three/fiber';
-import { useEffect, useRef, useState } from 'react';
-import { Ground } from '../ground/Ground';
-import { Mesh, Raycaster, Vector2, Vector3, MeshStandardMaterial, Color, MeshPhysicalMaterial } from 'three';
-import { useProductStore } from '../../store';
-import { Selection, Select, EffectComposer, Outline } from '@react-three/postprocessing'
-import { URL } from '../../const/urls'
+import { Gltf, useGLTF, useTexture } from "@react-three/drei";
+import { useThree } from "@react-three/fiber";
+import { useEffect, useRef, useState } from "react";
+import { Ground } from "../ground/Ground";
+import {
+  Mesh,
+  Raycaster,
+  Vector2,
+  Vector3,
+  MeshStandardMaterial,
+  Color,
+  MeshPhysicalMaterial,
+} from "three";
+import { useProductStore } from "../../store";
+import {
+  Selection,
+  Select,
+  EffectComposer,
+  Outline,
+} from "@react-three/postprocessing";
+import { URL } from "../../const/urls";
 function Box(props: any) {
   const handleCabinetClick = (e: any) => {
     const formattedArray = Array(props.modelCount).fill(false);
     formattedArray[props.modelID] = true;
     props.setClickOutline(formattedArray);
-    if (!props.clickOutline) props.setSelectedMesh('null');
+    if (!props.clickOutline) props.setSelectedMesh("null");
     props.handleClickModel(e, props.item);
-  }
+  };
   return (
     <Select enabled={props.clickOutline[props.modelID]}>
-      <mesh {...props}
-        onClick={handleCabinetClick} >
-        <group name={"placedModel"} >
+      <mesh {...props} onClick={handleCabinetClick}>
+        <group name={"placedModel"}>
           <Gltf src={`/models/cabinets/${props.item.id}.glb`} />
         </group>
       </mesh>
-    </Select >
-  )
+    </Select>
+  );
 }
 export function Model(props: any) {
   const [mesh, setMesh] = useState<Mesh | null>(null);
@@ -31,46 +43,55 @@ export function Model(props: any) {
   const setSelectedMesh = useProductStore((select) => select.setSelectedMesh);
   const clickedModel = useProductStore((select) => select.clickedModel);
   const setClickedModel = useProductStore((select) => select.setClickedModel);
-  const selectedMaterial: any = useProductStore((select) => select.selectedMaterial);
+  const selectedMaterial: any = useProductStore(
+    (select) => select.selectedMaterial
+  );
   const width = useProductStore((select) => select.width);
   const height = useProductStore((select) => select.height);
   const depth = useProductStore((select) => select.depth);
   const roomSize: any = useProductStore((select) => select.roomSize);
-  const clickedComponent: any = useProductStore((select) => select.clickedComponent);
-  const setIsclickedMaterialCategory = useProductStore((select) => select.setIsclickedMaterialCategory);
+  const clickedComponent: any = useProductStore(
+    (select) => select.clickedComponent
+  );
+  const setIsclickedMaterialCategory = useProductStore(
+    (select) => select.setIsclickedMaterialCategory
+  );
   const setIsClickRoom = useProductStore((select) => select.setIsClickRoom);
   const setClickOutline = useProductStore((select) => select.setClickOutline);
   const clickOutline = useProductStore((select) => select.clickOutline);
   const room = useGLTF(URL.ROOM_MODEL);
   let texture: any;
   const glassMaterial = new MeshPhysicalMaterial({
-    metalness: .9,
-    roughness: .9,
+    metalness: 0.9,
+    roughness: 0.9,
     envMapIntensity: 0.9,
     clearcoat: 0.1,
     transparent: true,
-    opacity: .5,
+    opacity: 0.5,
     reflectivity: 0.2,
     ior: 12,
     thickness: 13,
-    color: "#a1dff0"
-  })
+    color: "#a1dff0",
+  });
 
   const metalMaterial = new MeshPhysicalMaterial({
     metalness: 1,
     roughness: 0,
     reflectivity: 0.2,
     thickness: 13,
-  })
+  });
 
   if (selectedMaterial !== "") {
     texture = useTexture({
-      map: `./texture/${selectedMaterial.replace(/[^a-zA-Z]/g, '')}/${selectedMaterial}.jpg`,
+      map: `./texture/${selectedMaterial.replace(
+        /[^a-zA-Z]/g,
+        ""
+      )}/${selectedMaterial}.jpg`,
     });
   } else {
     texture = {};
   }
-  let appliedMatrial: any
+  let appliedMatrial: any;
   switch (selectedMaterial) {
     case "Glass (1)":
       appliedMatrial = glassMaterial;
@@ -79,21 +100,20 @@ export function Model(props: any) {
       appliedMatrial = metalMaterial;
       break;
     default:
-      appliedMatrial = new MeshStandardMaterial
-        ({
-          ...texture,
-          metalness: 0.9,
-          roughness: 0.9,
-        });
+      appliedMatrial = new MeshStandardMaterial({
+        ...texture,
+        metalness: 0.9,
+        roughness: 0.9,
+      });
       break;
   }
   console.log("selectedMaterial", selectedMaterial);
 
   useEffect(() => {
     console.log("tracked==================", mesh, appliedMatrial);
-    mesh ? mesh.material = appliedMatrial : null;
-    setMesh(mesh)
-  }, [selectedMaterial])
+    mesh ? (mesh.material = appliedMatrial) : null;
+    setMesh(mesh);
+  }, [selectedMaterial]);
   const { scene, camera } = useThree();
   const raycaster = useRef(new Raycaster());
   const mouse = useRef(new Vector2());
@@ -110,14 +130,14 @@ export function Model(props: any) {
 
       if (targetObject.parent.parent.name !== "placedModel") {
         setSelectedMesh("null");
-        setIsClickRoom(true);
+        // setIsClickRoom(true);
         return;
       }
       setSelectedMesh(targetObject.name);
       setMesh(targetObject);
       // moveCameraToMesh(intersects[0].object, intersects[0].object.name, intersects[0].point);
     } else {
-      setSelectedMesh('undefined');
+      setSelectedMesh("undefined");
       console.log("No mesh intersected.");
     }
   };
@@ -130,12 +150,15 @@ export function Model(props: any) {
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     if (intersects.length > 0) {
       const targetObj: any = intersects[0].object;
-      if ((targetObj.parent.parent.name === "placedModel" && props.orbitControlState === false)) {
+      if (
+        targetObj.parent.parent.name === "placedModel" &&
+        props.orbitControlState === false
+      ) {
         targetObj.material = targetObj.material.clone();
-        targetObj.material.color = new Color("red")
+        targetObj.material.color = new Color("red");
       }
     }
-  }
+  };
   const handleRaycastPointerOut = (event: any) => {
     event.stopPropagation();
     mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
@@ -145,27 +168,31 @@ export function Model(props: any) {
     if (intersects.length > 0) {
       const targetObj: any = intersects[0].object;
       if (targetObj.parent.parent.name === "placedModel")
-        targetObj.material.color = new Color("white")
+        targetObj.material.color = new Color("white");
     }
-  }
+  };
   const handleClickModel = (e: any, item: any) => {
     setSelectedMesh(item);
     setClickedModel(e.eventObject);
-  }
+  };
   let tempClickedModel: any = null;
   useEffect(() => {
     if (clickedModel !== null && clickedModel.children) {
-      clickedModel.children[0].children[0].children.map((item: any, index: any) => {
-        item.material = item.material.clone();
-        item.material.color = new Color("white")
-      })
-      const meshTemp = clickedModel.children[0].children[0].children.find((mesh: any) => mesh.name === clickedComponent)
+      clickedModel.children[0].children[0].children.map(
+        (item: any, index: any) => {
+          item.material = item.material.clone();
+          item.material.color = new Color("white");
+        }
+      );
+      const meshTemp = clickedModel.children[0].children[0].children.find(
+        (mesh: any) => mesh.name === clickedComponent
+      );
       meshTemp.material = meshTemp.material.clone();
       meshTemp.material.color = new Color("red");
       tempClickedModel = clickedComponent;
       setMesh(meshTemp);
     }
-  }, [clickedComponent])
+  }, [clickedComponent]);
 
   return (
     <group
@@ -173,39 +200,42 @@ export function Model(props: any) {
       dispose={null}
       position={[0, 0.015, 0]}
       rotation={[0, Math.PI / 2, 0]}
-      onDoubleClick={handleRaycastPointer}
+      // onDoubleClick={handleRaycastPointer}
+      onPointerDown={handleRaycastPointer}
       onPointerEnter={handleRaycastPointerHover}
       onPointerLeave={handleRaycastPointerOut}
     >
       <Ground />
-      <group scale={[roomSize.width / 600, roomSize.height / 285, roomSize.length / 600]} >
+      <group
+        scale={[
+          roomSize.width / 600,
+          roomSize.height / 285,
+          roomSize.length / 600,
+        ]}
+      >
         <primitive object={room.scene} />
       </group>
       <Selection>
         <EffectComposer multisampling={8} autoClear={false}>
           <Outline blur edgeStrength={100} width={1000} />
         </EffectComposer>
-        {
-          droppedModel.map((item: any, index: any) => {
-            return (
-              <Box
-                position={item.position}
-                key={index}
-                scale={[width, height / 240, depth / 60]}
-                handleClickModel={(e: any,) => handleClickModel(e, item)}
-                item={item}
-                modelID={index}
-                setSelectedMaterial={setSelectedMesh}
-                setClickOutline={setClickOutline}
-                clickOutline={clickOutline}
-                modelCount={droppedModel.length}
-              />
-            )
-          }
-          )
-        }
+        {droppedModel.map((item: any, index: any) => {
+          return (
+            <Box
+              position={item.position}
+              key={index}
+              scale={[width, height / 240, depth / 60]}
+              handleClickModel={(e: any) => handleClickModel(e, item)}
+              item={item}
+              modelID={index}
+              setSelectedMaterial={setSelectedMesh}
+              setClickOutline={setClickOutline}
+              clickOutline={clickOutline}
+              modelCount={droppedModel.length}
+            />
+          );
+        })}
       </Selection>
     </group>
   );
 }
-

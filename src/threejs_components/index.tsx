@@ -85,11 +85,19 @@ const Scene = () => {
     return calculatedGaps;
   };
   const handleDrop = (event: any) => {
-    console.log("????????????", event);
-    // event.stopImmediatePropagation();
-    event.preventDefault();
-    mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
-    mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    console.log("????????????", event.type);
+    if (event.type === "touchend") {
+      event.stopImmediatePropagation();
+      mouse.current.x =
+        (event.changedTouches[0].clientX / window.innerWidth) * 2 - 1;
+      mouse.current.y =
+        -(event.changedTouches[0].clientY / window.innerHeight) * 2 + 1;
+    } else {
+      event.preventDefault();
+      mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
+      mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    }
+
     raycaster.current.setFromCamera(mouse.current, camera);
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     if (intersects.length > 0) {
@@ -143,19 +151,22 @@ const Scene = () => {
     }
   };
   const handleDragOver = (event: any) => {
-    // event.stopImmediatePropagation();
-    event.preventDefault();
+    console.log(event);
+    // event.preventDefault();
+    if (event.type === "touchmove") {
+      event.stopImmediatePropagation();
+    } else event.preventDefault();
   };
   useEffect(() => {
     window.addEventListener("drop", handleDrop);
     window.addEventListener("dragover", handleDragOver);
-    // window.addEventListener("touchmove", handleDragOver);
-    // window.addEventListener("touchend", handleDrop);
+    window.addEventListener("touchmove", handleDragOver);
+    window.addEventListener("touchend", handleDrop);
     return () => {
       window.removeEventListener("drop", handleDrop);
       window.removeEventListener("dragover", handleDragOver);
-      // window.removeEventListener("touchmove", handleDragOver);
-      // window.removeEventListener("touchend", handleDrop);
+      window.removeEventListener("touchmove", handleDragOver);
+      window.removeEventListener("touchend", handleDrop);
     };
   });
 

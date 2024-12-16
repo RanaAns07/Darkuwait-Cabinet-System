@@ -16,7 +16,7 @@ function Sidebar() {
             src={`thumbnails/cabinets/${item.id}.jpg`}
             width="90%"
             onMouseDown={(event) => handleMouseDonwn(event, item.id)}
-            // onTouchStart={(event) => handleMouseDonwn(event, item.id)}
+            onTouchStart={(event) => handleMouseDonwn(event, item.id)}
             className="cabbinetItemImg"
           />
         </div>

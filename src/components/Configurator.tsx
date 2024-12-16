@@ -1,5 +1,11 @@
 import { Col, Form, Row } from "react-bootstrap";
-import { MdKeyboardDoubleArrowLeft, MdKeyboardDoubleArrowRight } from "react-icons/md";
+import {
+  MdClose,
+  MdKeyboardDoubleArrowLeft,
+  MdKeyboardDoubleArrowRight,
+  MdOutlineClose,
+} from "react-icons/md";
+import { CiRuler } from "react-icons/ci";
 import { FrameMaterial, useProductStore } from "../store";
 import { useEffect, useState } from "react";
 import { getPrice } from "../api/priceApi";
@@ -12,7 +18,7 @@ import "./Configurator.css";
 //   "#1515f0",
 //   "#964B00",
 // ];
-export function Configurator() {
+export function Configurator({ isActive = false, onToggle = () => {} }) {
   const width = useProductStore((select) => select.width);
   const setWidth = useProductStore((select) => select.setWidth);
   const height = useProductStore((select) => select.height);
@@ -28,7 +34,6 @@ export function Configurator() {
   const isSelectedMaterial = useProductStore(
     (select) => select.isSelectedMaterial
   );
-  const [isActive, setIsActive] = useState(true);
   const [computedPrice, setComputedPrice]: any = useState({
     A: {
       prices: {
@@ -73,266 +78,294 @@ export function Configurator() {
     predictedPrice && setComputedPrice(predictedPrice);
   };
 
-  const ontoggle = () => {
-    setIsActive(!isActive);
-  };
-
   useEffect(() => {
     fetchPrice();
   }, [isSelectedMaterial]);
 
   return (
-    <div className="left-sidebar-container">
-      {isActive ? (
-        <>
-          <div className="overlay1">
-            <img
-              className="m-0 p-0"
-              src="./image/logo/logo.png"
-              height={"35px"}
-            />
-            <div className="configTitle">EACH SIZE MATTERS</div>
-            <MdKeyboardDoubleArrowLeft
-              className="left-sidebar-toggle-icon"
-              onClick={() => ontoggle()}
-              size={30}
-            />
-          </div>
-          <div className="left-sidebar-container-body">
+    <>
+      <div className="left-sidebar-container">
+        {isActive ? (
+          <>
             <div className="overlay1">
-              <Form
-                style={{ fontSize: "18px", color: "black", fontWeight: "bold" }}
-              >
-                <div className=" d-flex align-items-center p-2">
-                  <label
-                    htmlFor="formPlaintextWidth"
-                    className="me-3"
-                    style={{ flex: "0 0 25%" }}
-                  >
-                    Width
-                  </label>
-                  <div style={{ flex: "0 0 40%" }}>
-                    <input
-                      id="formPlaintextWidth"
-                      type="range"
-                      step={5}
-                      min={80}
-                      max={120}
-                      className="range-slider"
-                      value={width * 100}
-                      onChange={(e: any) => {
-                        setWidth(Number(e.target.value / 100));
-                      }}
-                    />
-                  </div>
-                  <span
-                    style={{
-                      borderRadius: "10px",
-                      flex: "0 0 20%",
-                      backgroundColor: "white",
-                      marginLeft: "10px",
-                      display: "flex",
-                      justifyContent: "center",
-                    }}
-                  >
-                    {Math.floor(width * 100 + 0.5)}
-                  </span>
-                </div>
-                <div className=" d-flex align-items-center p-2">
-                  <label
-                    htmlFor="formPlaintextWidth"
-                    className="me-3"
-                    style={{ flex: "0 0 25%" }}
-                  >
-                    Height
-                  </label>
-                  <div style={{ flex: "0 0 40%" }}>
-                    <input
-                      id="formPlaintextWidth"
-                      type="range"
-                      step={5}
-                      min={220}
-                      max={260}
-                      className="range-slider"
-                      value={height}
-                      onChange={(e) => {
-                        setHeight(Number(e.target.value));
-                      }}
-                    />
-                  </div>
-                  <span
-                    style={{
-                      borderRadius: "10px",
-                      flex: "0 0 20%",
-                      backgroundColor: "white",
-                      marginLeft: "10px",
-                      display: "flex",
-                      justifyContent: "center",
-                    }}
-                  >
-                    {height}
-                  </span>
-                </div>
-
-                <div className=" d-flex align-items-center p-2">
-                  <label
-                    htmlFor="formPlaintextWidth"
-                    className="me-3"
-                    style={{ flex: "0 0 25%" }}
-                  >
-                    Depth
-                  </label>
-                  <div style={{ flex: "0 0 40%" }}>
-                    <input
-                      id="formPlaintextWidth"
-                      type="range"
-                      step={5}
-                      min={50}
-                      max={70}
-                      className="range-slider"
-                      value={depth}
-                      onChange={(e) => {
-                        setDepth(Number(e.target.value));
-                      }}
-                    />
-                  </div>
-                  <span
-                    style={{
-                      borderRadius: "10px",
-                      flex: "0 0 20%",
-                      backgroundColor: "white",
-                      marginLeft: "10px",
-                      display: "flex",
-                      justifyContent: "center",
-                    }}
-                  >
-                    {depth}
-                  </span>
-                </div>
-              </Form>
+              <img
+                className="m-0 p-0"
+                src="./image/logo/logo.png"
+                height={"25px"}
+              />
+              <div className="configTitle">EACH SIZE MATTERS</div>
+              <MdKeyboardDoubleArrowLeft
+                className="left-sidebar-toggle-icon"
+                onClick={() => onToggle()}
+                size={30}
+              />
             </div>
-            <div className="overlay2">
-              <div style={{ display: "flex", justifyContent: "center" }}>
-                <h4 style={{ fontSize: "23px", fontWeight: "bold" }}>
-                  EACH PRICE MATTERS
-                </h4>
+            <div className="left-sidebar-container-body">
+              <div className="overlay1">
+                <Form
+                  style={{
+                    fontSize: "15px",
+                    color: "black",
+                    fontWeight: "bold",
+                  }}
+                >
+                  <div className="d-flex align-items-center p-2">
+                    <label
+                      htmlFor="formPlaintextWidth"
+                      className="me-3"
+                      style={{ flex: "0 0 25%" }}
+                    >
+                      Width
+                    </label>
+                    <div style={{ flex: "0 0 40%" }}>
+                      <input
+                        id="formPlaintextWidth"
+                        type="range"
+                        step={5}
+                        min={80}
+                        max={120}
+                        className="range-slider"
+                        value={width * 100}
+                        onChange={(e: any) => {
+                          setWidth(Number(e.target.value / 100));
+                        }}
+                      />
+                    </div>
+                    <span
+                      style={{
+                        borderRadius: "10px",
+                        flex: "0 0 20%",
+                        backgroundColor: "white",
+                        marginLeft: "10px",
+                        display: "flex",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {Math.floor(width * 100 + 0.5)}
+                    </span>
+                  </div>
+                  <div className=" d-flex align-items-center p-2">
+                    <label
+                      htmlFor="formPlaintextWidth"
+                      className="me-3"
+                      style={{ flex: "0 0 25%" }}
+                    >
+                      Height
+                    </label>
+                    <div style={{ flex: "0 0 40%" }}>
+                      <input
+                        id="formPlaintextWidth"
+                        type="range"
+                        step={5}
+                        min={220}
+                        max={260}
+                        className="range-slider"
+                        value={height}
+                        onChange={(e) => {
+                          setHeight(Number(e.target.value));
+                        }}
+                      />
+                    </div>
+                    <span
+                      style={{
+                        borderRadius: "10px",
+                        flex: "0 0 20%",
+                        backgroundColor: "white",
+                        marginLeft: "10px",
+                        display: "flex",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {height}
+                    </span>
+                  </div>
+
+                  <div className=" d-flex align-items-center p-2">
+                    <label
+                      htmlFor="formPlaintextWidth"
+                      className="me-3"
+                      style={{ flex: "0 0 25%" }}
+                    >
+                      Depth
+                    </label>
+                    <div style={{ flex: "0 0 40%" }}>
+                      <input
+                        id="formPlaintextWidth"
+                        type="range"
+                        step={5}
+                        min={50}
+                        max={70}
+                        className="range-slider"
+                        value={depth}
+                        onChange={(e) => {
+                          setDepth(Number(e.target.value));
+                        }}
+                      />
+                    </div>
+                    <span
+                      style={{
+                        borderRadius: "10px",
+                        flex: "0 0 20%",
+                        backgroundColor: "white",
+                        marginLeft: "10px",
+                        display: "flex",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {depth}
+                    </span>
+                  </div>
+                </Form>
               </div>
-              <hr style={{ border: "2px solid #2c4d54" }} />
-              <Form
-                style={{ fontSize: "14px", color: "black", fontWeight: "bold" }}
-              >
-                <div className=" d-flex align-items-center p-2">
-                  <label
-                    htmlFor="formPlaintextWidth"
-                    className="m-6"
-                    style={{ flex: "0 0 70%", fontSize: "18px" }}
-                  >
-                    Frame Price:
-                  </label>
-                  <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
-                    {(computedPrice?.A?.prices?.frame || 0) +
-                      (computedPrice?.B?.prices?.frame || 0) +
-                      (computedPrice?.C?.prices?.frame || 0) +
-                      (computedPrice?.D?.prices?.frame || 0)}
-                    KD
-                  </div>
+              <div className="overlay2">
+                <div style={{ display: "flex", justifyContent: "center" }}>
+                  <h4 style={{ fontSize: "18px", fontWeight: "bold" }}>
+                    EACH PRICE MATTERS
+                  </h4>
                 </div>
-                <div className=" d-flex align-items-center p-2">
-                  <label
-                    htmlFor="formPlaintextWidth"
-                    className="m-6"
-                    style={{ flex: "0 0 70%", fontSize: "18px" }}
-                  >
-                    Drawer Price:
-                  </label>
-                  <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
-                    {(computedPrice?.A?.prices?.drawers || 0) +
-                      (computedPrice?.B?.prices?.drawers || 0) +
-                      (computedPrice?.C?.prices?.drawers || 0) +
-                      (computedPrice?.D?.prices?.drawers || 0)}
-                    KD
+                <hr style={{ border: "2px solid #2c4d54" }} />
+                <Form
+                  style={{
+                    fontSize: "14px",
+                    color: "black",
+                    fontWeight: "bold",
+                  }}
+                >
+                  <div className=" d-flex align-items-center p-2">
+                    <label
+                      htmlFor="formPlaintextWidth"
+                      className="m-6"
+                      style={{ flex: "0 0 70%", fontSize: "18px" }}
+                    >
+                      Frame Price:
+                    </label>
+                    <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                      {(computedPrice?.A?.prices?.frame || 0) +
+                        (computedPrice?.B?.prices?.frame || 0) +
+                        (computedPrice?.C?.prices?.frame || 0) +
+                        (computedPrice?.D?.prices?.frame || 0)}
+                      KD
+                    </div>
                   </div>
-                </div>
+                  <div className=" d-flex align-items-center p-2">
+                    <label
+                      htmlFor="formPlaintextWidth"
+                      className="m-6"
+                      style={{ flex: "0 0 70%", fontSize: "18px" }}
+                    >
+                      Drawer Price:
+                    </label>
+                    <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                      {(computedPrice?.A?.prices?.drawers || 0) +
+                        (computedPrice?.B?.prices?.drawers || 0) +
+                        (computedPrice?.C?.prices?.drawers || 0) +
+                        (computedPrice?.D?.prices?.drawers || 0)}
+                      KD
+                    </div>
+                  </div>
 
-                <div className=" d-flex align-items-center p-2">
-                  <label
-                    htmlFor="formPlaintextWidth"
-                    className="m-6"
-                    style={{ flex: "0 0 70%", fontSize: "18px" }}
-                  >
-                    Shelf Price:
-                  </label>
-                  <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
-                    {(computedPrice?.A?.prices?.shelves || 0) +
-                      (computedPrice?.B?.prices?.shelves || 0) +
-                      (computedPrice?.C?.prices?.shelves || 0) +
-                      (computedPrice?.D?.prices?.shelves || 0)}
-                    KD
+                  <div className=" d-flex align-items-center p-2">
+                    <label
+                      htmlFor="formPlaintextWidth"
+                      className="m-6"
+                      style={{ flex: "0 0 70%", fontSize: "18px" }}
+                    >
+                      Shelf Price:
+                    </label>
+                    <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                      {(computedPrice?.A?.prices?.shelves || 0) +
+                        (computedPrice?.B?.prices?.shelves || 0) +
+                        (computedPrice?.C?.prices?.shelves || 0) +
+                        (computedPrice?.D?.prices?.shelves || 0)}
+                      KD
+                    </div>
                   </div>
-                </div>
-                <div className=" d-flex align-items-center p-2">
-                  <label
-                    htmlFor="formPlaintextWidth"
-                    className="m-6"
-                    style={{ flex: "0 0 70%", fontSize: "18px" }}
-                    placeholder=""
-                  >
-                    Accessories Price:
-                  </label>
-                  <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
-                    {(computedPrice?.A?.prices?.doors || 0) +
-                      (computedPrice?.B?.prices?.doors || 0) +
-                      (computedPrice?.C?.prices?.doors || 0) +
-                      (computedPrice?.D?.prices?.doors || 0)}
-                    KD
+                  <div className=" d-flex align-items-center p-2">
+                    <label
+                      htmlFor="formPlaintextWidth"
+                      className="m-6"
+                      style={{ flex: "0 0 70%", fontSize: "18px" }}
+                      placeholder=""
+                    >
+                      Accessories Price:
+                    </label>
+                    <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                      {(computedPrice?.A?.prices?.doors || 0) +
+                        (computedPrice?.B?.prices?.doors || 0) +
+                        (computedPrice?.C?.prices?.doors || 0) +
+                        (computedPrice?.D?.prices?.doors || 0)}
+                      KD
+                    </div>
                   </div>
-                </div>
-                <hr style={{ border: "1px solid #2c4d54" }} />
-                <div className=" d-flex align-items-center p-2">
-                  <label
-                    htmlFor="formPlaintextWidth"
-                    className="m-6"
-                    style={{ flex: "0 0 70%", fontSize: "18px" }}
-                  >
-                    Total Price:
-                  </label>
-                  <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
-                    {computedPrice.total}KD
+                  <hr style={{ border: "1px solid #2c4d54" }} />
+                  <div className=" d-flex align-items-center p-2">
+                    <label
+                      htmlFor="formPlaintextWidth"
+                      className="m-6"
+                      style={{ flex: "0 0 70%", fontSize: "18px" }}
+                    >
+                      Total Price:
+                    </label>
+                    <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                      {computedPrice.total}KD
+                    </div>
                   </div>
-                </div>
-              </Form>
+                </Form>
+              </div>
             </div>
+          </>
+        ) : (
+          <div className={"toggle-container"}>
+            <MdKeyboardDoubleArrowRight
+              className={"left-sidebar-toggle-icon"}
+              size={30}
+              onClick={() => onToggle()}
+            />
           </div>
-        </>
-      ) : (
-        <div className={'toggle-container'}>
-          <MdKeyboardDoubleArrowRight className={'left-sidebar-toggle-icon'} size={30} onClick={() => ontoggle()} />
+        )}
+
+        <div className={"toggle-container room-toggle"}>
+          <CiRuler
+            className={"left-sidebar-toggle-icon"}
+            size={30}
+            onClick={() => setIsClickRoom(!isClickRoom)}
+          />
         </div>
-      )}
+      </div>
       {isClickRoom && (
-        <div
-          style={{ borderRadius: "20px", top: "70%", width: "300px" }}
-          className="overlay1"
-        >
-          <div style={{ display: "flex", justifyContent: "center" }}>
-            <h4 style={{ fontSize: "23px", fontWeight: "bold" }}>
-              ROOM DIMENTION
-            </h4>
-          </div>
-          <span
-            onClick={() => setIsClickRoom(false)}
+        <div className="room-dimention-overlay">
+          <div
             style={{
-              position: "absolute",
-              top: "2%",
-              right: "2%",
-              cursor: "pointer",
+              display: "flex",
+              justifyContent: "space-beetween",
+              alignItems: "center",
             }}
           >
-            <img src="/image/icon/close.svg" width={"20px"} />
-          </span>
+            <h4
+              style={{
+                fontSize: "18px",
+                fontWeight: "bold",
+                width: "100%",
+                textAlign: "center",
+              }}
+            >
+              ROOM DIMENTION
+            </h4>
+            <MdOutlineClose
+              onClick={() => setIsClickRoom(false)}
+              style={{
+                cursor: "pointer",
+              }}
+              size={20}
+            />
+          </div>
           <hr style={{ border: "2px solid #2c4d54" }} />
           <Form
-            style={{ fontSize: "18px", color: "black", fontWeight: "bold" }}
+            style={{
+              fontSize: "18px",
+              color: "black",
+              fontWeight: "bold",
+            }}
           >
             <div className=" d-flex align-items-center p-2">
               <label
@@ -448,6 +481,6 @@ export function Configurator() {
           </Form>
         </div>
       )}
-    </div>
+    </>
   );
 }

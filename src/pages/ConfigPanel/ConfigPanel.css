@@ -21,7 +21,7 @@
 .toggleBtn {
   cursor: pointer;
   position: fixed;
-  top: 2%;
+  top: 25px;
   right: -1vw;
   transform: translateX(0);
   transition: background-color 0.5s ease-in-out, transform 0.5s ease-in-out;
@@ -148,5 +148,9 @@
     width: calc(100vw - 20px);
     height: 150px;
     right: 10px;
+  }
+
+  .toggleBtn {
+    top: 70px;
   }
 }

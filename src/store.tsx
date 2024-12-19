@@ -47,17 +47,20 @@ interface ConfiguratorState {
   isclickedMaterialCategory: string;
   isSelectedMaterial: boolean;
   roomSize: object;
-  gaps: object[];
   isClickRoom: boolean;
   clickedComponent: string;
   clickedModel: any;
   clickOutline: boolean[];
+  cabinetWidthScopeArray0: object[],
+  cabinetWidthScopeArray1: object[],
+  cabinetWidthScopeArray2: object[],
+  cabinetWidthScopeArray3: object[],
   setWidth: (width: number) => void;
   setHeight: (height: number) => void;
   setDepth: (depth: number) => void;
   setColor: (color: string) => void;
   setSelectedMaterial: (selectedMaterial: string) => void;
-  setDraggedModel: (model: string) => void;
+  setDraggedModel: (draggedModel: string) => void;
   setDroppedModel: (model: object[]) => void;
   setPrice: (price: Price) => void;
   setIsOrbitState: (isOrbitState: boolean) => void;
@@ -67,10 +70,13 @@ interface ConfiguratorState {
   setIsSelectedMaterial: (isSelectedMaterial: boolean) => void;
   setClickedComponent: (clickedComponent: string) => void;
   setRoomSize: (roomSize: object) => void;
-  setGaps: (gaps: object[]) => void;
   setIsClickRoom: (gaps: boolean) => void;
   setClickedModel: (clickedModel: any) => void;
   setClickOutline: (clickOutline: boolean[]) => void;
+  setCabinetWidthScopeArray0: (cabinetWidthScopeArray0: object[]) => void;
+  setCabinetWidthScopeArray1: (cabinetWidthScopeArray1: object[]) => void;
+  setCabinetWidthScopeArray2: (cabinetWidthScopeArray2: object[]) => void;
+  setCabinetWidthScopeArray3: (cabinetWidthScopeArray3: object[]) => void;
 }
 export const useProductStore = create<ConfiguratorState>((set) => ({
   width: 1,
@@ -121,11 +127,14 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
     height: 285,
     length: 600
   },
-  gaps: [{ xmin: -3.8, xmax: 3.8 }],
   isClickRoom: false,
   clickedComponent: "",
   clickedModel: null,
   clickOutline: [],
+  cabinetWidthScopeArray0: [{ min: -3.8, max: -3.8 }, { min: 3.8, max: 3.8 }],
+  cabinetWidthScopeArray1: [{ min: -3.8, max: -3.8 }, { min: 2, max: 2 }],
+  cabinetWidthScopeArray2: [{ min: -7.6, max: -7.6 }, { min: 0, max: 0 }],
+  cabinetWidthScopeArray3: [{ min: -7.6, max: -7.6 }, { min: 0, max: 0 }],
   setWidth: (width: number) => set({ width }),
   setHeight: (height: number) => set({ height }),
   setDepth: (depth: number) => set({ depth }),
@@ -140,9 +149,12 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   setIsclickedMaterialCategory: (isclickedMaterialCategory: string) => set({ isclickedMaterialCategory }),
   setIsSelectedMaterial: (isSelectedMaterial: boolean) => set({ isSelectedMaterial }),
   setRoomSize: (roomSize: object) => set({ roomSize }),
-  setGaps: (gaps: object[]) => set({ gaps }),
   setIsClickRoom: (isClickRoom: boolean) => set({ isClickRoom }),
   setClickedComponent: (clickedComponent: string) => set({ clickedComponent }),
   setClickedModel: (clickedModel: string) => set({ clickedModel }),
   setClickOutline: (clickOutline: boolean[]) => set({ clickOutline }),
+  setCabinetWidthScopeArray0: (cabinetWidthScopeArray0: object[]) => set({ cabinetWidthScopeArray0 }),
+  setCabinetWidthScopeArray1: (cabinetWidthScopeArray1: object[]) => set({ cabinetWidthScopeArray1 }),
+  setCabinetWidthScopeArray2: (cabinetWidthScopeArray2: object[]) => set({ cabinetWidthScopeArray2 }),
+  setCabinetWidthScopeArray3: (cabinetWidthScopeArray3: object[]) => set({ cabinetWidthScopeArray3 }),
 }));

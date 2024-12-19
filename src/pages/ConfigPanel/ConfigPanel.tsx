@@ -12,6 +12,7 @@ const ConfigPanel = () => {
   const [isMobile, setIsMobile] = useState(false);
 
   const selectedMesh = useProductStore((select) => select.selectedMesh);
+  const clickOutline = useProductStore((select) => select.clickOutline);
 
   useEffect(() => {
     function handleResize() {
@@ -39,7 +40,7 @@ const ConfigPanel = () => {
 
   return (
     <>
-      <div className={selectedMesh !== "null" ? "sidebarT active" : "sidebarT"}>
+      <div className={clickOutline.includes(true) ? "sidebarT active" : "sidebarT"}>
         <Topbar />
       </div>
       <div className={selectedMesh !== "null" ? "sidebarB active" : "sidebarB"}>

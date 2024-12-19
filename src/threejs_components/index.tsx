@@ -1,7 +1,7 @@
 import { useEffect, Suspense, useRef, useState } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
-import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
+import { OrbitControls, PerspectiveCamera, PositionMesh } from "@react-three/drei";
 import { Loader } from "./loader/Loader";
 import { Model } from "./cabinet/ALCB";
 import { useProductStore } from "../store";
@@ -18,74 +18,154 @@ const Scene = () => {
   const setDepth = useProductStore((select) => select.setDepth);
   const setSeletedMesh = useProductStore((select) => select.setSelectedMesh);
   const draggedModel = useProductStore((select) => select.draggedModel);
-  const setGaps = useProductStore((select) => select.setGaps);
   const setDraggedModel = useProductStore((select) => select.setDraggedModel);
-  const gaps: any = useProductStore((select) => select.gaps);
+  const cabinetWidthScopeArray0: any = useProductStore((select) => select.cabinetWidthScopeArray0);
+  const setCabinetWidthScopeArray0 = useProductStore((select) => select.setCabinetWidthScopeArray0);
+  const cabinetWidthScopeArray1: any = useProductStore((select) => select.cabinetWidthScopeArray1);
+  const setCabinetWidthScopeArray1 = useProductStore((select) => select.setCabinetWidthScopeArray1);
+  const cabinetWidthScopeArray2: any = useProductStore((select) => select.cabinetWidthScopeArray2);
+  const setCabinetWidthScopeArray2 = useProductStore((select) => select.setCabinetWidthScopeArray2);
+  const cabinetWidthScopeArray3: any = useProductStore((select) => select.cabinetWidthScopeArray3);
+  const setCabinetWidthScopeArray3 = useProductStore((select) => select.setCabinetWidthScopeArray3);
   const roomSize: any = useProductStore((select) => select.roomSize);
-  const setClickOutline: any = useProductStore(
-    (select) => select.setClickOutline
-  );
+  const setClickOutline: any = useProductStore((select) => select.setClickOutline);
   const clickOutline: any = useProductStore((select) => select.clickOutline);
   const [orbitControlState, setOrbitControlState] = useState(false);
+  useEffect(() => {
+    setCabinetWidthScopeArray0([{ min: -1 * roomSize.width * 7.6 / 600 / 2, max: -1 * roomSize.width * 7.6 / 600 / 2 }, { min: roomSize.width * 7.6 / 600 / 2, max: roomSize.width * 7.6 / 600 / 2 }]);
+    setCabinetWidthScopeArray1([{ min: -1 * roomSize.width * 7.6 / 600 / 2, max: -1 * roomSize.width * 7.6 / 600 / 2 }, { min: roomSize.width * 6 / 600 / 2, max: roomSize.width * 6 / 600 / 2 }]);
+    setCabinetWidthScopeArray1([{ min: -1 * roomSize.width * 7.6 / 600, max: -1 * roomSize.width * 7.6 / 600 }, { min: 0, max: 0 }]);
+    setCabinetWidthScopeArray1([{ min: -1 * roomSize.width * 7.6 / 600, max: -1 * roomSize.width * 7.6 / 600 }, { min: 0, max: 0 }]);
 
-  const getGap = (id: any, position: any) => {
-    let areas: any = [];
-    let droppedModelTmp: any = [];
-    droppedModelTmp = structuredClone(droppedModel);
-    droppedModelTmp = [...droppedModelTmp, { id: id, position: position }];
-    droppedModelTmp.sort((a: any, b: any) => a.position[0] - b.position[0]);
-    droppedModelTmp.map((item: any, index: any) => {
-      const cabinetInfoById: any = CABINET_ITEMS.find(
-        (ele: any) => ele.id == item.id
-      );
-      areas = [
-        ...areas,
-        {
-          id: item.id,
-          area: {
-            xmin: item.position[0] - cabinetInfoById.width / 2,
-            xmax: item.position[0] + cabinetInfoById.width / 2,
-          },
-        },
-      ];
-    });
-    let calculatedGaps: any[] = [];
-    if (areas.length > 1) {
-      calculatedGaps.push({
-        xmin: (((-1 * roomSize.width) / 600) * 7.6) / 2,
-        xmax: areas[0].area.xmin,
-      });
-      for (let i = 0; i < areas.length - 1; i++) {
-        calculatedGaps.push({
-          xmin: areas[i].area.xmax,
-          xmax: areas[i + 1].area.xmin,
-        });
-      }
-      calculatedGaps.push({
-        xmin: areas[areas.length - 1].area.xmax,
-        xmax: ((roomSize.width / 600) * 7.6) / 2,
-      });
-    } else if (areas.length === 1) {
-      calculatedGaps = [
-        {
-          xmin: (((-1 * roomSize.width) / 600) * 7.6) / 2,
-          xmax: areas[0].area.xmin,
-        },
-        { xmin: areas[0].area.xmax, xmax: ((roomSize.width / 600) * 7.6) / 2 },
-      ];
-    } else {
-      calculatedGaps = [
-        {
-          xmin: (((-1 * roomSize.width) / 600) * 7.6) / 2,
-          xmax: ((roomSize.width / 600) * 7.6) / 2,
-        },
-      ];
+  }, [roomSize])
+  const chooseWall = (intersects: any) => {
+    const faceWallDistance = Math.abs(intersects[0].point.x);
+    const backWallDistance = roomSize.length * 7.6 / 600 - Math.abs(intersects[0].point.x);
+    const rightWallDistance = Math.abs(intersects[0].point.z - roomSize.width * 7.6 / 600 / 2);
+    const leftWallDistance = Math.abs(intersects[0].point.z + roomSize.width * 7.6 / 600 / 2);
+    const flagWall = [faceWallDistance, backWallDistance, leftWallDistance, rightWallDistance].indexOf(Math.min(faceWallDistance, backWallDistance, leftWallDistance, rightWallDistance));
+    return flagWall  // 0: face wall  1: back wall  2: left wall 3: right wall
+  }
+
+  const cabinetWidthScope = (intersects: any) => {
+    const flagWall = chooseWall(intersects);
+    const droppedModelWidth: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel)?.width;
+    if (flagWall === 0) {
+      return { min: -1 * intersects[0].point.z - droppedModelWidth / 2, max: -1 * intersects[0].point.z + droppedModelWidth / 2 };
     }
-    setGaps(calculatedGaps);
-    return calculatedGaps;
-  };
+    if (flagWall === 1) {
+      return { min: -1 * intersects[0].point.z - droppedModelWidth / 2, max: -1 * intersects[0].point.z + droppedModelWidth / 2 };
+    }
+    if (flagWall === 2) {
+      return { min: intersects[0].point.x - droppedModelWidth / 2, max: intersects[0].point.x + droppedModelWidth / 2 };
+    }
+    if (flagWall === 3) {
+      return { min: intersects[0].point.x - droppedModelWidth / 2, max: intersects[0].point.x + droppedModelWidth / 2 };
+    }
+  }
+
+  const isDoubledModel = (intersects: any) => {
+    const flagWall = chooseWall(intersects);
+    if (flagWall === 0) {
+      const x = cabinetWidthScopeArray0.sort((a: any, b: any) => a.min - b.min);
+      const y = -1 * intersects[0].point.z;
+      return x.some((range: any) => y >= range.min && y <= range.max) ? false : x.findIndex((range: any) => y < range.min) === -1 ? x.length : x.findIndex((range: any) => y < range.min);
+    }
+    if (flagWall === 1) {
+      const x = cabinetWidthScopeArray1.sort((a: any, b: any) => a.min - b.min);
+      const y = -1 * intersects[0].point.z;
+      return x.some((range: any) => y >= range.min && y <= range.max) ? false : x.findIndex((range: any) => y < range.min) === -1 ? x.length : x.findIndex((range: any) => y < range.min);
+    }
+    if (flagWall === 2) {
+      const x = cabinetWidthScopeArray2.sort((a: any, b: any) => a.min - b.min);
+      const y = intersects[0].point.x;
+      return x.some((range: any) => y >= range.min && y <= range.max) ? false : x.findIndex((range: any) => y < range.min) === -1 ? x.length : x.findIndex((range: any) => y < range.min);
+    }
+    if (flagWall === 3) {
+      const x = cabinetWidthScopeArray3.sort((a: any, b: any) => a.min - b.min);
+      const y = intersects[0].point.x;
+      return x.some((range: any) => y >= range.min && y <= range.max) ? false : x.findIndex((range: any) => y < range.min) === -1 ? x.length : x.findIndex((range: any) => y < range.min);
+    }
+  }
+
+  const computeSpace = (index: any, flagWall: any) => {
+    if (flagWall === 0)
+      return Math.abs(cabinetWidthScopeArray0[index].min - cabinetWidthScopeArray0[index - 1].max);
+    if (flagWall === 1)
+      return Math.abs(cabinetWidthScopeArray1[index].min - cabinetWidthScopeArray1[index - 1].max);
+    if (flagWall === 2)
+      return Math.abs(cabinetWidthScopeArray2[index].min - cabinetWidthScopeArray2[index - 1].max);
+    if (flagWall === 3)
+      return Math.abs(cabinetWidthScopeArray3[index].min - cabinetWidthScopeArray3[index - 1].max);
+  }
+
+  const finalCheckModelPlaceable = (intersects: any) => {
+    const flagWall = chooseWall(intersects);
+    const checkDoubled = isDoubledModel(intersects);
+    if (checkDoubled !== false) {
+      let spaceBetweenTwoCabinet: any = computeSpace(checkDoubled, flagWall);
+      const droppedModelWidth: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel)?.width;
+      if (spaceBetweenTwoCabinet >= droppedModelWidth)
+        return checkDoubled;
+      else
+        return false;
+    } else return false;
+  }
+
+  const setCorrectPosRot = (intersects: any) => {
+
+    const droppedModelWidth: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel)?.width;
+    const flagWall = chooseWall(intersects);
+    const indexOfGap: any = finalCheckModelPlaceable(intersects);
+    let casted2DPoint: any, rotation: any;
+    let tempPosition: any, tempPositionL: any;
+    if (indexOfGap !== false) {
+      if (flagWall === 0) {
+        casted2DPoint = -1 * intersects[0].point.z
+        rotation = [0, 0, 0]
+        tempPosition = cabinetWidthScopeArray0[indexOfGap];
+        tempPositionL = cabinetWidthScopeArray0[indexOfGap - 1];
+      }
+      if (flagWall === 1) {
+        casted2DPoint = -1 * intersects[0].point.z
+        rotation = [0, 180 * Math.PI / 180, 0]
+        tempPosition = cabinetWidthScopeArray1[indexOfGap];
+        tempPositionL = cabinetWidthScopeArray1[indexOfGap - 1];
+
+      }
+      if (flagWall === 2) {
+        casted2DPoint = intersects[0].point.x
+        rotation = [0, 90 * Math.PI / 180, 0]
+        tempPosition = cabinetWidthScopeArray2[indexOfGap];
+        tempPositionL = cabinetWidthScopeArray2[indexOfGap - 1];
+      }
+      if (flagWall === 3) {
+        casted2DPoint = intersects[0].point.x
+        rotation = [0, -90 * Math.PI / 180, 0]
+        tempPosition = cabinetWidthScopeArray3[indexOfGap];
+        tempPositionL = cabinetWidthScopeArray3[indexOfGap - 1];
+      }
+
+      const spaceBetweenSideModel: any = computeSpace(indexOfGap, flagWall);
+      if (casted2DPoint > tempPosition.min - spaceBetweenSideModel / 2) {
+        if (casted2DPoint >= tempPosition.min - droppedModelWidth / 2 - 0.2) {
+          return { position: tempPosition.min - droppedModelWidth / 2, rotation: rotation };
+        }
+        if (casted2DPoint < tempPosition.min - droppedModelWidth / 2 - 0.2) {
+          return { position: casted2DPoint, rotation: rotation };
+        }
+      } else {
+        if (casted2DPoint <= tempPositionL.max + droppedModelWidth / 2 + 0.2) {
+          return { position: tempPositionL.max + droppedModelWidth / 2, rotation: rotation };
+        }
+        if (casted2DPoint > tempPositionL.max + droppedModelWidth / 2 + 0.2) {
+          return { position: casted2DPoint, rotation: rotation };
+        }
+      }
+    } else return null;
+  }
+
   const handleDrop = (event: any) => {
-    console.log("????????????", event.type);
     if (event.type === "touchend") {
       event.stopImmediatePropagation();
       mouse.current.x =
@@ -97,7 +177,6 @@ const Scene = () => {
       mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
       mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
     }
-
     raycaster.current.setFromCamera(mouse.current, camera);
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     if (intersects.length > 0) {
@@ -106,57 +185,53 @@ const Scene = () => {
         setWidth(1);
         setHeight(240);
         setDepth(60);
-        const droppedModelWidth: any = CABINET_ITEMS.find(
-          (ele: any) => ele.id == draggedModel
-        )?.width;
-        const droppedModelArea: any = {
-          xmin: -1 * intersects[0].point.z - droppedModelWidth / 2,
-          xmax: -1 * intersects[0].point.z + droppedModelWidth / 2,
-        };
-        if (gaps.length < 2) {
-          if (
-            gaps[0].xmax >= droppedModelArea.xmax &&
-            gaps[0].xmin <= droppedModelArea.xmin
-          )
-            setDroppedModel([
-              {
-                id: draggedModel,
-                position: [-1 * intersects[0].point.z, 0, 0],
-              },
-            ]);
-          getGap(draggedModel, [-1 * intersects[0].point.z, 0, 0]);
-        }
-        gaps.map((item: any, index: any) => {
-          if (
-            item.xmax >= droppedModelArea.xmax &&
-            item.xmin <= droppedModelArea.xmin
-          ) {
-            setDroppedModel([
-              ...droppedModel,
-              {
-                id: draggedModel,
-                position: [-1 * intersects[0].point.z, 0, 0],
-              },
-            ]);
-            getGap(draggedModel, [-1 * intersects[0].point.z, 0, 0]);
+        const info: any = setCorrectPosRot(intersects)  // number of posiition: available placement ,  false: unavailable placement
+        if (info !== null) {
+          const droppedModelWidth: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel)?.width;
+          const flagWall = chooseWall(intersects);                        // 0: face wall  1: back wall  2: left wall 3: right wall
+          const cabinetScope = cabinetWidthScope(intersects); //  example output: {2.5 3.5}
+
+          switch (flagWall) {
+            case 0:
+              cabinetWidthScopeArray0.push({ min: info.position - droppedModelWidth / 2, max: info.position + droppedModelWidth / 2 });
+              setCabinetWidthScopeArray0(cabinetWidthScopeArray0);
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0, 0], rotation: info.rotation }])
+              break;
+            case 1:
+              cabinetWidthScopeArray1.push({ min: info.position - droppedModelWidth / 2, max: info.position + droppedModelWidth / 2 });
+              setCabinetWidthScopeArray1(cabinetWidthScopeArray1);
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0, -1 * roomSize.length * 7.8 / 600], rotation: info.rotation }])
+              break;
+            case 2:
+              cabinetWidthScopeArray2.push({ min: info.position - droppedModelWidth / 2, max: info.position + droppedModelWidth / 2 });
+              setCabinetWidthScopeArray2(cabinetWidthScopeArray2);
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [roomSize.width * 7.8 / 600 / 2, 0, info.position], rotation: info.rotation }])
+              break;
+            default:
+              cabinetWidthScopeArray3.push({ min: info.position - droppedModelWidth / 2, max: info.position + droppedModelWidth / 2 });
+              setCabinetWidthScopeArray3(cabinetWidthScopeArray3);
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [-1 * roomSize.width * 7.8 / 600 / 2, 0, info.position], rotation: info.rotation }])
+              break;
           }
-        });
-        setClickOutline([...clickOutline, false]);
-        return;
+
+          setClickOutline([...clickOutline, false]);
+          return;
+        } else {
+          setSeletedMesh("undefined");
+        }
       } else {
-        setSeletedMesh("undefined");
+        console.log("No mesh intersected.");
       }
-    } else {
-      console.log("No mesh intersected.");
-    }
-  };
+    };
+  }
+
   const handleDragOver = (event: any) => {
-    console.log(event);
     // event.preventDefault();
     if (event.type === "touchmove") {
       event.stopImmediatePropagation();
     } else event.preventDefault();
   };
+
   useEffect(() => {
     window.addEventListener("drop", handleDrop);
     window.addEventListener("dragover", handleDragOver);

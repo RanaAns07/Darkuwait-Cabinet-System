@@ -18,7 +18,7 @@ import "./Configurator.css";
 //   "#1515f0",
 //   "#964B00",
 // ];
-export function Configurator({ isActive = false, onToggle = () => {} }) {
+export function Configurator({ isActive = false, onToggle = () => { } }) {
   const width = useProductStore((select) => select.width);
   const setWidth = useProductStore((select) => select.setWidth);
   const height = useProductStore((select) => select.height);
@@ -28,7 +28,6 @@ export function Configurator({ isActive = false, onToggle = () => {} }) {
   const roomSize: any = useProductStore((select) => select.roomSize);
   const setRoomSize = useProductStore((select) => select.setRoomSize);
   const price = useProductStore((select) => select.price);
-  const setGaps = useProductStore((select) => select.setGaps);
   const isClickRoom = useProductStore((select) => select.isClickRoom);
   const setIsClickRoom = useProductStore((select) => select.setIsClickRoom);
   const isSelectedMaterial = useProductStore(
@@ -386,12 +385,12 @@ export function Configurator({ isActive = false, onToggle = () => {} }) {
                   value={roomSize.width}
                   onChange={(e: any) => {
                     setRoomSize({ ...roomSize, width: e.target.value });
-                    setGaps([
-                      {
-                        xmin: (-1 * e.target.value * 7.6) / 600 / 2,
-                        xmax: (e.target.value * 7.6) / 600 / 2,
-                      },
-                    ]);
+                    // setGaps([
+                    //   {
+                    //     xmin: (-1 * e.target.value * 7.6) / 600 / 2,
+                    //     xmax: (e.target.value * 7.6) / 600 / 2,
+                    //   },
+                    // ]);
                   }}
                 />
               </div>

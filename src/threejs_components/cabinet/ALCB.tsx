@@ -107,13 +107,11 @@ export function Model(props: any) {
       });
       break;
   }
-  console.log("selectedMaterial", selectedMaterial);
-
   useEffect(() => {
-    console.log("tracked==================", mesh, appliedMatrial);
     mesh ? (mesh.material = appliedMatrial) : null;
     setMesh(mesh);
   }, [selectedMaterial]);
+
   const { scene, camera } = useThree();
   const raycaster = useRef(new Raycaster());
   const mouse = useRef(new Vector2());
@@ -125,6 +123,7 @@ export function Model(props: any) {
     raycaster.current.setFromCamera(mouse.current, camera);
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     if (intersects.length > 0) {
+      setClickOutline(clickOutline.fill(false));
       setIsclickedMaterialCategory("");
       const targetObject: any = intersects[0].object;
 
@@ -151,7 +150,7 @@ export function Model(props: any) {
     if (intersects.length > 0) {
       const targetObj: any = intersects[0].object;
       if (
-        targetObj.parent.parent.name === "placedModel" &&
+        targetObj?.parent?.parent?.name === "placedModel" &&
         props.orbitControlState === false
       ) {
         targetObj.material = targetObj.material.clone();
@@ -167,7 +166,7 @@ export function Model(props: any) {
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     if (intersects.length > 0) {
       const targetObj: any = intersects[0].object;
-      if (targetObj.parent.parent.name === "placedModel")
+      if (targetObj?.parent?.parent?.name === "placedModel")
         targetObj.material.color = new Color("white");
     }
   };
@@ -200,8 +199,8 @@ export function Model(props: any) {
       dispose={null}
       position={[0, 0.015, 0]}
       rotation={[0, Math.PI / 2, 0]}
-      // onDoubleClick={handleRaycastPointer}
-      onPointerDown={handleRaycastPointer}
+      onDoubleClick={handleRaycastPointer}
+      // onPointerDown={handleRaycastPointer}
       onPointerEnter={handleRaycastPointerHover}
       onPointerLeave={handleRaycastPointerOut}
     >
@@ -222,7 +221,9 @@ export function Model(props: any) {
         {droppedModel.map((item: any, index: any) => {
           return (
             <Box
+              // position={item.position}
               position={item.position}
+              rotation={item.rotation}
               key={index}
               scale={[width, height / 240, depth / 60]}
               handleClickModel={(e: any) => handleClickModel(e, item)}

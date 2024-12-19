@@ -70,21 +70,20 @@ const BottomBar = (props: any) => {
               isclickedMaterialCategory === "Atlas"
                 ? COUNTBYCATEGORY.Atlas
                 : isclickedMaterialCategory === "Eagger"
-                ? COUNTBYCATEGORY.Eagger
-                : isclickedMaterialCategory === "Cleaf"
-                ? COUNTBYCATEGORY.Cleaf
-                : COUNTBYCATEGORY.Other
+                  ? COUNTBYCATEGORY.Eagger
+                  : isclickedMaterialCategory === "Cleaf"
+                    ? COUNTBYCATEGORY.Cleaf
+                    : COUNTBYCATEGORY.Other
             ),
           ].map((item, index) => {
             return (
               <div key={index}>
                 <img
-                  src={`/texture/${isclickedMaterialCategory}/${isclickedMaterialCategory} (${
-                    index + 1
-                  }).jpg`}
+                  src={`/texture/${isclickedMaterialCategory}/${isclickedMaterialCategory} (${index + 1
+                    }).jpg`}
                   className={
                     selectedMaterial ===
-                    `${isclickedMaterialCategory} (${index + 1})`
+                      `${isclickedMaterialCategory} (${index + 1})`
                       ? "buttonColor buttonColorSelected"
                       : "buttonColor"
                   }
@@ -173,6 +172,8 @@ const BottomBar = (props: any) => {
       </div>
     );
   };
+
+
   return (
     <>
       <div className="bottombarContainer">

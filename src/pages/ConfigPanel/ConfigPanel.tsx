@@ -55,7 +55,7 @@ const ConfigPanel = () => {
         <MdMenu size={25} />
       </div>
       <div>
-        <Configurator isActive={isActive} onToggle={onToggle} />
+        <Configurator isActive={true} />
       </div>
       <div className={toggleBtn ? "sidebarR active" : "sidebarR"}>
         <Sidebar />

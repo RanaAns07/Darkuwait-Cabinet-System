@@ -13,6 +13,7 @@ const ConfigPanel = () => {
 
   const selectedMesh = useProductStore((select) => select.selectedMesh);
   const clickOutline = useProductStore((select) => select.clickOutline);
+  const isDoubleClickedModel = useProductStore((select) => select.isDoubleClickedModel);
 
   useEffect(() => {
     function handleResize() {
@@ -43,7 +44,7 @@ const ConfigPanel = () => {
       <div className={clickOutline.includes(true) ? "sidebarT active" : "sidebarT"}>
         <Topbar />
       </div>
-      <div className={selectedMesh !== "null" ? "sidebarB active" : "sidebarB"}>
+      <div className={isDoubleClickedModel !== false ? "sidebarB active" : "sidebarB"}>
         <BottomBar selectedMesh={selectedMesh} />
       </div>
 

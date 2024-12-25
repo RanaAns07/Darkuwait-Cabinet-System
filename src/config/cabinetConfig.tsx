@@ -1,4 +1,4 @@
-export const CABINET_ITEMS = [
+export const CABINET_ITEMS: any = [
 
   {
     id: 'cabinet1',
@@ -9,19 +9,20 @@ export const CABINET_ITEMS = [
     height: 240,
     depth: 60,
     childObjInfo: {
-      shelves: 2,
-      drawers: 0,
-      doors: 2,
-      hanger: 2
+      Frame: 1,
+      Shelf: 2,
+      Drawer: 0,
+      Door: 2,
+      Hanger: 2
     },
     materialInfo: {
-      frame: "Eagger",
-      handle: "Eagger",
-      door: "Eagger",
-      drawer: "Eagger",
-      shelf: "Eagger",
-      hang: "Eagger",
-      hinge: "Eagger"
+      Frame: "Cleaf",
+      Handle: "Cleaf",
+      Door: "Cleaf",
+      Drawer: "Cleaf",
+      Shelf: "Cleaf",
+      Hang: "Cleaf",
+      Hinger: "Cleaf"
     }
   },
   {
@@ -34,19 +35,19 @@ export const CABINET_ITEMS = [
     depth: 60,
 
     childObjInfo: {
-      shelves: 2,
-      drawers: 0,
-      doors: 2,
-      hanger: 2
+      Shelf: 2,
+      Drawer: 0,
+      Door: 2,
+      Hanger: 2
     },
     materialInfo: {
-      frame: "Eagger",
-      handle: "Eagger",
-      door: "Eagger",
-      drawer: "Eagger",
-      shelf: "Eagger",
-      hang: "Eagger",
-      hinge: "Eagger"
+      Frame: "Cleaf",
+      Handle: "Cleaf",
+      Door: "Cleaf",
+      Drawer: "Cleaf",
+      Shelf: "Cleaf",
+      Hang: "Cleaf",
+      Hinger: "Cleaf"
     }
   },
   {
@@ -58,19 +59,19 @@ export const CABINET_ITEMS = [
     height: 240,
     depth: 60,
     childObjInfo: {
-      shelves: 5,
-      drawers: 0,
-      doors: 2,
-      hanger: 2
+      Shelf: 5,
+      Drawer: 0,
+      Door: 2,
+      Hanger: 2
     },
     materialInfo: {
-      frame: "Eagger",
-      handle: "Eagger",
-      door: "Eagger",
-      drawer: "Eagger",
-      shelf: "Eagger",
-      hang: "Eagger",
-      hinge: "Eagger"
+      Frame: "Cleaf",
+      Handle: "Cleaf",
+      Door: "Cleaf",
+      Drawer: "Cleaf",
+      Shelf: "Cleaf",
+      Hang: "Cleaf",
+      Hinger: "Cleaf"
     }
   },
   {
@@ -82,19 +83,19 @@ export const CABINET_ITEMS = [
     height: 240,
     depth: 60,
     childObjInfo: {
-      shelves: 8,
-      drawers: 0,
-      doors: 2,
-      hanger: 2
+      Shelf: 8,
+      Drawer: 0,
+      Door: 2,
+      Hanger: 2
     },
     materialInfo: {
-      frame: "Eagger",
-      handle: "Eagger",
-      door: "Eagger",
-      drawer: "Eagger",
-      shelf: "Eagger",
-      hang: "Eagger",
-      hinge: "Eagger"
+      Frame: "Cleaf",
+      Handle: "Cleaf",
+      Door: "Cleaf",
+      Drawer: "Cleaf",
+      Shelf: "Cleaf",
+      Hang: "Cleaf",
+      Hinger: "Cleaf"
     }
   },
   {
@@ -106,19 +107,19 @@ export const CABINET_ITEMS = [
     height: 240,
     depth: 60,
     childObjInfo: {
-      shelves: 2,
-      drawers: 2,
-      doors: 2,
-      hanger: 2
+      Shelf: 2,
+      Drawer: 2,
+      Door: 2,
+      Hanger: 2
     },
     materialInfo: {
-      frame: "Eagger",
-      handle: "Eagger",
-      door: "Eagger",
-      drawer: "Eagger",
-      shelf: "Eagger",
-      hang: "Eagger",
-      hinge: "Eagger"
+      Frame: "Cleaf",
+      Handle: "Cleaf",
+      Door: "Cleaf",
+      Drawer: "Cleaf",
+      Shelf: "Cleaf",
+      Hang: "Cleaf",
+      Hinger: "Cleaf"
     }
   },
   {
@@ -130,19 +131,19 @@ export const CABINET_ITEMS = [
     height: 240,
     depth: 60,
     childObjInfo: {
-      shelves: 1,
-      drawers: 4,
-      doors: 2,
-      hanger: 2
+      Shelf: 1,
+      Drawer: 4,
+      Door: 2,
+      Hanger: 2
     },
     materialInfo: {
-      frame: "Eagger",
-      handle: "Eagger",
-      door: "Eagger",
-      drawer: "Eagger",
-      shelf: "Eagger",
-      hang: "Eagger",
-      hinge: "Eagger"
+      Frame: "Cleaf",
+      Handle: "Cleaf",
+      Door: "Cleaf",
+      Drawer: "Cleaf",
+      Shelf: "Cleaf",
+      Hang: "Cleaf",
+      Hinger: "Cleaf"
     }
   },
   {
@@ -154,19 +155,19 @@ export const CABINET_ITEMS = [
     height: 240,
     depth: 60,
     childObjInfo: {
-      shelves: 2,
-      drawers: 0,
-      doors: 1,
-      hanger: 1
+      Shelf: 2,
+      Drawer: 0,
+      Door: 1,
+      Hanger: 1
     },
     materialInfo: {
-      frame: "Eagger",
-      handle: "Eagger",
-      door: "Eagger",
-      drawer: "Eagger",
-      shelf: "Eagger",
-      hang: "Eagger",
-      hinge: "Eagger"
+      Frame: "Cleaf",
+      Handle: "Cleaf",
+      Door: "Cleaf",
+      Drawer: "Cleaf",
+      Shelf: "Cleaf",
+      Hang: "Cleaf",
+      Hinger: "Cleaf"
     }
   },
   {
@@ -178,19 +179,19 @@ export const CABINET_ITEMS = [
     height: 240,
     depth: 60,
     childObjInfo: {
-      shelves: 2,
-      drawers: 0,
-      doors: 1,
-      hanger: 1
+      Shelf: 2,
+      Drawer: 0,
+      Door: 1,
+      Hanger: 1
     },
     materialInfo: {
-      frame: "Eagger",
-      handle: "Eagger",
-      door: "Eagger",
-      drawer: "Eagger",
-      shelf: "Eagger",
-      hang: "Eagger",
-      hinge: "Eagger"
+      Frame: "Cleaf",
+      Handle: "Cleaf",
+      Door: "Cleaf",
+      Drawer: "Cleaf",
+      Shelf: "Cleaf",
+      Hang: "Cleaf",
+      Hinger: "Cleaf"
     }
   },
   {
@@ -202,19 +203,19 @@ export const CABINET_ITEMS = [
     height: 240,
     depth: 60,
     childObjInfo: {
-      shelves: 5,
-      drawers: 0,
-      doors: 1,
-      hanger: 1
+      Shelf: 5,
+      Drawer: 0,
+      Door: 1,
+      Hanger: 1
     },
     materialInfo: {
-      frame: "Eagger",
-      handle: "Eagger",
-      door: "Eagger",
-      drawer: "Eagger",
-      shelf: "Eagger",
-      hang: "Eagger",
-      hinge: "Eagger"
+      Frame: "Cleaf",
+      Handle: "Cleaf",
+      Door: "Cleaf",
+      Drawer: "Cleaf",
+      Shelf: "Cleaf",
+      Hang: "Cleaf",
+      Hinger: "Cleaf"
     }
   },
   {
@@ -226,19 +227,19 @@ export const CABINET_ITEMS = [
     height: 240,
     depth: 60,
     childObjInfo: {
-      shelves: 2,
-      drawers: 0,
-      doors: 1,
-      hanger: 1
+      Shelf: 2,
+      Drawer: 0,
+      Door: 1,
+      Hanger: 1
     },
     materialInfo: {
-      frame: "Eagger",
-      handle: "Eagger",
-      door: "Eagger",
-      drawer: "Eagger",
-      shelf: "Eagger",
-      hang: "Eagger",
-      hinge: "Eagger"
+      Frame: "Cleaf",
+      Handle: "Cleaf",
+      Door: "Cleaf",
+      Drawer: "Cleaf",
+      Shelf: "Cleaf",
+      Hang: "Cleaf",
+      Hinger: "Cleaf"
     }
   },
   {
@@ -250,19 +251,19 @@ export const CABINET_ITEMS = [
     height: 240,
     depth: 60,
     childObjInfo: {
-      shelves: 8,
-      drawers: 0,
-      doors: 1,
-      hanger: 1
+      Shelf: 8,
+      Drawer: 0,
+      Door: 1,
+      Hanger: 1
     },
     materialInfo: {
-      frame: "Eagger",
-      handle: "Eagger",
-      door: "Eagger",
-      drawer: "Eagger",
-      shelf: "Eagger",
-      hang: "Eagger",
-      hinge: "Eagger"
+      Frame: "Cleaf",
+      Handle: "Cleaf",
+      Door: "Cleaf",
+      Drawer: "Cleaf",
+      Shelf: "Cleaf",
+      Hang: "Cleaf",
+      Hinger: "Cleaf"
     }
   }
 ];

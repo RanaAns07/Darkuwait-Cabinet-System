@@ -8,7 +8,8 @@ import {
 import { CiRuler } from "react-icons/ci";
 import { FrameMaterial, useProductStore } from "../store";
 import { useEffect, useState } from "react";
-import { getPrice } from "../api/priceApi";
+import { getBaseModelPrice, getPrice, delPrice } from "../api/priceApi";
+
 import "./Configurator.css";
 // const availableColors = [
 //   "#151515",
@@ -25,62 +26,73 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
   const setHeight = useProductStore((select) => select.setHeight);
   const depth = useProductStore((select) => select.depth);
   const setDepth = useProductStore((select) => select.setDepth);
+
   const roomSize: any = useProductStore((select) => select.roomSize);
   const setRoomSize = useProductStore((select) => select.setRoomSize);
   const price = useProductStore((select) => select.price);
+  const droppedModel = useProductStore((select) => select.droppedModel);
   const isClickRoom = useProductStore((select) => select.isClickRoom);
   const setIsClickRoom = useProductStore((select) => select.setIsClickRoom);
+  const clickedModel = useProductStore((select) => select.clickedModel);
+  const priceData: any = useProductStore((select) => select.priceData);
+  const newUuid: any = useProductStore((select) => select.newUuid);
+  const isDeleted: any = useProductStore((select) => select.isDeleted);
+  const isCreated: any = useProductStore((select) => select.isCreated);
+  const selectedMesh: any = useProductStore((select) => select.selectedMesh);
+  const setIsDeleted = useProductStore((select) => select.setIsDeleted);
   const isSelectedMaterial = useProductStore(
     (select) => select.isSelectedMaterial
   );
-  const [computedPrice, setComputedPrice]: any = useState({
-    A: {
-      prices: {
-        doors: 0,
-        frame: 0,
-        shelves: 0,
-        drawers: 0,
-      },
-      total: 0,
-    },
-    B: {
-      prices: {
-        doors: 0,
-        frame: 0,
-        shelves: 0,
-        drawers: 0,
-      },
-      total: 0,
-    },
-    C: {
-      prices: {
-        doors: 0,
-        frame: 0,
-        shelves: 0,
-        drawers: 0,
-      },
-      total: 0,
-    },
-    D: {
-      prices: {
-        doors: 0,
-        frame: 0,
-        shelves: 0,
-        drawers: 0,
-      },
-      total: 0,
-    },
-    total: 0,
-  });
-  const fetchPrice = async () => {
+  const [computedPrice, setComputedPrice] = useState<any>({});
+
+  useEffect(() => {
+    console.log("computedPrice", computedPrice)
+  }, [computedPrice])
+  const [tempBaseModelPrice, setTempBaseModelPrice] = useState<any>({});
+
+  const fetchPriceUpdate = async () => {
     const predictedPrice = await getPrice(price);
-    predictedPrice && setComputedPrice(predictedPrice);
+    let predictModelPrice: any = 0;
+    if (droppedModel.length === 0) predictModelPrice = 0;
+    console.log("prdeict", computedPrice)
+    setComputedPrice((prev: any) => ({ ...prev, Total: prev.Total + predictedPrice?.subPrice, [predictedPrice?.component]: prev[predictedPrice?.component] + predictedPrice?.subPrice }));
+  };
+
+  const fetchPriceCreate = async () => {
+    var baseModelPrice: any = await getBaseModelPrice(priceData)
+    setTempBaseModelPrice(baseModelPrice);
+    setComputedPrice((prev: any) => ({
+      ...prev, Total: (prev?.Total || 0) + baseModelPrice?.total || 0,
+
+      Door: prev.Door + baseModelPrice?.door?.Price || 0,
+      Frame: prev.Frame + baseModelPrice?.frame?.Price || 0,
+      Shelf: prev.Shelf + baseModelPrice?.shelf?.Price || 0,
+      Drawer: prev.Drawer + baseModelPrice?.drawer?.Price || 0,
+
+    }));
+  };
+
+  const fetchPriceDelete = async () => {
+    const predictedPrice = await delPrice(selectedMesh.uuid);
+    let predictModelPrice: any = 0;
+    if (droppedModel.length === 0) predictModelPrice = 0;
+    console.log("prdeict", predictedPrice)
+    setIsDeleted(false);
+    setComputedPrice((prev: any) => ({ ...prev, total: prev.total + predictedPrice.subPrice, [predictModelPrice.component]: prev[predictModelPrice.component] + predictModelPrice.subPrice }));
   };
 
   useEffect(() => {
-    fetchPrice();
+    if (!isSelectedMaterial) return
+    fetchPriceUpdate();
   }, [isSelectedMaterial]);
-
+  useEffect(() => {
+    if (isCreated.length === 0) return
+    fetchPriceCreate();
+  }, [isCreated]);
+  useEffect(() => {
+    if (!isDeleted) return
+    fetchPriceDelete();
+  }, [isDeleted]);
   return (
     <>
       <div className="left-sidebar-container">
@@ -239,11 +251,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                       Frame Price:
                     </label>
                     <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
-                      {(computedPrice?.A?.prices?.frame || 0) +
-                        (computedPrice?.B?.prices?.frame || 0) +
-                        (computedPrice?.C?.prices?.frame || 0) +
-                        (computedPrice?.D?.prices?.frame || 0)}
-                      KD
+                      {computedPrice?.Frame || 0}KD
                     </div>
                   </div>
                   <div className=" d-flex align-items-center p-2">
@@ -255,11 +263,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                       Drawer Price:
                     </label>
                     <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
-                      {(computedPrice?.A?.prices?.drawers || 0) +
-                        (computedPrice?.B?.prices?.drawers || 0) +
-                        (computedPrice?.C?.prices?.drawers || 0) +
-                        (computedPrice?.D?.prices?.drawers || 0)}
-                      KD
+                      {computedPrice?.Drawer || 0}KD
                     </div>
                   </div>
 
@@ -272,11 +276,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                       Shelf Price:
                     </label>
                     <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
-                      {(computedPrice?.A?.prices?.shelves || 0) +
-                        (computedPrice?.B?.prices?.shelves || 0) +
-                        (computedPrice?.C?.prices?.shelves || 0) +
-                        (computedPrice?.D?.prices?.shelves || 0)}
-                      KD
+                      {computedPrice?.Shelf || 0}KD
                     </div>
                   </div>
                   <div className=" d-flex align-items-center p-2">
@@ -289,11 +289,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                       Accessories Price:
                     </label>
                     <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
-                      {(computedPrice?.A?.prices?.doors || 0) +
-                        (computedPrice?.B?.prices?.doors || 0) +
-                        (computedPrice?.C?.prices?.doors || 0) +
-                        (computedPrice?.D?.prices?.doors || 0)}
-                      KD
+                      {computedPrice?.Door || 0}KD
                     </div>
                   </div>
                   <hr style={{ border: "1px solid #2c4d54" }} />
@@ -306,7 +302,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                       Total Price:
                     </label>
                     <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
-                      {computedPrice.total}KD
+                      {computedPrice?.Total || 0}KD
                     </div>
                   </div>
                 </Form>

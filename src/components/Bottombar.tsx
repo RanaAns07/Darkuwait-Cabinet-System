@@ -28,31 +28,31 @@ const BottomBar = (props: any) => {
   );
   const setSelectedMesh = useProductStore((select) => select.setSelectedMesh);
   const selectedMesh: any = useProductStore((select) => select.selectedMesh);
-  const setPriceFormat = (material: string, object: string) => {
-    for (let i = 0; i < price.categories.length; i++) {
-      let compareMaterial;
-      switch (material) {
-        case "Atlas":
-          compareMaterial = "A";
-          break;
-        case "Eagger":
-          compareMaterial = "B";
-          break;
-        case "Cleaf":
-          compareMaterial = "C";
-          break;
-        default:
-          break;
-      }
-      if (compareMaterial === price.categories[i].category) {
-        if (object === "Door") price.categories[i].components.doors++;
-        if (object === "Frame") price.categories[i].components.frame++;
-        if (object === "Shelf") price.categories[i].components.shelves++;
-        if (object === "Drawer") price.categories[i].components.drawers++;
-      }
-    }
-    setPrice(price);
-  };
+  // const setPriceFormat = (material: string, object: string) => {
+  //   for (let i = 0; i < price.categories.length; i++) {
+  //     let compareMaterial;
+  //     switch (material) {
+  //       case "Atlas":
+  //         compareMaterial = "A";
+  //         break;
+  //       case "Eagger":
+  //         compareMaterial = "B";
+  //         break;
+  //       case "Cleaf":
+  //         compareMaterial = "C";
+  //         break;
+  //       default:
+  //         break;
+  //     }
+  //     if (compareMaterial === price.categories[i].category) {
+  //       if (object === "Door") price.categories[i].components.doors++;
+  //       if (object === "Frame") price.categories[i].components.frame++;
+  //       if (object === "Shelf") price.categories[i].components.shelves++;
+  //       if (object === "Drawer") price.categories[i].components.drawers++;
+  //     }
+  //   }
+  //   setPrice(price);
+  // };
   const handleComponent = (component: string) => {
     let temp: string = component;
     if (temp === "Interior") {
@@ -94,10 +94,10 @@ const BottomBar = (props: any) => {
                       `${isclickedMaterialCategory} (${index + 1})`
                     );
                     const temp: any = objectPrice;
-                    setPriceFormat(
-                      selectedMaterial.replace(/[^a-zA-Z]/g, ""),
-                      selectedMesh
-                    );
+                    // setPriceFormat(
+                    //   selectedMaterial.replace(/[^a-zA-Z]/g, ""),
+                    //   selectedMesh
+                    // );
                     setIsSelectedMaterial(!isSelectedMaterial);
                   }}
                 />
@@ -118,6 +118,7 @@ const BottomBar = (props: any) => {
                 }
                 onClick={() => {
                   setIsclickedMaterialCategory("Eagger");
+                  setPrice({ ...price, material: "Eagger" })
                 }}
               />
             </div>
@@ -132,6 +133,7 @@ const BottomBar = (props: any) => {
                 }
                 onClick={() => {
                   setIsclickedMaterialCategory("Cleaf");
+                  setPrice({ ...price, material: "Cleaf" })
                 }}
               />
             </div>
@@ -147,6 +149,8 @@ const BottomBar = (props: any) => {
                 }
                 onClick={() => {
                   setIsclickedMaterialCategory("Atlas");
+                  setPrice({ ...price, material: "Atlas" })
+
                 }}
               />
             </div>

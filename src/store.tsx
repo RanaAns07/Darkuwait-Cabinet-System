@@ -1,37 +1,6 @@
 import { BlendingEquation } from "three";
 import { create } from "zustand";
 export type FrameMaterial = "Atlas" | "Eagger" | "Cleaf" | "Glass";
-export type Price = {
-  categories: [
-    {
-      category: "A";
-      components: {
-        doors: number;
-        frame: number;
-        shelves: number;
-        drawers: number;
-      };
-    },
-    {
-      category: "B";
-      components: {
-        doors: number;
-        frame: number;
-        shelves: number;
-        drawers: number;
-      };
-    },
-    {
-      category: "C";
-      components: {
-        doors: number;
-        frame: number;
-        shelves: number;
-        drawers: number;
-      };
-    }
-  ];
-};
 interface ConfiguratorState {
   width: number;
   height: number;
@@ -40,7 +9,7 @@ interface ConfiguratorState {
   selectedMaterial: string;
   draggedModel: string;
   droppedModel: object[];
-  price: Price;
+  price: any;
   isOrbitState: boolean;
   selectedMesh: string;
   modelComponents: string[];
@@ -55,6 +24,11 @@ interface ConfiguratorState {
   cabinetWidthScopeArray1: object[],
   cabinetWidthScopeArray2: object[],
   cabinetWidthScopeArray3: object[],
+  priceData: object,
+  newUuid: string,
+  isDeleted: boolean,
+  isCreated: boolean,
+  isDoubleClickedModel: boolean,
   setWidth: (width: number) => void;
   setHeight: (height: number) => void;
   setDepth: (depth: number) => void;
@@ -62,9 +36,10 @@ interface ConfiguratorState {
   setSelectedMaterial: (selectedMaterial: string) => void;
   setDraggedModel: (draggedModel: string) => void;
   setDroppedModel: (model: object[]) => void;
-  setPrice: (price: Price) => void;
+  setPrice: (price: any) => void;
   setIsOrbitState: (isOrbitState: boolean) => void;
   setSelectedMesh: (selectedMesh: string) => void;
+  setIsCreated: (isCreated: boolean) => void;
   setModelComponents: (modelComponents: string[]) => void;
   setIsclickedMaterialCategory: (modelComponents: string) => void;
   setIsSelectedMaterial: (isSelectedMaterial: boolean) => void;
@@ -77,6 +52,10 @@ interface ConfiguratorState {
   setCabinetWidthScopeArray1: (cabinetWidthScopeArray1: object[]) => void;
   setCabinetWidthScopeArray2: (cabinetWidthScopeArray2: object[]) => void;
   setCabinetWidthScopeArray3: (cabinetWidthScopeArray3: object[]) => void;
+  setPriceData: (priceData: object[]) => void;
+  setNewUuid: (newUuid: string) => void;
+  setIsDeleted: (isDeleted: boolean) => void;
+  setIsDoubleClickedModel: (isDoubleClickedModel: boolean) => void;
 }
 export const useProductStore = create<ConfiguratorState>((set) => ({
   width: 1,
@@ -86,55 +65,45 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   selectedMaterial: "Atlas (3)",
   draggedModel: "",
   droppedModel: [],
-  price: {
-    categories: [
-      {
-        category: "A",
-        components: {
-          doors: 0,
-          frame: 0,
-          shelves: 0,
-          drawers: 0,
-        },
-      },
-      {
-        category: "B",
-        components: {
-          doors: 0,
-          frame: 0,
-          shelves: 0,
-          drawers: 0,
-        },
-      },
-      {
-        category: "C",
-        components: {
-          doors: 0,
-          frame: 0,
-          shelves: 0,
-          drawers: 0,
-        },
-      },
-    ],
-  },
+
+  price: {},
   isOrbitState: false,
+  isCreated: false,
   selectedMesh: "null",
   isclickedMaterialCategory: "",
   modelComponents: [],
   isSelectedMaterial: false,
+  isDeleted: false,
   roomSize: {
     width: 600,
     height: 285,
     length: 600
   },
   isClickRoom: false,
+  isDoubleClickedModel: false,
   clickedComponent: "",
   clickedModel: null,
   clickOutline: [],
+  newUuid: "",
   cabinetWidthScopeArray0: [{ min: -3.8, max: -3.8 }, { min: 3.8, max: 3.8 }],
   cabinetWidthScopeArray1: [{ min: -3.8, max: -3.8 }, { min: 2, max: 2 }],
   cabinetWidthScopeArray2: [{ min: -7.6, max: -7.6 }, { min: 0, max: 0 }],
   cabinetWidthScopeArray3: [{ min: -7.6, max: -7.6 }, { min: 0, max: 0 }],
+  priceData: {
+    name: "",
+    Frame: {
+      Count: 0,
+      Material: ""
+    },
+    Door: {
+      Count: 0,
+      Material: ""
+    },
+    Drawer: {
+      Count: 0,
+      Material: ""
+    }
+  },
   setWidth: (width: number) => set({ width }),
   setHeight: (height: number) => set({ height }),
   setDepth: (depth: number) => set({ depth }),
@@ -142,9 +111,10 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   setSelectedMaterial: (selectedMaterial: string) => set({ selectedMaterial }),
   setDraggedModel: (model: string) => set({ draggedModel: model }),
   setDroppedModel: (droppedModel: object[]) => set({ droppedModel }),
-  setPrice: (price: Price) => set({ price }),
+  setPrice: (price: any) => set({ price }),
   setIsOrbitState: (isOrbitState: boolean) => set({ isOrbitState }),
   setSelectedMesh: (selectedMesh: string) => set({ selectedMesh }),
+  setIsCreated: (isCreated: boolean) => set({ isCreated }),
   setModelComponents: (modelComponents: string[]) => set({ modelComponents }),
   setIsclickedMaterialCategory: (isclickedMaterialCategory: string) => set({ isclickedMaterialCategory }),
   setIsSelectedMaterial: (isSelectedMaterial: boolean) => set({ isSelectedMaterial }),
@@ -157,4 +127,8 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   setCabinetWidthScopeArray1: (cabinetWidthScopeArray1: object[]) => set({ cabinetWidthScopeArray1 }),
   setCabinetWidthScopeArray2: (cabinetWidthScopeArray2: object[]) => set({ cabinetWidthScopeArray2 }),
   setCabinetWidthScopeArray3: (cabinetWidthScopeArray3: object[]) => set({ cabinetWidthScopeArray3 }),
+  setPriceData: (priceData: object[]) => set({ priceData }),
+  setNewUuid: (newUuid: string) => set({ newUuid }),
+  setIsDeleted: (isDeleted: boolean) => set({ isDeleted }),
+  setIsDoubleClickedModel: (isDoubleClickedModel: boolean) => set({ isDoubleClickedModel }),
 }));

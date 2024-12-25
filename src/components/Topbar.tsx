@@ -13,9 +13,13 @@ function Topbar() {
   const setCabinetWidthScopeArray2 = useProductStore((select) => select.setCabinetWidthScopeArray2);
   const cabinetWidthScopeArray3: any = useProductStore((select) => select.cabinetWidthScopeArray3);
   const setCabinetWidthScopeArray3 = useProductStore((select) => select.setCabinetWidthScopeArray3);
+  const setIsDeleted = useProductStore((select) => select.setIsDeleted);
+  const isDeleted = useProductStore((select) => select.isDeleted);
+
   const handleClickDelBtn = () => {
+    console.log("deleting model: ", selectedMesh);
     droppedModel = droppedModel.filter((model: any) => model.position !== selectedMesh.position);
-    const selectedModelWidth: any = CABINET_ITEMS.find((cabinet) => cabinet.id === selectedMesh.id)?.width
+    const selectedModelWidth: any = CABINET_ITEMS.find((cabinet: any) => cabinet.id === selectedMesh.id)?.width
     console.log(selectedMesh.rotation[1]);
     if (selectedMesh.rotation[1] === 0) {         // in case of face wall
       const tempScope0 = cabinetWidthScopeArray0.filter((item: any) => item.min !== selectedMesh.position[0] - selectedModelWidth / 2)
@@ -34,7 +38,7 @@ function Topbar() {
       const tempScope3 = cabinetWidthScopeArray3.filter((item: any) => item.min !== selectedMesh.position[2] - selectedModelWidth / 2)
       setCabinetWidthScopeArray3(tempScope3);
     }
-
+    setIsDeleted(true);
     // const tempScope0 = cabinetWidthScopeArray0.filter((item: any) => !selectedMesh.position.includes((item.min + item.max) / 2))
     // const tempScope1 = cabinetWidthScopeArray1.filter((item: any) => !selectedMesh.position.includes((item.min + item.max) / 2))
     // const tempScope2 = cabinetWidthScopeArray2.filter((item: any) => !selectedMesh.position.includes((item.min + item.max) / 2))

@@ -1,4 +1,4 @@
-import { useEffect, Suspense, useRef, useState } from "react";
+import { useEffect, Suspense, useRef, useState, useMemo } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera, PositionMesh } from "@react-three/drei";
@@ -6,6 +6,7 @@ import { Loader } from "./loader/Loader";
 import { Model } from "./cabinet/ALCB";
 import { useProductStore } from "../store";
 import { CABINET_ITEMS } from "../config/cabinetConfig";
+import { v4 as uuidv4 } from "uuid"
 
 const Scene = () => {
   const { scene, camera } = useThree();
@@ -30,6 +31,11 @@ const Scene = () => {
   const roomSize: any = useProductStore((select) => select.roomSize);
   const setClickOutline: any = useProductStore((select) => select.setClickOutline);
   const clickOutline: any = useProductStore((select) => select.clickOutline);
+  const setPriceData: any = useProductStore((select) => select.setPriceData);
+  const setNewUuid: any = useProductStore((select) => select.setNewUuid);
+  const newUuid: any = useProductStore((select) => select.newUuid);
+  const setIsCreated: any = useProductStore((select) => select.setIsCreated);
+  const isCreated: any = useProductStore((select) => select.isCreated);
   const [orbitControlState, setOrbitControlState] = useState(false);
   useEffect(() => {
     setCabinetWidthScopeArray0([{ min: -1 * roomSize.width * 7.6 / 600 / 2, max: -1 * roomSize.width * 7.6 / 600 / 2 }, { min: roomSize.width * 7.6 / 600 / 2, max: roomSize.width * 7.6 / 600 / 2 }]);
@@ -177,6 +183,8 @@ const Scene = () => {
       mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
       mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
     }
+    const uuid = uuidv4()
+    console.log("------------ uuid =============", uuid);
     raycaster.current.setFromCamera(mouse.current, camera);
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     if (intersects.length > 0) {
@@ -191,28 +199,48 @@ const Scene = () => {
           const flagWall = chooseWall(intersects);                        // 0: face wall  1: back wall  2: left wall 3: right wall
           const cabinetScope = cabinetWidthScope(intersects); //  example output: {2.5 3.5}
 
+          // setNewUuid(uuid);
           switch (flagWall) {
             case 0:
               cabinetWidthScopeArray0.push({ min: info.position - droppedModelWidth / 2, max: info.position + droppedModelWidth / 2 });
               setCabinetWidthScopeArray0(cabinetWidthScopeArray0);
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0, 0], rotation: info.rotation }])
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0, 0], rotation: info.rotation, uuid: uuid }]);
               break;
             case 1:
               cabinetWidthScopeArray1.push({ min: info.position - droppedModelWidth / 2, max: info.position + droppedModelWidth / 2 });
               setCabinetWidthScopeArray1(cabinetWidthScopeArray1);
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0, -1 * roomSize.length * 7.8 / 600], rotation: info.rotation }])
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0, -1 * roomSize.length * 7.8 / 600], rotation: info.rotation, uuid: uuid }])
               break;
             case 2:
               cabinetWidthScopeArray2.push({ min: info.position - droppedModelWidth / 2, max: info.position + droppedModelWidth / 2 });
               setCabinetWidthScopeArray2(cabinetWidthScopeArray2);
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [roomSize.width * 7.8 / 600 / 2, 0, info.position], rotation: info.rotation }])
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [roomSize.width * 7.8 / 600 / 2, 0, info.position], rotation: info.rotation, uuid: uuid }])
               break;
             default:
               cabinetWidthScopeArray3.push({ min: info.position - droppedModelWidth / 2, max: info.position + droppedModelWidth / 2 });
               setCabinetWidthScopeArray3(cabinetWidthScopeArray3);
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [-1 * roomSize.width * 7.8 / 600 / 2, 0, info.position], rotation: info.rotation }])
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [-1 * roomSize.width * 7.8 / 600 / 2, 0, info.position], rotation: info.rotation, uuid: uuid }])
               break;
           }
+          const cabinetDataByName: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel);
+
+          setPriceData({
+            name: draggedModel,
+            uuid: uuid,
+            frame: {
+              count: 1,
+              material: cabinetDataByName.materialInfo.Frame
+            },
+            door: {
+              count: cabinetDataByName.childObjInfo.Door,
+              material: cabinetDataByName.materialInfo.Door
+            },
+            drawer: {
+              count: cabinetDataByName.childObjInfo.Drawer,
+              material: cabinetDataByName.materialInfo.Drawer
+            }
+          })
+          setIsCreated(!isCreated);
 
           setClickOutline([...clickOutline, false]);
           return;

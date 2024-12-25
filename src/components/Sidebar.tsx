@@ -9,7 +9,7 @@ function Sidebar() {
       useGLTF.preload(`models/cabinets/${id}.glb`);
       setDraggedModel(id);
     }
-    return CABINET_ITEMS.map((item, index) => (
+    return CABINET_ITEMS.map((item: any, index: any) => (
       <div className="cabinetItem mb-1 pt-4" key={index}>
         <div className="cabinetItemBody">
           <img

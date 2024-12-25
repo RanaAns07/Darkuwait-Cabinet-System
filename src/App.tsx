@@ -18,7 +18,7 @@ import {
 } from "@react-three/postprocessing";
 import { CABINET_ITEMS } from "./config/cabinetConfig";
 function App() {
-  CABINET_ITEMS.forEach((prev) => {
+  CABINET_ITEMS.forEach((prev: any) => {
     useGLTF.preload(`/models/cabinets/${prev.id}.glb`)
   })
   return (

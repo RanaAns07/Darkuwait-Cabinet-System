@@ -19,8 +19,12 @@ import {
   Outline,
 } from "@react-three/postprocessing";
 import { URL } from "../../const/urls";
+import { CABINET_ITEMS } from "../../config/cabinetConfig";
 function Box(props: any) {
+  const modelRef: any = useRef();
+
   const handleCabinetClick = (e: any) => {
+    console.log("modelRef", modelRef);
     const formattedArray = Array(props.modelCount).fill(false);
     formattedArray[props.modelID] = true;
     props.setClickOutline(formattedArray);
@@ -31,7 +35,7 @@ function Box(props: any) {
     <Select enabled={props.clickOutline[props.modelID]}>
       <mesh {...props} onClick={handleCabinetClick}>
         <group name={"placedModel"}>
-          <Gltf src={`/models/cabinets/${props.item.id}.glb`} />
+          <Gltf ref={modelRef} src={`/models/cabinets/${props.item.id}.glb`} uuid={props.item.uuid} />
         </group>
       </mesh>
     </Select>
@@ -41,8 +45,11 @@ export function Model(props: any) {
   const [mesh, setMesh] = useState<Mesh | null>(null);
   const droppedModel = useProductStore((select) => select.droppedModel);
   const setSelectedMesh = useProductStore((select) => select.setSelectedMesh);
+  let price: any = useProductStore((select) => select.price);
   const clickedModel = useProductStore((select) => select.clickedModel);
   const setClickedModel = useProductStore((select) => select.setClickedModel);
+  const setPrice = useProductStore((select) => select.setPrice);
+  const setIsDoubleClickedModel = useProductStore((select) => select.setIsDoubleClickedModel);
   const selectedMaterial: any = useProductStore(
     (select) => select.selectedMaterial
   );
@@ -118,6 +125,8 @@ export function Model(props: any) {
 
   const handleRaycastPointer = (event: any) => {
     event.stopPropagation();
+    console.log("double clicked event: ", event);
+
     mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
     mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
     raycaster.current.setFromCamera(mouse.current, camera);
@@ -128,11 +137,23 @@ export function Model(props: any) {
       const targetObject: any = intersects[0].object;
 
       if (targetObject.parent.parent.name !== "placedModel") {
+        setIsDoubleClickedModel(false);
         setSelectedMesh("null");
         // setIsClickRoom(true);
         return;
       }
+      console.log("double clicked raycaster pointer obj: ", targetObject);
+
+      const name = targetObject.parent.parent.parent.item.id;
+      const count = CABINET_ITEMS.find((ele: any) => ele.id == name).childObjInfo[targetObject.name]
+      console.log("----------------- count ===================", name, targetObject.name, count);
+
+      price = { name: name, uuid: targetObject.parent.uuid, component: targetObject.name, count: count }
+      setPrice(price);
+      setIsDoubleClickedModel(true);
       setSelectedMesh(targetObject.name);
+      console.log("-------------------", targetObject);
+
       setMesh(targetObject);
       // moveCameraToMesh(intersects[0].object, intersects[0].object.name, intersects[0].point);
     } else {
@@ -171,7 +192,9 @@ export function Model(props: any) {
     }
   };
   const handleClickModel = (e: any, item: any) => {
+    setIsDoubleClickedModel(false)
     setSelectedMesh(item);
+    console.log("check the event when clicked", e, item);
     setClickedModel(e.eventObject);
   };
   let tempClickedModel: any = null;

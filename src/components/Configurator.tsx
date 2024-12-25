@@ -292,19 +292,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                       {computedPrice?.Door || 0}KD
                     </div>
                   </div>
-                  <hr style={{ border: "1px solid #2c4d54" }} />
-                  <div className=" d-flex align-items-center p-2">
-                    <label
-                      htmlFor="formPlaintextWidth"
-                      className="m-6"
-                      style={{ flex: "0 0 70%", fontSize: "18px" }}
-                    >
-                      Total Price:
-                    </label>
-                    <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
-                      {computedPrice?.Total || 0}KD
-                    </div>
-                  </div>
+
                 </Form>
               </div>
             </div>
@@ -318,6 +306,30 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
             />
           </div>
         )}
+
+        <div className="overlay2">
+          <Form
+            style={{
+              fontSize: "14px",
+              color: "black",
+              fontWeight: "bold",
+            }}
+          >
+            <div className=" d-flex align-items-center p-2">
+              <label
+                htmlFor="formPlaintextWidth"
+                className="m-6"
+                style={{ flex: "0 0 70%", fontSize: "18px" }}
+              >
+                Total Price:
+              </label>
+              <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                {computedPrice?.Total || 0}KD
+              </div>
+            </div>
+          </Form>
+        </div>
+
 
         <div className={"toggle-container room-toggle"}>
           <CiRuler

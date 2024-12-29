@@ -35,7 +35,7 @@ const BottomBar = (props: any) => {
   //       case "Atlas":
   //         compareMaterial = "A";
   //         break;
-  //       case "Eagger":
+  //       case "Egger":
   //         compareMaterial = "B";
   //         break;
   //       case "Cleaf":
@@ -69,8 +69,8 @@ const BottomBar = (props: any) => {
             ...Array(
               isclickedMaterialCategory === "Atlas"
                 ? COUNTBYCATEGORY.Atlas
-                : isclickedMaterialCategory === "Eagger"
-                  ? COUNTBYCATEGORY.Eagger
+                : isclickedMaterialCategory === "Egger"
+                  ? COUNTBYCATEGORY.Egger
                   : isclickedMaterialCategory === "Cleaf"
                     ? COUNTBYCATEGORY.Cleaf
                     : COUNTBYCATEGORY.Other
@@ -98,7 +98,7 @@ const BottomBar = (props: any) => {
                     //   selectedMaterial.replace(/[^a-zA-Z]/g, ""),
                     //   selectedMesh
                     // );
-                    setIsSelectedMaterial(!isSelectedMaterial);
+                    setIsSelectedMaterial(true);
                   }}
                 />
               </div>
@@ -108,17 +108,17 @@ const BottomBar = (props: any) => {
         {isclickedMaterialCategory === "" && (
           <div className="bottombarCategory">
             <div className="columnCenter">
-              <div className="categoryTitle">EAGGER</div>
+              <div className="categoryTitle">EGGER</div>
               <img
-                src={URL.EAGGERCATEGORY}
+                src={URL.EGGERCATEGORY}
                 className={
-                  selectedMaterial === "Eagger"
+                  selectedMaterial === "Egger"
                     ? "buttonColor buttonColorSelected"
                     : "buttonColor"
                 }
                 onClick={() => {
-                  setIsclickedMaterialCategory("Eagger");
-                  setPrice({ ...price, material: "Eagger" })
+                  setIsclickedMaterialCategory("Egger");
+                  setPrice({ ...price, material: "Egger" })
                 }}
               />
             </div>

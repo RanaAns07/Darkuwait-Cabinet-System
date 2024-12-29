@@ -40,6 +40,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
   const isCreated: any = useProductStore((select) => select.isCreated);
   const selectedMesh: any = useProductStore((select) => select.selectedMesh);
   const setIsDeleted = useProductStore((select) => select.setIsDeleted);
+  const setIsSelectedMaterial = useProductStore((select) => select.setIsSelectedMaterial);
   const isSelectedMaterial = useProductStore(
     (select) => select.isSelectedMaterial
   );
@@ -55,7 +56,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
     let predictModelPrice: any = 0;
     if (droppedModel.length === 0) predictModelPrice = 0;
     console.log("prdeict", computedPrice)
-    setComputedPrice((prev: any) => ({ ...prev, Total: prev.Total + predictedPrice?.subPrice, [predictedPrice?.component]: prev[predictedPrice?.component] + predictedPrice?.subPrice }));
+    predictedPrice.component && setComputedPrice((prev: any) => ({ ...prev, Total: prev?.Total + predictedPrice?.subPrice, [predictedPrice?.component]: prev[predictedPrice?.component] + predictedPrice?.subPrice }));
   };
 
   const fetchPriceCreate = async () => {
@@ -63,12 +64,10 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
     setTempBaseModelPrice(baseModelPrice);
     setComputedPrice((prev: any) => ({
       ...prev, Total: (prev?.Total || 0) + baseModelPrice?.total || 0,
-
       Door: prev.Door + baseModelPrice?.door?.Price || 0,
       Frame: prev.Frame + baseModelPrice?.frame?.Price || 0,
       Shelf: prev.Shelf + baseModelPrice?.shelf?.Price || 0,
       Drawer: prev.Drawer + baseModelPrice?.drawer?.Price || 0,
-
     }));
   };
 
@@ -76,14 +75,23 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
     const predictedPrice = await delPrice(selectedMesh.uuid);
     let predictModelPrice: any = 0;
     if (droppedModel.length === 0) predictModelPrice = 0;
-    console.log("prdeict", predictedPrice)
+    console.log("deleting successful!", predictedPrice);
+
     setIsDeleted(false);
-    setComputedPrice((prev: any) => ({ ...prev, total: prev.total + predictedPrice.subPrice, [predictModelPrice.component]: prev[predictModelPrice.component] + predictModelPrice.subPrice }));
+    setComputedPrice((prev: any) => ({
+      ...prev,
+      Total: prev.Total - predictedPrice.model.total,
+      Frame: prev.Frame - predictedPrice.model.frame.Price,
+      Drawer: prev.Drawer - predictedPrice.model.drawer.Price,
+      // shelf: prev.shelf - predictedPrice.model.shelf.Price, 
+      Door: prev.Door - predictedPrice.model.door.Price,
+    }));
   };
 
   useEffect(() => {
     if (!isSelectedMaterial) return
     fetchPriceUpdate();
+    setIsSelectedMaterial(false)
   }, [isSelectedMaterial]);
   useEffect(() => {
     if (isCreated.length === 0) return
@@ -286,7 +294,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                       style={{ flex: "0 0 70%", fontSize: "18px" }}
                       placeholder=""
                     >
-                      Accessories Price:
+                      Door Price:
                     </label>
                     <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
                       {computedPrice?.Door || 0}KD

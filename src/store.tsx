@@ -1,6 +1,6 @@
 import { BlendingEquation } from "three";
 import { create } from "zustand";
-export type FrameMaterial = "Atlas" | "Eagger" | "Cleaf" | "Glass";
+export type FrameMaterial = "Atlas" | "Egger" | "Cleaf" | "Glass";
 interface ConfiguratorState {
   width: number;
   height: number;

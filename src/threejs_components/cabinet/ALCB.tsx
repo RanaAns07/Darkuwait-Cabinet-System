@@ -114,6 +114,7 @@ export function Model(props: any) {
       });
       break;
   }
+
   useEffect(() => {
     mesh ? (mesh.material = appliedMatrial) : null;
     setMesh(mesh);
@@ -145,15 +146,12 @@ export function Model(props: any) {
       console.log("double clicked raycaster pointer obj: ", targetObject);
 
       const name = targetObject.parent.parent.parent.item.id;
+      console.log("----------------- count ===================", name);
       const count = CABINET_ITEMS.find((ele: any) => ele.id == name).childObjInfo[targetObject.name]
-      console.log("----------------- count ===================", name, targetObject.name, count);
-
       price = { name: name, uuid: targetObject.parent.uuid, component: targetObject.name, count: count }
       setPrice(price);
       setIsDoubleClickedModel(true);
       setSelectedMesh(targetObject.name);
-      console.log("-------------------", targetObject);
-
       setMesh(targetObject);
       // moveCameraToMesh(intersects[0].object, intersects[0].object.name, intersects[0].point);
     } else {
@@ -209,6 +207,7 @@ export function Model(props: any) {
       const meshTemp = clickedModel.children[0].children[0].children.find(
         (mesh: any) => mesh.name === clickedComponent
       );
+
       meshTemp.material = meshTemp.material.clone();
       meshTemp.material.color = new Color("red");
       tempClickedModel = clickedComponent;

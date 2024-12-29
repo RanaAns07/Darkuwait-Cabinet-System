@@ -16,13 +16,13 @@ export const CABINET_ITEMS: any = [
       Hanger: 2
     },
     materialInfo: {
-      Frame: "Cleaf",
-      Handle: "Cleaf",
-      Door: "Cleaf",
-      Drawer: "Cleaf",
-      Shelf: "Cleaf",
-      Hang: "Cleaf",
-      Hinger: "Cleaf"
+      Frame: "Atlas",
+      Handle: "Atlas",
+      Door: "Atlas",
+      Drawer: "Atlas",
+      Shelf: "Atlas",
+      Hang: "Atlas",
+      Hinger: "Atlas"
     }
   },
   {
@@ -35,19 +35,20 @@ export const CABINET_ITEMS: any = [
     depth: 60,
 
     childObjInfo: {
+      Frame: 1,
       Shelf: 2,
       Drawer: 0,
       Door: 2,
       Hanger: 2
     },
     materialInfo: {
-      Frame: "Cleaf",
-      Handle: "Cleaf",
-      Door: "Cleaf",
-      Drawer: "Cleaf",
-      Shelf: "Cleaf",
-      Hang: "Cleaf",
-      Hinger: "Cleaf"
+      Frame: "Atlas",
+      Handle: "Atlas",
+      Door: "Atlas",
+      Drawer: "Atlas",
+      Shelf: "Atlas",
+      Hang: "Atlas",
+      Hinger: "Atlas"
     }
   },
   {
@@ -59,19 +60,20 @@ export const CABINET_ITEMS: any = [
     height: 240,
     depth: 60,
     childObjInfo: {
+      Frame: 1,
       Shelf: 5,
       Drawer: 0,
       Door: 2,
       Hanger: 2
     },
     materialInfo: {
-      Frame: "Cleaf",
-      Handle: "Cleaf",
-      Door: "Cleaf",
-      Drawer: "Cleaf",
-      Shelf: "Cleaf",
-      Hang: "Cleaf",
-      Hinger: "Cleaf"
+      Frame: "Atlas",
+      Handle: "Atlas",
+      Door: "Atlas",
+      Drawer: "Atlas",
+      Shelf: "Atlas",
+      Hang: "Atlas",
+      Hinger: "Atlas"
     }
   },
   {
@@ -83,19 +85,20 @@ export const CABINET_ITEMS: any = [
     height: 240,
     depth: 60,
     childObjInfo: {
+      Frame: 1,
       Shelf: 8,
       Drawer: 0,
       Door: 2,
       Hanger: 2
     },
     materialInfo: {
-      Frame: "Cleaf",
-      Handle: "Cleaf",
-      Door: "Cleaf",
-      Drawer: "Cleaf",
-      Shelf: "Cleaf",
-      Hang: "Cleaf",
-      Hinger: "Cleaf"
+      Frame: "Atlas",
+      Handle: "Atlas",
+      Door: "Atlas",
+      Drawer: "Atlas",
+      Shelf: "Atlas",
+      Hang: "Atlas",
+      Hinger: "Atlas"
     }
   },
   {
@@ -107,19 +110,20 @@ export const CABINET_ITEMS: any = [
     height: 240,
     depth: 60,
     childObjInfo: {
+      Frame: 1,
       Shelf: 2,
       Drawer: 2,
       Door: 2,
       Hanger: 2
     },
     materialInfo: {
-      Frame: "Cleaf",
-      Handle: "Cleaf",
-      Door: "Cleaf",
-      Drawer: "Cleaf",
-      Shelf: "Cleaf",
-      Hang: "Cleaf",
-      Hinger: "Cleaf"
+      Frame: "Atlas",
+      Handle: "Atlas",
+      Door: "Atlas",
+      Drawer: "Atlas",
+      Shelf: "Atlas",
+      Hang: "Atlas",
+      Hinger: "Atlas"
     }
   },
   {
@@ -131,19 +135,20 @@ export const CABINET_ITEMS: any = [
     height: 240,
     depth: 60,
     childObjInfo: {
+      Frame: 1,
       Shelf: 1,
       Drawer: 4,
       Door: 2,
       Hanger: 2
     },
     materialInfo: {
-      Frame: "Cleaf",
-      Handle: "Cleaf",
-      Door: "Cleaf",
-      Drawer: "Cleaf",
-      Shelf: "Cleaf",
-      Hang: "Cleaf",
-      Hinger: "Cleaf"
+      Frame: "Atlas",
+      Handle: "Atlas",
+      Door: "Atlas",
+      Drawer: "Atlas",
+      Shelf: "Atlas",
+      Hang: "Atlas",
+      Hinger: "Atlas"
     }
   },
   {
@@ -155,19 +160,20 @@ export const CABINET_ITEMS: any = [
     height: 240,
     depth: 60,
     childObjInfo: {
+      Frame: 1,
       Shelf: 2,
       Drawer: 0,
       Door: 1,
       Hanger: 1
     },
     materialInfo: {
-      Frame: "Cleaf",
-      Handle: "Cleaf",
-      Door: "Cleaf",
-      Drawer: "Cleaf",
-      Shelf: "Cleaf",
-      Hang: "Cleaf",
-      Hinger: "Cleaf"
+      Frame: "Atlas",
+      Handle: "Atlas",
+      Door: "Atlas",
+      Drawer: "Atlas",
+      Shelf: "Atlas",
+      Hang: "Atlas",
+      Hinger: "Atlas"
     }
   },
   {
@@ -179,19 +185,20 @@ export const CABINET_ITEMS: any = [
     height: 240,
     depth: 60,
     childObjInfo: {
+      Frame: 1,
       Shelf: 2,
       Drawer: 0,
       Door: 1,
       Hanger: 1
     },
     materialInfo: {
-      Frame: "Cleaf",
-      Handle: "Cleaf",
-      Door: "Cleaf",
-      Drawer: "Cleaf",
-      Shelf: "Cleaf",
-      Hang: "Cleaf",
-      Hinger: "Cleaf"
+      Frame: "Atlas",
+      Handle: "Atlas",
+      Door: "Atlas",
+      Drawer: "Atlas",
+      Shelf: "Atlas",
+      Hang: "Atlas",
+      Hinger: "Atlas"
     }
   },
   {
@@ -203,19 +210,20 @@ export const CABINET_ITEMS: any = [
     height: 240,
     depth: 60,
     childObjInfo: {
+      Frame: 1,
       Shelf: 5,
       Drawer: 0,
       Door: 1,
       Hanger: 1
     },
     materialInfo: {
-      Frame: "Cleaf",
-      Handle: "Cleaf",
-      Door: "Cleaf",
-      Drawer: "Cleaf",
-      Shelf: "Cleaf",
-      Hang: "Cleaf",
-      Hinger: "Cleaf"
+      Frame: "Atlas",
+      Handle: "Atlas",
+      Door: "Atlas",
+      Drawer: "Atlas",
+      Shelf: "Atlas",
+      Hang: "Atlas",
+      Hinger: "Atlas"
     }
   },
   {
@@ -227,19 +235,20 @@ export const CABINET_ITEMS: any = [
     height: 240,
     depth: 60,
     childObjInfo: {
+      Frame: 1,
       Shelf: 2,
       Drawer: 0,
       Door: 1,
       Hanger: 1
     },
     materialInfo: {
-      Frame: "Cleaf",
-      Handle: "Cleaf",
-      Door: "Cleaf",
-      Drawer: "Cleaf",
-      Shelf: "Cleaf",
-      Hang: "Cleaf",
-      Hinger: "Cleaf"
+      Frame: "Atlas",
+      Handle: "Atlas",
+      Door: "Atlas",
+      Drawer: "Atlas",
+      Shelf: "Atlas",
+      Hang: "Atlas",
+      Hinger: "Atlas"
     }
   },
   {
@@ -251,26 +260,27 @@ export const CABINET_ITEMS: any = [
     height: 240,
     depth: 60,
     childObjInfo: {
+      Frame: 1,
       Shelf: 8,
       Drawer: 0,
       Door: 1,
       Hanger: 1
     },
     materialInfo: {
-      Frame: "Cleaf",
-      Handle: "Cleaf",
-      Door: "Cleaf",
-      Drawer: "Cleaf",
-      Shelf: "Cleaf",
-      Hang: "Cleaf",
-      Hinger: "Cleaf"
+      Frame: "Atlas",
+      Handle: "Atlas",
+      Door: "Atlas",
+      Drawer: "Atlas",
+      Shelf: "Atlas",
+      Hang: "Atlas",
+      Hinger: "Atlas"
     }
   }
 ];
 
 export const COUNTBYCATEGORY = {
   Atlas: 20,
-  Eagger: 20,
+  Egger: 20,
   Cleaf: 20,
   Other: 3
 }

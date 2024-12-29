@@ -2,7 +2,7 @@ export const URL = {
     BOTTOMBAR_APP_ICON: "/image/icon/bottomBarIcon.png",
     ROOM_MODEL: "/models/room/room_new1.glb",
     DELETE_ICON: "/image/icon/delete.png",
-    EAGGERCATEGORY: "/thumbnails/materialCatetory/IMG-20241213-WA0006.jpg",
+    EGGERCATEGORY: "/thumbnails/materialCatetory/IMG-20241213-WA0006.jpg",
     ATLASCATEGORY: "/thumbnails/materialCatetory/IMG-20241213-WA0007.jpg",
     KINDLEMATERIAL: "/thumbnails/materialCatetory/IMG-20241213-WA0005.jpg",
     OTHERCATEGORY: "/texture/Glass/glass.jpg",

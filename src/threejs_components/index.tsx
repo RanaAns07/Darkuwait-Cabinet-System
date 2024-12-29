@@ -231,6 +231,10 @@ const Scene = () => {
               count: 1,
               material: cabinetDataByName.materialInfo.Frame
             },
+            shelf: {
+              count: cabinetDataByName.childObjInfo.Shelf,
+              material: cabinetDataByName.materialInfo.Shelf
+            },
             door: {
               count: cabinetDataByName.childObjInfo.Door,
               material: cabinetDataByName.materialInfo.Door

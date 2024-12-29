@@ -83,7 +83,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
       Total: prev.Total - predictedPrice.model.total,
       Frame: prev.Frame - predictedPrice.model.frame.Price,
       Drawer: prev.Drawer - predictedPrice.model.drawer.Price,
-      // shelf: prev.shelf - predictedPrice.model.shelf.Price, 
+      Shelf: prev.Shelf - predictedPrice.model.shelf.Price,
       Door: prev.Door - predictedPrice.model.door.Price,
     }));
   };

@@ -29,6 +29,7 @@ interface ConfiguratorState {
   isDeleted: boolean,
   isCreated: boolean,
   isDoubleClickedModel: boolean,
+  isDropped: boolean,
   setWidth: (width: number) => void;
   setHeight: (height: number) => void;
   setDepth: (depth: number) => void;
@@ -56,6 +57,7 @@ interface ConfiguratorState {
   setNewUuid: (newUuid: string) => void;
   setIsDeleted: (isDeleted: boolean) => void;
   setIsDoubleClickedModel: (isDoubleClickedModel: boolean) => void;
+  setIsDropped: (isDropped: boolean) => void;
 }
 export const useProductStore = create<ConfiguratorState>((set) => ({
   width: 1,
@@ -104,6 +106,7 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
       Material: ""
     }
   },
+  isDropped: false,
   setWidth: (width: number) => set({ width }),
   setHeight: (height: number) => set({ height }),
   setDepth: (depth: number) => set({ depth }),
@@ -131,4 +134,6 @@ export const useProductStore = create<ConfiguratorState>((set) => ({
   setNewUuid: (newUuid: string) => set({ newUuid }),
   setIsDeleted: (isDeleted: boolean) => set({ isDeleted }),
   setIsDoubleClickedModel: (isDoubleClickedModel: boolean) => set({ isDoubleClickedModel }),
+  setIsDropped: (isDropped: boolean) => set({ isDropped }),
+
 }));

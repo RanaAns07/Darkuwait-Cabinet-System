@@ -52,6 +52,8 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
   const [tempBaseModelPrice, setTempBaseModelPrice] = useState<any>({});
 
   const fetchPriceUpdate = async () => {
+    console.log("get update info:", price);
+
     const predictedPrice = await getPrice(price);
     let predictModelPrice: any = 0;
     if (droppedModel.length === 0) predictModelPrice = 0;
@@ -60,6 +62,8 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
   };
 
   const fetchPriceCreate = async () => {
+    console.log("get create info:", priceData);
+
     var baseModelPrice: any = await getBaseModelPrice(priceData)
     setTempBaseModelPrice(baseModelPrice);
     setComputedPrice((prev: any) => ({
@@ -72,20 +76,36 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
   };
 
   const fetchPriceDelete = async () => {
-    const predictedPrice = await delPrice(selectedMesh.uuid);
-    let predictModelPrice: any = 0;
-    if (droppedModel.length === 0) predictModelPrice = 0;
-    console.log("deleting successful!", predictedPrice);
+    console.log("selectedMesh uuid:", selectedMesh.uuid);
+    let predictedPrice: any = 0;
+    console.log("deleteBtnclick for price", droppedModel.length);
 
-    setIsDeleted(false);
-    setComputedPrice((prev: any) => ({
-      ...prev,
-      Total: prev.Total - predictedPrice.model.total,
-      Frame: prev.Frame - predictedPrice.model.frame.Price,
-      Drawer: prev.Drawer - predictedPrice.model.drawer.Price,
-      Shelf: prev.Shelf - predictedPrice.model.shelf.Price,
-      Door: prev.Door - predictedPrice.model.door.Price,
-    }));
+    if (selectedMesh) {
+      if (droppedModel.length === 0) {
+        setComputedPrice({
+          Total: 0,
+          Frame: 0,
+          Drawer: 0,
+          Shelf: 0,
+          Door: 0,
+        });
+        console.log("dropped model exist");
+        return;
+      } else {
+        predictedPrice = await delPrice(selectedMesh.uuid);
+        console.log("dropped model is not exist", predictedPrice);
+      }
+
+      setComputedPrice((prev: any) => ({
+        ...prev,
+        Total: prev.Total - predictedPrice.model.total,
+        Frame: prev.Frame - predictedPrice.model.frame.Price,
+        Drawer: prev.Drawer - predictedPrice.model.drawer.Price,
+        Shelf: prev.Shelf - predictedPrice.model.shelf.Price,
+        Door: prev.Door - predictedPrice.model.door.Price,
+      }));
+      setIsDeleted(false);
+    }
   };
 
   useEffect(() => {

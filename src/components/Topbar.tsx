@@ -17,30 +17,31 @@ function Topbar() {
   const isDeleted = useProductStore((select) => select.isDeleted);
   const setClickOutline = useProductStore((select) => select.setClickOutline);
   const clickOutline = useProductStore((select) => select.clickOutline);
+  const setClickedModel = useProductStore((select) => select.setClickedModel);
 
   const handleClickDelBtn = () => {
+
     droppedModel = droppedModel.filter((model: any) => model.position !== selectedMesh.position);
     const selectedModelWidth: any = CABINET_ITEMS.find((cabinet: any) => cabinet.id === selectedMesh.id)?.width
-    console.log("deleting model: ", droppedModel, selectedModelWidth);
-    console.log(selectedMesh.rotation[1]);
-    if (selectedMesh.rotation[1] === 0) {         // in case of face wall
-      const tempScope0 = cabinetWidthScopeArray0.filter((item: any) => item.min !== selectedMesh.position[0] - selectedModelWidth / 2)
-      console.log("tempScope0", tempScope0);
-      setCabinetWidthScopeArray0(tempScope0);
-    }
-    if (selectedMesh.rotation[1] === 180 * Math.PI / 180) {
-      const tempScope1 = cabinetWidthScopeArray1.filter((item: any) => item.min !== selectedMesh.position[0] - selectedModelWidth / 2)
-      setCabinetWidthScopeArray1(tempScope1);
-    }
-    if (selectedMesh.rotation[1] === 90 * Math.PI / 180) {
-      const tempScope2 = cabinetWidthScopeArray2.filter((item: any) => item.min !== selectedMesh.position[2] - selectedModelWidth / 2)
-      setCabinetWidthScopeArray2(tempScope2);
-    }
-    if (selectedMesh.rotation[1] === -90 * Math.PI / 180) {
-      const tempScope3 = cabinetWidthScopeArray3.filter((item: any) => item.min !== selectedMesh.position[2] - selectedModelWidth / 2)
-      setCabinetWidthScopeArray3(tempScope3);
-    }
-    setClickOutline(clickOutline.fill(false));
+    // if (selectedMesh.rotation[1] === 0) {         // in case of face wall
+    //   const tempScope0 = cabinetWidthScopeArray0.filter((item: any) => item.min !== selectedMesh.position[0] - selectedModelWidth / 2)
+    //   setCabinetWidthScopeArray0(tempScope0);
+    // }
+    // if (selectedMesh.rotation[1] === 180 * Math.PI / 180) {
+    //   const tempScope1 = cabinetWidthScopeArray1.filter((item: any) => item.min !== selectedMesh.position[0] - selectedModelWidth / 2)
+    //   setCabinetWidthScopeArray1(tempScope1);
+    // }
+    // if (selectedMesh.rotation[1] === 90 * Math.PI / 180) {
+    //   const tempScope2 = cabinetWidthScopeArray2.filter((item: any) => item.min !== selectedMesh.position[2] - selectedModelWidth / 2)
+    //   setCabinetWidthScopeArray2(tempScope2);
+    // }
+    // if (selectedMesh.rotation[1] === -90 * Math.PI / 180) {
+    //   const tempScope3 = cabinetWidthScopeArray3.filter((item: any) => item.min !== selectedMesh.position[2] - selectedModelWidth / 2)
+    //   setCabinetWidthScopeArray3(tempScope3);
+    // }
+    setClickedModel(null);
+    const formattedArray = Array(droppedModel.length).fill(false);
+    setClickOutline(formattedArray);
     setIsDeleted(true);
     // const tempScope0 = cabinetWidthScopeArray0.filter((item: any) => !selectedMesh.position.includes((item.min + item.max) / 2))
     // const tempScope1 = cabinetWidthScopeArray1.filter((item: any) => !selectedMesh.position.includes((item.min + item.max) / 2))

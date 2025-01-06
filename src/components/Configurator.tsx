@@ -79,7 +79,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
 
       setComputedPrice((prev: any) => ({
         ...prev,
-        Total: prev.Total - predictedPrice.model.total,
+        Total: prev.Total - predictedPrice.model.price,
         Frame: prev.Frame - predictedPrice.model.frame.Price,
         Drawer: prev.Drawer - predictedPrice.model.drawer.Price,
         Shelf: prev.Shelf - predictedPrice.model.shelf.Price,
@@ -91,16 +91,16 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
 
   useEffect(() => {
     if (!isSelectedMaterial) return
-    // fetchPriceUpdate();
+    fetchPriceUpdate();
     setIsSelectedMaterial(false)
   }, [isSelectedMaterial]);
   useEffect(() => {
     if (isCreated.length === 0) return
-    // fetchPriceCreate();
+    fetchPriceCreate();
   }, [isCreated]);
   useEffect(() => {
     if (!isDeleted) return
-    // fetchPriceDelete();
+    fetchPriceDelete();
   }, [isDeleted]);
   return (
     <>

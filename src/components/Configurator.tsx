@@ -29,6 +29,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
   const priceData: any = useConfiguratorStore((select) => select.priceData);
   const isDeleted: any = useTopBarStore((select) => select.isDeleted);
   const isCreated: any = useIndexStore((select) => select.isCreated);
+  const setIsCreated: any = useIndexStore((select) => select.setIsCreated);
   const selectedMesh: any = useBottomBarStore((select) => select.selectedMesh);
   const setIsDeleted = useTopBarStore((select) => select.setIsDeleted);
   const setIsSelectedMaterial = useBottomBarStore((select) => select.setIsSelectedMaterial);
@@ -39,7 +40,6 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
 
   useEffect(() => {
   }, [computedPrice])
-  const [tempBaseModelPrice, setTempBaseModelPrice] = useState<any>({});
 
   const fetchPriceUpdate = async () => {
     const predictedPrice = await getPrice(price);
@@ -49,15 +49,16 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
   };
 
   const fetchPriceCreate = async () => {
-
     var baseModelPrice: any = await getBaseModelPrice(priceData)
-    setTempBaseModelPrice(baseModelPrice);
+    console.log(baseModelPrice);
+
     setComputedPrice((prev: any) => ({
-      ...prev, Total: (prev?.Total || 0) + baseModelPrice?.price || 0,
-      Door: prev.Door + baseModelPrice?.door?.Price || 0,
-      Frame: prev.Frame + baseModelPrice?.frame?.Price || 0,
-      Shelf: prev.Shelf + baseModelPrice?.shelf?.Price || 0,
-      Drawer: prev.Drawer + baseModelPrice?.drawer?.Price || 0,
+      ...prev,
+      Total: (prev?.Total || 0) + baseModelPrice?.price || 0,
+      Frame: (prev?.Frame || 0) + baseModelPrice?.frame?.Price || 0,
+      Drawer: (prev?.Drawer || 0) + baseModelPrice?.drawer?.Price || 0,
+      Shelf: (prev?.Shelf || 0) + baseModelPrice?.shelf?.Price || 0,
+      Door: (prev?.Door || 0) + baseModelPrice?.door?.Price || 0,
     }));
   };
 
@@ -95,8 +96,9 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
     setIsSelectedMaterial(false)
   }, [isSelectedMaterial]);
   useEffect(() => {
-    if (isCreated.length === 0) return
+    if (!isCreated) return
     fetchPriceCreate();
+    setIsCreated(false);
   }, [isCreated]);
   useEffect(() => {
     if (!isDeleted) return

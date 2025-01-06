@@ -28,7 +28,6 @@ const Scene = () => {
   const clickOutline: any = useModelStore((select) => select.clickOutline);
   const setPriceData: any = useConfiguratorStore((select) => select.setPriceData);
   const setIsCreated: any = useIndexStore((select) => select.setIsCreated);
-  const isCreated: any = useIndexStore((select) => select.isCreated);
   const [orbitControlState, setOrbitControlState] = useState(false);
   const [info, setInfo] = useState({});
   const isOrbitState: any = useIndexStore((select) => select.isOrbitState);
@@ -40,6 +39,31 @@ const Scene = () => {
     const rightWallDistance = Math.abs(roomSize.width * 7.8 / 600 / 2 + intersects[0].point.x);
     const flagWall = [faceWallDistance, backWallDistance, leftWallDistance, rightWallDistance].indexOf(Math.min(faceWallDistance, backWallDistance, leftWallDistance, rightWallDistance));
     return flagWall  // 0: face wall  1: back wall  2: left wall 3: right wall
+  }
+  const adjustPrice = (uuid: any) => {
+    const cabinetDataByName: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel);
+    setPriceData({
+      name: draggedModel,
+      uuid: uuid,
+      frame: {
+        count: 1,
+        material: cabinetDataByName.materialInfo.Frame
+      },
+      shelf: {
+        count: cabinetDataByName.childObjInfo.Shelf,
+        material: cabinetDataByName.materialInfo.Shelf
+      },
+      door: {
+        count: cabinetDataByName.childObjInfo.Door,
+        material: cabinetDataByName.materialInfo.Door
+      },
+      drawer: {
+        count: cabinetDataByName.childObjInfo.Drawer,
+        material: cabinetDataByName.materialInfo.Drawer
+      }
+    });
+    setIsCreated(true);
+    setClickOutline([...clickOutline, false]);
   }
   const setCorrectPosRot = (intersects: any) => {
     const flagWall = chooseWall(intersects);
@@ -115,47 +139,28 @@ const Scene = () => {
                 rotation: info.rotation,
                 uuid: uuid
               }]);
+              adjustPrice(uuid);
             }
             break;
           case 1:
             if (RaycastToPoint([info.position - 0.5, 1, -1 * roomSize.length * 7.8 / 600 + 0.5]).length === 1 && RaycastToPoint([info.position + 0.5, 1, -1 * roomSize.length * 7.8 / 600 + 0.5]).length === 1) {
               setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0.1, -1 * roomSize.length * 7.6 / 600 + 0.5], rotation: info.rotation, uuid: uuid }])
+              adjustPrice(uuid);
             }
             break;
           case 2:
             if (RaycastToPoint([roomSize.width * 7.8 / 600 / 2 - 0.7, 1, info.position - 0.5]).length === 1 && RaycastToPoint([roomSize.width * 7.8 / 600 / 2 - 0.7, 1, info.position + 0.5]).length === 1) {
               setDroppedModel([...droppedModel, { id: draggedModel, position: [roomSize.width * 7.8 / 600 / 2 - 0.7, 0.1, info.position], rotation: info.rotation, uuid: uuid }])
+              adjustPrice(uuid);
             }
             break;
           default:
             if (RaycastToPoint([-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 1, info.position - 0.5]).length === 1 && RaycastToPoint([-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 1, info.position + 0.5]).length === 1) {
               setDroppedModel([...droppedModel, { id: draggedModel, position: [-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 0.1, info.position], rotation: info.rotation, uuid: uuid }])
+              adjustPrice(uuid);
             }
             break;
         }
-        const cabinetDataByName: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel);
-        setPriceData({
-          name: draggedModel,
-          uuid: uuid,
-          frame: {
-            count: 1,
-            material: cabinetDataByName.materialInfo.Frame
-          },
-          shelf: {
-            count: cabinetDataByName.childObjInfo.Shelf,
-            material: cabinetDataByName.materialInfo.Shelf
-          },
-          door: {
-            count: cabinetDataByName.childObjInfo.Door,
-            material: cabinetDataByName.materialInfo.Door
-          },
-          drawer: {
-            count: cabinetDataByName.childObjInfo.Drawer,
-            material: cabinetDataByName.materialInfo.Drawer
-          }
-        });
-        setIsCreated(!isCreated);
-        setClickOutline([...clickOutline, false]);
         return;
       } else {
         setSeletedMesh("undefined");

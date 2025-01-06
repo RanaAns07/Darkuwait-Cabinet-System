@@ -1,10 +1,10 @@
 import { CABINET_ITEMS } from "../config/cabinetConfig";
 import { useGLTF } from "@react-three/drei";
-import { useProductStore } from "../store";
+import { useSideBarStore } from "../store/SideBarSlice";
 import "./Sidebar.css";
 function Sidebar() {
   const RenderButtons: any = () => {
-    const setDraggedModel = useProductStore((select) => select.setDraggedModel);
+    const setDraggedModel = useSideBarStore((select) => select.setDraggedModel);
     function handleMouseDonwn(event: any, id: string) {
       useGLTF.preload(`models/cabinets/${id}.glb`);
       setDraggedModel(id);

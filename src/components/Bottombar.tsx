@@ -1,58 +1,30 @@
-import { useProductStore } from "../store";
-import { objectPrice } from "../config/price";
+import { useBottomBarStore } from "../store/bottomBarSlice";
+import { useConfiguratorStore } from "../store/configuratorSlice";
+import { useModelStore } from "../store/modelSlice";
 import { URL } from "../const/urls";
-import { UI } from "../const/canva";
 import { COUNTBYCATEGORY } from "../config/cabinetConfig";
 import "./Bottombar.css";
 const BottomBar = (props: any) => {
-  const selectedMaterial = useProductStore((select) => select.selectedMaterial);
-  const setSelectedMaterial = useProductStore(
+  const selectedMaterial = useBottomBarStore((select) => select.selectedMaterial);
+  const setSelectedMaterial = useBottomBarStore(
     (select) => select.setSelectedMaterial
   );
-  const price = useProductStore((select) => select.price);
-  const setPrice = useProductStore((select) => select.setPrice);
-  const setIsSelectedMaterial = useProductStore(
+  const price = useConfiguratorStore((select) => select.price);
+  const setPrice = useConfiguratorStore((select) => select.setPrice);
+  const setIsSelectedMaterial = useBottomBarStore(
     (select) => select.setIsSelectedMaterial
   );
-  const setClickedComponent = useProductStore(
+  const setClickedComponent = useModelStore(
     (select) => select.setClickedComponent
   );
-  const isSelectedMaterial = useProductStore(
-    (select) => select.isSelectedMaterial
-  );
-  const isclickedMaterialCategory = useProductStore(
+  const isclickedMaterialCategory = useBottomBarStore(
     (select) => select.isclickedMaterialCategory
   );
-  const setIsclickedMaterialCategory = useProductStore(
+  const setIsclickedMaterialCategory = useBottomBarStore(
     (select) => select.setIsclickedMaterialCategory
   );
-  const setSelectedMesh = useProductStore((select) => select.setSelectedMesh);
-  const selectedMesh: any = useProductStore((select) => select.selectedMesh);
-  // const setPriceFormat = (material: string, object: string) => {
-  //   for (let i = 0; i < price.categories.length; i++) {
-  //     let compareMaterial;
-  //     switch (material) {
-  //       case "Atlas":
-  //         compareMaterial = "A";
-  //         break;
-  //       case "Egger":
-  //         compareMaterial = "B";
-  //         break;
-  //       case "Cleaf":
-  //         compareMaterial = "C";
-  //         break;
-  //       default:
-  //         break;
-  //     }
-  //     if (compareMaterial === price.categories[i].category) {
-  //       if (object === "Door") price.categories[i].components.doors++;
-  //       if (object === "Frame") price.categories[i].components.frame++;
-  //       if (object === "Shelf") price.categories[i].components.shelves++;
-  //       if (object === "Drawer") price.categories[i].components.drawers++;
-  //     }
-  //   }
-  //   setPrice(price);
-  // };
+  const setSelectedMesh = useBottomBarStore((select) => select.setSelectedMesh);
+  const selectedMesh: any = useBottomBarStore((select) => select.selectedMesh);
   const handleComponent = (component: string) => {
     let temp: string = component;
     if (temp === "Interior") {
@@ -93,11 +65,6 @@ const BottomBar = (props: any) => {
                     setSelectedMaterial(
                       `${isclickedMaterialCategory} (${index + 1})`
                     );
-                    const temp: any = objectPrice;
-                    // setPriceFormat(
-                    //   selectedMaterial.replace(/[^a-zA-Z]/g, ""),
-                    //   selectedMesh
-                    // );
                     setIsSelectedMaterial(true);
                   }}
                 />

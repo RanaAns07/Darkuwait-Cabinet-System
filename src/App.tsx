@@ -39,7 +39,9 @@ function App() {
           />
           <Preload all />
           <Selection>
+            {/* <Bvh> */}
             <Scene />
+            {/* </Bvh> */}
           </Selection>
         </Canvas>
       </Suspense>

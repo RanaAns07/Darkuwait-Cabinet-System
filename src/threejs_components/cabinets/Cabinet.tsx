@@ -1,10 +1,4 @@
-import React, { useRef } from 'react'
-import { useGLTF, useTexture } from '@react-three/drei'
-import { ColorRepresentation, MirroredRepeatWrapping } from 'three'
-import { RepeatWrapping } from 'three'
-import { WrapAroundEnding } from 'three'
-import { MeshStandardMaterial } from 'three'
-import { useProductStore } from '../../store'
+import { useTexture } from '@react-three/drei'
 function WoodMaterial() {
   const woodTexture = useTexture({
     normalMap: './Wood/Wood005_2K_NormalGL.jpg',
@@ -13,7 +7,6 @@ function WoodMaterial() {
   })
   return <meshStandardMaterial {...woodTexture} />
 }
-
 function LeatherMaterial({ color }: { color: string }) {
   const leatherTexture = useTexture({
     normalMap: './FabricLeather/FabricLeatherBuffaloRustic001_NRM_1K.jpg',
@@ -28,7 +21,6 @@ function LeatherMaterial({ color }: { color: string }) {
     roughness={0.7}
   />
 }
-
 function FabricMaterial({ color }: { color: string }) {
   const fabricTexture = useTexture({
     normalMap: './FabricPlain/FabricPlainGreyFlat015_NRM_1K.png',
@@ -42,11 +34,7 @@ function FabricMaterial({ color }: { color: string }) {
     roughness={0.9}
   />
 }
-
-
 function UnitObject(props: any) {
-  const color = useProductStore((state) => state.color)
-
   return (
     <>
       {/* left */}
@@ -76,7 +64,6 @@ function UnitObject(props: any) {
     </>
   )
 }
-
 function MetalMaterial() {
   return <meshStandardMaterial
     color={'white'}
@@ -84,11 +71,8 @@ function MetalMaterial() {
     metalness={1}
   />
 }
-
 export function Cabinet1(props: any) {
   const matrix: [] = props?.matrix;
-
-
   return (
     <>
       <group {...props} dispose={null} position={[3, 0, 0]} rotation={[0, Math.PI / 2, 0]}>

@@ -1,73 +1,59 @@
-import { Col, Form, Row } from "react-bootstrap";
+import { Form } from "react-bootstrap";
 import {
-  MdClose,
   MdKeyboardDoubleArrowLeft,
   MdKeyboardDoubleArrowRight,
   MdOutlineClose,
 } from "react-icons/md";
 import { CiRuler } from "react-icons/ci";
-import { FrameMaterial, useProductStore } from "../store";
+import { useBottomBarStore } from "../store/bottomBarSlice";
+import { useConfiguratorStore } from "../store/configuratorSlice";
+import { useTopBarStore } from "../store/topBarSlice";
+import { useIndexStore } from "../store/indexSlice";
+import { useModelStore } from "../store/modelSlice";
 import { useEffect, useState } from "react";
 import { getBaseModelPrice, getPrice, delPrice } from "../api/priceApi";
-
 import "./Configurator.css";
-// const availableColors = [
-//   "#151515",
-//   "#f0f0f0",
-//   "#f01515",
-//   "#15f015",
-//   "#1515f0",
-//   "#964B00",
-// ];
 export function Configurator({ isActive = false, onToggle = () => { } }) {
-  const width = useProductStore((select) => select.width);
-  const setWidth = useProductStore((select) => select.setWidth);
-  const height = useProductStore((select) => select.height);
-  const setHeight = useProductStore((select) => select.setHeight);
-  const depth = useProductStore((select) => select.depth);
-  const setDepth = useProductStore((select) => select.setDepth);
-
-  const roomSize: any = useProductStore((select) => select.roomSize);
-  const setRoomSize = useProductStore((select) => select.setRoomSize);
-  const price = useProductStore((select) => select.price);
-  const droppedModel = useProductStore((select) => select.droppedModel);
-  const isClickRoom = useProductStore((select) => select.isClickRoom);
-  const setIsClickRoom = useProductStore((select) => select.setIsClickRoom);
-  const clickedModel = useProductStore((select) => select.clickedModel);
-  const priceData: any = useProductStore((select) => select.priceData);
-  const newUuid: any = useProductStore((select) => select.newUuid);
-  const isDeleted: any = useProductStore((select) => select.isDeleted);
-  const isCreated: any = useProductStore((select) => select.isCreated);
-  const selectedMesh: any = useProductStore((select) => select.selectedMesh);
-  const setIsDeleted = useProductStore((select) => select.setIsDeleted);
-  const setIsSelectedMaterial = useProductStore((select) => select.setIsSelectedMaterial);
-  const isSelectedMaterial = useProductStore(
+  const width = useConfiguratorStore((select) => select.width);
+  const setWidth = useConfiguratorStore((select) => select.setWidth);
+  const height = useConfiguratorStore((select) => select.height);
+  const setHeight = useConfiguratorStore((select) => select.setHeight);
+  const depth = useConfiguratorStore((select) => select.depth);
+  const setDepth = useConfiguratorStore((select) => select.setDepth);
+  const roomSize: any = useConfiguratorStore((select) => select.roomSize);
+  const setRoomSize = useConfiguratorStore((select) => select.setRoomSize);
+  const price = useConfiguratorStore((select) => select.price);
+  const droppedModel = useModelStore((select) => select.droppedModel);
+  const isClickRoom = useConfiguratorStore((select) => select.isClickRoom);
+  const setIsClickRoom = useConfiguratorStore((select) => select.setIsClickRoom);
+  const priceData: any = useConfiguratorStore((select) => select.priceData);
+  const isDeleted: any = useTopBarStore((select) => select.isDeleted);
+  const isCreated: any = useIndexStore((select) => select.isCreated);
+  const selectedMesh: any = useBottomBarStore((select) => select.selectedMesh);
+  const setIsDeleted = useTopBarStore((select) => select.setIsDeleted);
+  const setIsSelectedMaterial = useBottomBarStore((select) => select.setIsSelectedMaterial);
+  const isSelectedMaterial = useBottomBarStore(
     (select) => select.isSelectedMaterial
   );
   const [computedPrice, setComputedPrice] = useState<any>({});
 
   useEffect(() => {
-    console.log("computedPrice", computedPrice)
   }, [computedPrice])
   const [tempBaseModelPrice, setTempBaseModelPrice] = useState<any>({});
 
   const fetchPriceUpdate = async () => {
-    console.log("get update info:", price);
-
     const predictedPrice = await getPrice(price);
     let predictModelPrice: any = 0;
     if (droppedModel.length === 0) predictModelPrice = 0;
-    console.log("prdeict", computedPrice)
     predictedPrice.component && setComputedPrice((prev: any) => ({ ...prev, Total: prev?.Total + predictedPrice?.subPrice, [predictedPrice?.component]: prev[predictedPrice?.component] + predictedPrice?.subPrice }));
   };
 
   const fetchPriceCreate = async () => {
-    console.log("get create info:", priceData);
 
     var baseModelPrice: any = await getBaseModelPrice(priceData)
     setTempBaseModelPrice(baseModelPrice);
     setComputedPrice((prev: any) => ({
-      ...prev, Total: (prev?.Total || 0) + baseModelPrice?.total || 0,
+      ...prev, Total: (prev?.Total || 0) + baseModelPrice?.price || 0,
       Door: prev.Door + baseModelPrice?.door?.Price || 0,
       Frame: prev.Frame + baseModelPrice?.frame?.Price || 0,
       Shelf: prev.Shelf + baseModelPrice?.shelf?.Price || 0,
@@ -76,10 +62,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
   };
 
   const fetchPriceDelete = async () => {
-    console.log("selectedMesh uuid:", selectedMesh.uuid);
     let predictedPrice: any = 0;
-    console.log("deleteBtnclick for price", droppedModel.length);
-
     if (selectedMesh) {
       if (droppedModel.length === 0) {
         setComputedPrice({
@@ -89,11 +72,9 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
           Shelf: 0,
           Door: 0,
         });
-        console.log("dropped model exist");
         return;
       } else {
         predictedPrice = await delPrice(selectedMesh.uuid);
-        console.log("dropped model is not exist", predictedPrice);
       }
 
       setComputedPrice((prev: any) => ({
@@ -110,16 +91,16 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
 
   useEffect(() => {
     if (!isSelectedMaterial) return
-    fetchPriceUpdate();
+    // fetchPriceUpdate();
     setIsSelectedMaterial(false)
   }, [isSelectedMaterial]);
   useEffect(() => {
     if (isCreated.length === 0) return
-    fetchPriceCreate();
+    // fetchPriceCreate();
   }, [isCreated]);
   useEffect(() => {
     if (!isDeleted) return
-    fetchPriceDelete();
+    // fetchPriceDelete();
   }, [isDeleted]);
   return (
     <>
@@ -320,7 +301,6 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                       {computedPrice?.Door || 0}KD
                     </div>
                   </div>
-
                 </Form>
               </div>
             </div>
@@ -357,8 +337,6 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
             </div>
           </Form>
         </div>
-
-
         <div className={"toggle-container room-toggle"}>
           <CiRuler
             className={"left-sidebar-toggle-icon"}
@@ -421,12 +399,6 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                   value={roomSize.width}
                   onChange={(e: any) => {
                     setRoomSize({ ...roomSize, width: e.target.value });
-                    // setGaps([
-                    //   {
-                    //     xmin: (-1 * e.target.value * 7.6) / 600 / 2,
-                    //     xmax: (e.target.value * 7.6) / 600 / 2,
-                    //   },
-                    // ]);
                   }}
                 />
               </div>

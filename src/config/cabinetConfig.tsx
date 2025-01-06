@@ -231,7 +231,7 @@ export const CABINET_ITEMS: any = [
     name: ' Cabinet 10',
     thumbnailSrc: '/thumbnails/cabinets/cabinet10.jpg',
     modelUrl: 'models/cabinets/cabinet10.glb',
-    width: 1,
+    width: 0.5,
     height: 240,
     depth: 60,
     childObjInfo: {
@@ -256,7 +256,7 @@ export const CABINET_ITEMS: any = [
     name: ' Cabinet 11',
     thumbnailSrc: '/thumbnails/cabinets/cabinet11.jpg',
     modelUrl: 'models/cabinets/cabinet11.glb',
-    width: 1,
+    width: 0.5,
     height: 240,
     depth: 60,
     childObjInfo: {

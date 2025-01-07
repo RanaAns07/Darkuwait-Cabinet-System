@@ -15,6 +15,14 @@
   display: none;
 }
 
+.payBtn {
+  padding-left: 30%;
+  transition: 0.5s;
+}
+.payBtn:hover {
+  padding-left: 50%;
+}
+
 .overlay1 {
   width: 250px;
   margin: 5px;

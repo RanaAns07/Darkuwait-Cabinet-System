@@ -1,5 +1,5 @@
 import axios from "axios";
-import { API_GET_PRICE, CREATE_MODEL_PRICE, DELETE_MODEL_PRICE, UPDATE_MODEL_PRICE } from '../apiURL/endpoints';
+import { API_GET_PRICE, CREATE_MODEL_PRICE, DELETE_MODEL_PRICE, UPDATE_MODEL_PRICE, GET_MEASUREMENTS } from '../apiURL/endpoints';
 
 export const getPrice = async (price: any) => {
   try {
@@ -11,7 +11,6 @@ export const getPrice = async (price: any) => {
   }
 };
 export const getBaseModelPrice = async (priceData: object) => {
-
   try {
     const response = await axios.post(`${CREATE_MODEL_PRICE}`, priceData);
     return response.data;
@@ -21,7 +20,6 @@ export const getBaseModelPrice = async (priceData: object) => {
   }
 }
 export const delPrice = async (uuid: any) => {
-
   try {
     const response = await axios.delete(`${DELETE_MODEL_PRICE}/${uuid}`);
     return response.data;
@@ -30,3 +28,4 @@ export const delPrice = async (uuid: any) => {
     return;
   }
 }
+

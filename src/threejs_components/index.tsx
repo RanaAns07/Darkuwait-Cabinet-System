@@ -133,12 +133,7 @@ const Scene = () => {
         switch (flagWall) {
           case 0:
             if (RaycastToPoint([info.position - 0.5, 1, -1]).length === 1 && RaycastToPoint([info.position + 0.5, 1, -1]).length === 1) {
-              setDroppedModel([...droppedModel, {
-                id: draggedModel,
-                position: [info.position, 0.1, -1],
-                rotation: info.rotation,
-                uuid: uuid
-              }]);
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0.1, -1], rotation: info.rotation, uuid: uuid }]);
               adjustPrice(uuid);
             }
             break;

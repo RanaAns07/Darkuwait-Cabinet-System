@@ -5,6 +5,7 @@ import {
   MdOutlineClose,
 } from "react-icons/md";
 import { CiRuler } from "react-icons/ci";
+import { useNavigate, useParams } from 'react-router-dom';
 import { useBottomBarStore } from "../store/bottomBarSlice";
 import { useConfiguratorStore } from "../store/configuratorSlice";
 import { useTopBarStore } from "../store/topBarSlice";
@@ -13,6 +14,7 @@ import { useModelStore } from "../store/modelSlice";
 import { useEffect, useState } from "react";
 import { getBaseModelPrice, getPrice, delPrice } from "../api/priceApi";
 import "./Configurator.css";
+import { getPaymentDetail } from "../api/measurementApi";
 export function Configurator({ isActive = false, onToggle = () => { } }) {
   const width = useConfiguratorStore((select) => select.width);
   const setWidth = useConfiguratorStore((select) => select.setWidth);
@@ -37,10 +39,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
     (select) => select.isSelectedMaterial
   );
   const [computedPrice, setComputedPrice] = useState<any>({});
-
-  useEffect(() => {
-  }, [computedPrice])
-
+  const [paymentDetail, setPaymentDetail] = useState([]);
   const fetchPriceUpdate = async () => {
     const predictedPrice = await getPrice(price);
     let predictModelPrice: any = 0;
@@ -50,8 +49,6 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
 
   const fetchPriceCreate = async () => {
     var baseModelPrice: any = await getBaseModelPrice(priceData)
-    console.log(baseModelPrice);
-
     setComputedPrice((prev: any) => ({
       ...prev,
       Total: (prev?.Total || 0) + baseModelPrice?.price || 0,
@@ -89,6 +86,49 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
       setIsDeleted(false);
     }
   };
+
+  const fetchPaymentDetail = async (paymentPayload: any) => {
+    return await getPaymentDetail(paymentPayload);
+  };
+
+  function objectToFormData(obj: any) {
+    const formData = new FormData();
+    for (const key in obj) {
+      if (Array.isArray(obj[key])) { // Handle arrays separately
+        obj[key].forEach((item, index) => {
+          for (const subKey in item) {
+            formData.append(`${key}[${index}][${subKey}]`, item[subKey]);
+          }
+        });
+      } else {
+        formData.append(key, obj[key]);
+      }
+    }
+    return formData;
+  }
+
+  const handlePayBtn = async () => {
+    // const userid = new URLSearchParams(new URL("https://cabinet/?userid=67675971e996851410b166c7").search).get('userid');
+    const userid = new URLSearchParams(new URL(location.href).search).get('userid');
+    if (userid === null)
+      return;
+    const lineItems = droppedModel.map((item: any) => ({
+      id: item.uuid,
+      description: item.id
+    }));
+    const paymentPayload = {
+      name: 'Measurement',
+      measurment: `${width * 60}*${height}*${depth}`,
+      measurementDate: `${new Date().toLocaleDateString("en-CA")}`,
+      comments: `This is a design data`,
+      type: `Design`,
+      lineItems: JSON.stringify(lineItems),
+      customerId: userid,
+    }
+    const formData = objectToFormData(paymentPayload);
+    const responsePayData: any = await fetchPaymentDetail(formData);
+    window.location.href = `https://dar-kuwait.com/design-details?designId=${responsePayData?._id}`
+  }
 
   useEffect(() => {
     if (!isSelectedMaterial) return
@@ -295,7 +335,6 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                       htmlFor="formPlaintextWidth"
                       className="m-6"
                       style={{ flex: "0 0 70%", fontSize: "18px" }}
-                      placeholder=""
                     >
                       Door Price:
                     </label>
@@ -336,6 +375,10 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
               <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
                 {computedPrice?.Total || 0}KD
               </div>
+            </div>
+            <hr />
+            <div className="payBtn" onClick={() => { handlePayBtn() }}>
+              <img src="/image/icon/payment.png" height={"50px"} />
             </div>
           </Form>
         </div>

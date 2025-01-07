@@ -95,7 +95,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
     const formData = new FormData();
     for (const key in obj) {
       if (Array.isArray(obj[key])) { // Handle arrays separately
-        obj[key].forEach((item, index) => {
+        obj[key].forEach((item: any, index: any) => {
           for (const subKey in item) {
             formData.append(`${key}[${index}][${subKey}]`, item[subKey]);
           }

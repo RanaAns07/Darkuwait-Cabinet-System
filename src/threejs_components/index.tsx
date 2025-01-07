@@ -121,8 +121,9 @@ const Scene = () => {
     raycaster.current.setFromCamera(mouse.current, camera);
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     // if (intersects.length > 0 && intersects.length < 2) {
-    setDraggedModel("");
-    if (intersects[0].object.userData.meshKey === undefined) {
+    console.log(draggedModel);
+
+    if (intersects[0].object.userData.meshKey === undefined && draggedModel) {
       setWidth(1);
       setHeight(240);
       setDepth(60);
@@ -156,6 +157,7 @@ const Scene = () => {
             }
             break;
         }
+        setDraggedModel("");
         return;
       } else {
         setSeletedMesh("undefined");

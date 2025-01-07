@@ -78,12 +78,26 @@ export function Model(props: any) {
   const { scene, camera } = useThree();
   const raycaster = useRef(new Raycaster());
   const mouse = useRef(new Vector2());
+
   const handleRaycastPointer = (event: any) => {
     event.stopPropagation();
     mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
     mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    console.log("event.type", event);
+
+    // if (event.type === "touchend") {
+    //   event.stopImmediatePropagation();
+    //   mouse.current.x = (event.changedTouches[0].clientX / window.innerWidth) * 2 - 1;
+    //   mouse.current.y = -(event.changedTouches[0].clientY / window.innerHeight) * 2 + 1;
+    // } else {
+    //   event.preventDefault();
+    //   mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
+    //   mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    // }
     raycaster.current.setFromCamera(mouse.current, camera);
     const intersects = raycaster.current.intersectObjects(scene.children, true);
+    console.log("intersects.length", intersects.length);
+
     if (intersects.length > 0) {
       setClickOutline(clickOutline.fill(false));
       setIsclickedMaterialCategory("");
@@ -133,6 +147,8 @@ export function Model(props: any) {
         targetObj.material.color = new Color("white");
     }
   };
+
+
   let tempClickedModel: any = null;
   useEffect(() => {
     if (clickedModel !== null && clickedModel.children) {

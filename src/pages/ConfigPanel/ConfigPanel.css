@@ -44,12 +44,12 @@
   background-color: rgba(190, 190, 187, 0.616);
   position: absolute;
   z-index: 2;
-  transform: translateY(15vw);
+  transform: translateY(250px);
   transition: transform 0.2s ease-in-out;
 }
 
 .sidebarB.active {
-  transform: translateX(0);
+  transform: translateY(0);
 }
 
 .sidebarR {

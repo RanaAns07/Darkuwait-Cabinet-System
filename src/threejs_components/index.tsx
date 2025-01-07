@@ -170,6 +170,11 @@ const Scene = () => {
       event.stopImmediatePropagation();
     } else event.preventDefault();
   };
+  // const handleClick = (event: any) => {
+  //   event.preventDefault();
+  //   console.log("afjafjdaf", event);
+
+  // };
   useEffect(() => {
     if (isOrbitState === false) {
       setIsOrbitState(true)
@@ -179,12 +184,14 @@ const Scene = () => {
   }, [info])
   useEffect(() => {
     window.addEventListener("drop", handleDrop);
+    // window.addEventListener("click", handleClick);
     window.addEventListener("dragover", handleDragOver);
     window.addEventListener("touchmove", handleDragOver);
     window.addEventListener("touchend", handleDrop);
     return () => {
       window.removeEventListener("drop", handleDrop);
       window.removeEventListener("dragover", handleDragOver);
+      // window.removeEventListener("click", handleClick);
       window.removeEventListener("touchmove", handleDragOver);
       window.removeEventListener("touchend", handleDrop);
     };

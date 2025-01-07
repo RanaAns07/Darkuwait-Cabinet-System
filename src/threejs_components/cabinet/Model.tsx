@@ -168,6 +168,26 @@ export function Model(props: any) {
     }
   }, [clickedComponent]);
 
+  const [touchTimeout, setTouchTimeout] = useState(0);
+
+  const handleLongTouchStart = (e: any) => {
+    console.log("efeaffaf", e);
+
+    const timeout = setTimeout(() => {
+      // Handle long touch action here
+      console.log("Long touch detected!");
+      handleRaycastPointer(e); // Example of what you might want to do
+    }, 1000); // 1000ms (1 second) for long touch
+    setTouchTimeout(timeout);
+  };
+
+  const handleLongTouchEnd = (e: any) => {
+    if (touchTimeout) {
+      clearTimeout(touchTimeout);
+      setTouchTimeout(0);
+    }
+  };
+
   return (
     <>
       <Preload all />
@@ -212,6 +232,8 @@ export function Model(props: any) {
                     src={`/models/cabinets/${item.id}.glb`}
                     onPointerEnter={handleRaycastPointerHover}
                     onPointerLeave={handleRaycastPointerOut}
+                    onPointerDown={handleLongTouchStart}
+                    onPointerUp={handleLongTouchEnd}
                     onDoubleClick={handleRaycastPointer}
                   />
                   <CuboidCollider

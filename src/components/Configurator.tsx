@@ -344,44 +344,71 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                   </div>
                 </Form>
               </div>
+              <div className="overlay2">
+                <Form
+                  style={{
+                    fontSize: "14px",
+                    color: "black",
+                    fontWeight: "bold",
+                  }}
+                >
+                  <div className=" d-flex align-items-center p-2">
+                    <label
+                      htmlFor="formPlaintextWidth"
+                      className="m-6"
+                      style={{ flex: "0 0 70%", fontSize: "18px" }}
+                    >
+                      Total Price:
+                    </label>
+                    <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                      {computedPrice?.Total || 0}KD
+                    </div>
+                  </div>
+                  <hr />
+                  <div className="payBtn" onClick={() => { handlePayBtn() }}>
+                    <img src="/image/icon/payment.png" height={"50px"} />
+                  </div>
+                </Form>
+              </div>
             </div>
           </>
         ) : (
-          <div className={"toggle-container"}>
-            <MdKeyboardDoubleArrowRight
-              className={"left-sidebar-toggle-icon"}
-              size={30}
-              onClick={() => onToggle()}
-            />
-          </div>
-        )}
-
-        <div className="overlay2">
-          <Form
-            style={{
-              fontSize: "14px",
-              color: "black",
-              fontWeight: "bold",
-            }}
-          >
-            <div className=" d-flex align-items-center p-2">
-              <label
-                htmlFor="formPlaintextWidth"
-                className="m-6"
-                style={{ flex: "0 0 70%", fontSize: "18px" }}
+          <>
+            <div className={"toggle-container"}>
+              <MdKeyboardDoubleArrowRight
+                className={"left-sidebar-toggle-icon"}
+                size={30}
+                onClick={() => onToggle()}
+              />
+            </div>
+            <div className="overlay2">
+              <Form
+                style={{
+                  fontSize: "14px",
+                  color: "black",
+                  fontWeight: "bold",
+                }}
               >
-                Total Price:
-              </label>
-              <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
-                {computedPrice?.Total || 0}KD
-              </div>
+                <div className=" d-flex align-items-center p-2">
+                  <label
+                    htmlFor="formPlaintextWidth"
+                    className="m-6"
+                    style={{ flex: "0 0 70%", fontSize: "18px" }}
+                  >
+                    Total Price:
+                  </label>
+                  <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                    {computedPrice?.Total || 0}KD
+                  </div>
+                </div>
+                <hr />
+                <div className="payBtn" onClick={() => { handlePayBtn() }}>
+                  <img src="/image/icon/payment.png" height={"50px"} />
+                </div>
+              </Form>
             </div>
-            <hr />
-            <div className="payBtn" onClick={() => { handlePayBtn() }}>
-              <img src="/image/icon/payment.png" height={"50px"} />
-            </div>
-          </Form>
-        </div>
+          </>
+        )}
         <div className={"toggle-container room-toggle"}>
           <CiRuler
             className={"left-sidebar-toggle-icon"}

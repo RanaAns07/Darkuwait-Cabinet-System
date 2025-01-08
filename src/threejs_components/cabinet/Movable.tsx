@@ -111,7 +111,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
             {...(id != selectedID ? { type: "fixed" } : { type: "dynamic" })}
             ccd
             canSleep={false}
-            colliders={'trimesh'}
+            colliders={false}
             enabledRotations={[false, false, false]}
           >
             {children}

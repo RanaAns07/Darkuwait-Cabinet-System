@@ -10,6 +10,7 @@ import { useConfiguratorStore } from "../../store/configuratorSlice";
 import { URL } from "../../const/urls";
 import { CABINET_ITEMS } from "../../config/cabinetConfig";
 import { Movable } from "./Movable";
+import { isMobile, isTablet, isDesktop, isBrowser } from 'react-device-detect';
 export function Model(props: any) {
   const [mesh, setMesh] = useState<Mesh | null>(null);
   const [selectedID, setSelectedID] = useState(null)
@@ -122,32 +123,36 @@ export function Model(props: any) {
     }
   };
   const handleRaycastPointerHover = (event: any) => {
-    event.stopPropagation();
-    mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
-    mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
-    raycaster.current.setFromCamera(mouse.current, camera);
-    const intersects = raycaster.current.intersectObjects(scene.children, true);
-    if (intersects.length > 0) {
-      const targetObj: any = intersects[0].object;
-      if (
-        targetObj?.parent?.parent?.name === "placedModel" &&
-        props.orbitControlState === false
-      ) {
-        targetObj.material = targetObj.material.clone();
-        targetObj.material.color = new Color("red");
+    if (isBrowser) {
+      event.stopPropagation();
+      mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
+      mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
+      raycaster.current.setFromCamera(mouse.current, camera);
+      const intersects = raycaster.current.intersectObjects(scene.children, true);
+      if (intersects.length > 0) {
+        const targetObj: any = intersects[0].object;
+        if (
+          targetObj?.parent?.parent?.name === "placedModel" &&
+          props.orbitControlState === false
+        ) {
+          targetObj.material = targetObj.material.clone();
+          targetObj.material.color = new Color("red");
+        }
       }
     }
   };
   const handleRaycastPointerOut = (event: any) => {
-    event.stopPropagation();
-    mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
-    mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
-    raycaster.current.setFromCamera(mouse.current, camera);
-    const intersects = raycaster.current.intersectObjects(scene.children, true);
-    if (intersects.length > 0) {
-      const targetObj: any = intersects[0].object;
-      if (targetObj?.parent?.parent?.name === "placedModel")
-        targetObj.material.color = new Color("white");
+    if (isBrowser) {
+      event.stopPropagation();
+      mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
+      mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
+      raycaster.current.setFromCamera(mouse.current, camera);
+      const intersects = raycaster.current.intersectObjects(scene.children, true);
+      if (intersects.length > 0) {
+        const targetObj: any = intersects[0].object;
+        if (targetObj?.parent?.parent?.name === "placedModel")
+          targetObj.material.color = new Color("white");
+      }
     }
   };
 
@@ -174,20 +179,22 @@ export function Model(props: any) {
   const [touchTimeout, setTouchTimeout] = useState(0);
 
   const handleLongTouchStart = (e: any) => {
-    console.log("efeaffaf", e);
-
-    const timeout = setTimeout(() => {
-      // Handle long touch action here
-      console.log("Long touch detected!");
-      handleRaycastPointer(e); // Example of what you might want to do
-    }, 1000); // 1000ms (1 second) for long touch
-    setTouchTimeout(timeout);
+    if (isMobile || isTablet) {
+      const timeout = setTimeout(() => {
+        // Handle long touch action here
+        console.log("Long touch detected!");
+        handleRaycastPointer(e); // Example of what you might want to do
+      }, 1000); // 1000ms (1 second) for long touch
+      setTouchTimeout(timeout);
+    }
   };
 
   const handleLongTouchEnd = (e: any) => {
-    if (touchTimeout) {
-      clearTimeout(touchTimeout);
-      setTouchTimeout(0);
+    if (isMobile || isTablet) {
+      if (touchTimeout) {
+        clearTimeout(touchTimeout);
+        setTouchTimeout(0);
+      }
     }
   };
 

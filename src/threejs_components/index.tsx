@@ -11,6 +11,7 @@ import { useConfiguratorStore } from "../store/configuratorSlice";
 import { useIndexStore } from "../store/indexSlice";
 import { CABINET_ITEMS } from "../config/cabinetConfig";
 import { v4 as uuidv4 } from "uuid"
+import { Vector3 } from "three";
 const Scene = () => {
   const { scene, camera } = useThree();
   const raycaster = useRef(new THREE.Raycaster());
@@ -32,6 +33,15 @@ const Scene = () => {
   const [info, setInfo] = useState({});
   const isOrbitState: any = useIndexStore((select) => select.isOrbitState);
   const setIsOrbitState: any = useIndexStore((select) => select.setIsOrbitState);
+  const cameraLimits = {
+    xMin: -1 * roomSize.width * 3.8 / 600,
+    xMax: roomSize.width * 3.8 / 600,
+    yMin: 0.5,
+    yMax: roomSize.height * 3 / 285,
+    zMin: 1 - 1 * roomSize.length * 7.8 / 600,
+    zMax: 0,
+  };
+
   const chooseWall = (intersects: any) => {
     const faceWallDistance = Math.abs(intersects[0].point.z);
     const backWallDistance = Math.abs(intersects[0].point.z + roomSize.length * 7.8 / 600);
@@ -40,6 +50,7 @@ const Scene = () => {
     const flagWall = [faceWallDistance, backWallDistance, leftWallDistance, rightWallDistance].indexOf(Math.min(faceWallDistance, backWallDistance, leftWallDistance, rightWallDistance));
     return flagWall  // 0: face wall  1: back wall  2: left wall 3: right wall
   }
+
   const adjustPrice = (uuid: any) => {
     const cabinetDataByName: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel);
     setPriceData({
@@ -197,19 +208,34 @@ const Scene = () => {
     };
   });
 
+  // const applyCameraLimits = () => {
+  //   let position = cameraRef?.current?.position;
+  //   position.x = Math.min(Math.max(position.x, cameraLimits.xMin), cameraLimits.xMax);
+  //   position.y = Math.min(Math.max(position.y, cameraLimits.yMin), cameraLimits.yMax);
+  //   position.z = Math.min(Math.max(position.z, cameraLimits.zMin), cameraLimits.zMax);
+  //   setCameraPosition(position); // Update state for re-render if necessary
+  // };
   return (
     <>
       <OrbitControls
+        camera={camera}
         enabled={isOrbitState}
         target={[0, 2, -5]}
         makeDefault
-        maxPolarAngle={1.7}
-        minPolarAngle={1}
-        maxDistance={1.5}
+        maxPolarAngle={Math.PI / 2}
+        minPolarAngle={0}
+        maxDistance={Math.max(roomSize.width, roomSize.length) * 0.01}
         minDistance={0}
-        screenSpacePanning={false}
+        screenSpacePanning={true}
         onStart={() => setOrbitControlState(true)}
         onEnd={() => setOrbitControlState(false)}
+        onChange={(e: any) => {
+          const newPosition = e.target.object.position.clone();
+          newPosition.x = Math.max(cameraLimits.xMin, Math.min(cameraLimits.xMax, newPosition.x));
+          newPosition.y = Math.max(cameraLimits.yMin, Math.min(cameraLimits.yMax, newPosition.y));
+          newPosition.z = Math.max(cameraLimits.zMin, Math.min(cameraLimits.zMax, newPosition.z));
+          e.target.object.position.copy(newPosition);
+        }}
       />
       <PerspectiveCamera makeDefault fov={50} position={[0, 2, -7]} />
       <directionalLight

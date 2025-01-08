@@ -69,9 +69,6 @@ export function Model(props: any) {
         ...texture,
         metalness: 0.8,
         roughness: 0.2,
-        clearcoat: 0.1,
-        reflectivity: 0.2,
-        ior: 12,
       });
       break;
   }
@@ -88,20 +85,9 @@ export function Model(props: any) {
     mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
     mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
     console.log("event.type", event);
-
-    // if (event.type === "touchend") {
-    //   event.stopImmediatePropagation();
-    //   mouse.current.x = (event.changedTouches[0].clientX / window.innerWidth) * 2 - 1;
-    //   mouse.current.y = -(event.changedTouches[0].clientY / window.innerHeight) * 2 + 1;
-    // } else {
-    //   event.preventDefault();
-    //   mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
-    //   mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
-    // }
     raycaster.current.setFromCamera(mouse.current, camera);
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     console.log("intersects.length", intersects.length);
-
     if (intersects.length > 0) {
       setClickOutline(clickOutline.fill(false));
       setIsclickedMaterialCategory("");

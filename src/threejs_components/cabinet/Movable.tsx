@@ -78,10 +78,10 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
       {id === selectedID && (
         <PivotControls
           offset={[0, 0.5, 0]}
-          lineWidth={2}
-          axisColors={["black", "#292828", "black"]}
+          lineWidth={3}
+          axisColors={["black", "#292f28", "black"]}
           annotations
-          opacity={0.4}
+          opacity={0.6}
           matrix={matrix}
           scale={1}
           activeAxes={[xAxis, false, zAxis]}

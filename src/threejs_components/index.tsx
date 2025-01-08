@@ -214,11 +214,12 @@ const Scene = () => {
       <PerspectiveCamera makeDefault fov={50} position={[0, 2, -7]} />
       <directionalLight
         color={"white"}
-        intensity={2}
+        intensity={1}
         position={[-5, 2, 4]}
         shadow-radius={10}
         isDirectionalLight
       />
+      <ambientLight intensity={0.2} />
       <Suspense fallback={<Loader />}>
         <Model orbitControlState={orbitControlState} setInfo={setInfo} />
       </Suspense>

@@ -29,7 +29,6 @@
   padding: 9px;
   background-color: rgba(190, 190, 187, 0.616);
   color: rgb(0, 0, 0);
-  font-size: "100px";
   box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
   text-shadow: 1px 1px 2px #ffffff;
   display: flex;
@@ -87,7 +86,6 @@
   background-color: rgba(190, 190, 187, 0.616);
   color: rgb(0, 0, 0);
   display: block;
-  font-size: 18px;
   box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
   text-shadow: 1px 1px 2px #ffffff;
   border-radius: 20px;
@@ -123,7 +121,39 @@
   right: -53px;
   top: 0px;
 }
-
+.containFont {
+  font-size: 18px;
+  color: black;
+  font-weight: bold;
+}
+.headerFont {
+  font-size: 20px;
+  font-weight: "bold";
+}
+.titleStyle {
+  flex: 0 0 70%;
+  font-size: 18px;
+}
+.valueStyle {
+  flex: 0 0 20%;
+  font-size: 20px;
+}
+.modelSizeDimention {
+  flex: 0 0 40%;
+}
+.valueSection {
+  border-radius: 10px;
+  flex: 0 0 20%;
+  background-color: white;
+  margin-left: 10px;
+  display: flex;
+  justify-content: center;
+}
+.priceMatterHrTag {
+  border: "2px solid #2c4d54";
+  margin-top: 15px;
+  margin-bottom: 15px;
+}
 @media (max-width: 250px) {
   .overlay1 {
     width: calc(100vw - 10px);
@@ -134,8 +164,58 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1130px) {
   .left-sidebar-container-body {
     max-height: calc(100vh - 250px);
+  }
+  .headerFont {
+    font-size: 14px;
+  }
+  .overlay1 {
+    width: 150px;
+    margin: 2px;
+    padding: 4px;
+    gap: 2px;
+    border-radius: 8px;
+  }
+  .overlay2 {
+    width: 150px;
+    margin: 2px;
+    padding: 4px;
+    gap: 2px;
+    font-size: 8px;
+    border-radius: 8px;
+  }
+  .containFont {
+    font-size: 12px;
+  }
+  .configTitle {
+    font-size: 14px;
+    padding-left: 15px;
+  }
+  .titleStyle {
+    flex: 0 0 70%;
+    font-size: 12px;
+  }
+  .valueStyle {
+    flex: 0 0 20%;
+    font-size: 12px;
+  }
+  .range-slider {
+    height: 15px;
+    border-radius: 5px;
+  }
+  .modelSizeDimention {
+    flex: 0 0 35%;
+  }
+  .valueSection {
+    border-radius: 5px;
+    flex: 0 0 20%;
+    margin-left: 5px;
+  }
+  .priceMatterHrTag {
+    border: "1px solid #2c4d54";
+    margin-top: 5px;
+    margin-bottom: 5px;
   }
 }

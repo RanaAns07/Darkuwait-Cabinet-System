@@ -77,6 +77,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     <>
       {id === selectedID && (
         <PivotControls
+          offset={[0, 0.5, 0]}
           lineWidth={2}
           axisColors={["black", "#292828", "black"]}
           annotations
@@ -110,7 +111,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
             {...(id != selectedID ? { type: "fixed" } : { type: "dynamic" })}
             ccd
             canSleep={false}
-            colliders={false}
+            colliders={'trimesh'}
             enabledRotations={[false, false, false]}
           >
             {children}

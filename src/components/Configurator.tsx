@@ -164,13 +164,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
             </div>
             <div className="left-sidebar-container-body">
               <div className="overlay1">
-                <Form
-                  style={{
-                    fontSize: "15px",
-                    color: "black",
-                    fontWeight: "bold",
-                  }}
-                >
+                <Form className="containFont">
                   <div className="d-flex align-items-center p-2">
                     <label
                       htmlFor="formPlaintextWidth"
@@ -179,7 +173,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                     >
                       Width
                     </label>
-                    <div style={{ flex: "0 0 40%" }}>
+                    <div className="modelSizeDimention" >
                       <input
                         id="formPlaintextWidth"
                         type="range"
@@ -193,16 +187,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                         }}
                       />
                     </div>
-                    <span
-                      style={{
-                        borderRadius: "10px",
-                        flex: "0 0 20%",
-                        backgroundColor: "white",
-                        marginLeft: "10px",
-                        display: "flex",
-                        justifyContent: "center",
-                      }}
-                    >
+                    <span className="valueSection">
                       {Math.floor(width * 100 + 0.5)}
                     </span>
                   </div>
@@ -214,7 +199,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                     >
                       Height
                     </label>
-                    <div style={{ flex: "0 0 40%" }}>
+                    <div className="modelSizeDimention" >
                       <input
                         id="formPlaintextWidth"
                         type="range"
@@ -228,16 +213,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                         }}
                       />
                     </div>
-                    <span
-                      style={{
-                        borderRadius: "10px",
-                        flex: "0 0 20%",
-                        backgroundColor: "white",
-                        marginLeft: "10px",
-                        display: "flex",
-                        justifyContent: "center",
-                      }}
-                    >
+                    <span className="valueSection">
                       {height}
                     </span>
                   </div>
@@ -250,7 +226,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                     >
                       Depth
                     </label>
-                    <div style={{ flex: "0 0 40%" }}>
+                    <div className="modelSizeDimention" >
                       <input
                         id="formPlaintextWidth"
                         type="range"
@@ -264,16 +240,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                         }}
                       />
                     </div>
-                    <span
-                      style={{
-                        borderRadius: "10px",
-                        flex: "0 0 20%",
-                        backgroundColor: "white",
-                        marginLeft: "10px",
-                        display: "flex",
-                        justifyContent: "center",
-                      }}
-                    >
+                    <span className="valueSection">
                       {depth}
                     </span>
                   </div>
@@ -281,39 +248,31 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
               </div>
               <div className="overlay2">
                 <div style={{ display: "flex", justifyContent: "center" }}>
-                  <h4 style={{ fontSize: "18px", fontWeight: "bold" }}>
+                  <h4 className="headerFont">
                     EACH PRICE MATTERS
                   </h4>
                 </div>
-                <hr style={{ border: "2px solid #2c4d54" }} />
-                <Form
-                  style={{
-                    fontSize: "14px",
-                    color: "black",
-                    fontWeight: "bold",
-                  }}
-                >
+                <hr className="priceMatterHrTag" />
+                <Form className="containFont">
                   <div className=" d-flex align-items-center p-2">
                     <label
                       htmlFor="formPlaintextWidth"
-                      className="m-6"
-                      style={{ flex: "0 0 70%", fontSize: "18px" }}
+                      className="m-6 titleStyle"
                     >
                       Frame Price:
                     </label>
-                    <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                    <div className="valueStyle">
                       {computedPrice?.Frame || 0}KD
                     </div>
                   </div>
                   <div className=" d-flex align-items-center p-2">
                     <label
                       htmlFor="formPlaintextWidth"
-                      className="m-6"
-                      style={{ flex: "0 0 70%", fontSize: "18px" }}
+                      className="m-6 titleStyle"
                     >
                       Drawer Price:
                     </label>
-                    <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                    <div className="valueStyle">
                       {computedPrice?.Drawer || 0}KD
                     </div>
                   </div>
@@ -321,24 +280,22 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                   <div className=" d-flex align-items-center p-2">
                     <label
                       htmlFor="formPlaintextWidth"
-                      className="m-6"
-                      style={{ flex: "0 0 70%", fontSize: "18px" }}
+                      className="m-6 titleStyle"
                     >
                       Shelf Price:
                     </label>
-                    <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                    <div className="valueStyle">
                       {computedPrice?.Shelf || 0}KD
                     </div>
                   </div>
                   <div className=" d-flex align-items-center p-2">
                     <label
                       htmlFor="formPlaintextWidth"
-                      className="m-6"
-                      style={{ flex: "0 0 70%", fontSize: "18px" }}
+                      className="m-6 titleStyle"
                     >
                       Door Price:
                     </label>
-                    <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                    <div className="valueStyle">
                       {computedPrice?.Door || 0}KD
                     </div>
                   </div>
@@ -355,12 +312,11 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                   <div className=" d-flex align-items-center p-2">
                     <label
                       htmlFor="formPlaintextWidth"
-                      className="m-6"
-                      style={{ flex: "0 0 70%", fontSize: "18px" }}
+                      className="m-6 titleStyle"
                     >
                       Total Price:
                     </label>
-                    <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                    <div className="valueStyle">
                       {computedPrice?.Total || 0}KD
                     </div>
                   </div>
@@ -392,12 +348,11 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                 <div className=" d-flex align-items-center p-2">
                   <label
                     htmlFor="formPlaintextWidth"
-                    className="m-6"
-                    style={{ flex: "0 0 70%", fontSize: "18px" }}
+                    className="m-6 titleStyle"
                   >
                     Total Price:
                   </label>
-                  <div style={{ flex: "0 0 20%", fontSize: "20px" }}>
+                  <div className="valueStyle">
                     {computedPrice?.Total || 0}KD
                   </div>
                 </div>

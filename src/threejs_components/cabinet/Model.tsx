@@ -66,8 +66,11 @@ export function Model(props: any) {
     default:
       appliedMatrial = new MeshStandardMaterial({
         ...texture,
-        metalness: 0.9,
-        roughness: 0.9,
+        metalness: 0.8,
+        roughness: 0.2,
+        clearcoat: 0.1,
+        reflectivity: 0.2,
+        ior: 12,
       });
       break;
   }
@@ -191,7 +194,7 @@ export function Model(props: any) {
   return (
     <>
       <Preload all />
-      <Physics timeStep="vary">
+      <Physics timeStep="vary" debug>
         <group
           scale={[
             roomSize.width / 600,
@@ -236,10 +239,10 @@ export function Model(props: any) {
                     onPointerUp={handleLongTouchEnd}
                     onDoubleClick={handleRaycastPointer}
                   />
-                  <CuboidCollider
+                  {/* <CuboidCollider
                     args={[0.55 * cabnetWdth, 1.3, 0.6]}
                     position={[0, 1.3, 0.1]}
-                  />
+                  /> */}
                 </group>
               </Movable>
             </>

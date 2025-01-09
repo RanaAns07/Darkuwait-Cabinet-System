@@ -7,7 +7,7 @@
 
 .left-sidebar-container-body {
   border-radius: 20px;
-  max-height: calc(100vh - 100px);
+  max-height: 100vh;
   overflow-y: scroll;
 }
 
@@ -17,12 +17,14 @@
 
 .payBtn {
   padding-left: 30%;
-  transition: 0.5s;
+  transition: 0.3s;
 }
 .payBtn:hover {
   padding-left: 50%;
 }
-
+.paymentImgBtn {
+  height: 50px;
+}
 .overlay1 {
   width: 250px;
   margin: 5px;
@@ -31,7 +33,7 @@
   color: rgb(0, 0, 0);
   box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
   text-shadow: 1px 1px 2px #ffffff;
-  display: flex;
+  /* display: flex; */
   justify-content: center;
   align-items: center;
   gap: 5px;
@@ -40,11 +42,12 @@
 
 .configTitle {
   font-size: 18px;
-  letter-spacing: -1px;
+  letter-spacing: -1.5px;
   font-weight: bold;
 }
 
 .left-sidebar-toggle-icon {
+  width: 30px;
   cursor: pointer;
 }
 
@@ -109,6 +112,7 @@
 }
 
 .toggle-container {
+  width: 50px;
   color: rgb(0, 0, 0);
   background-color: rgba(190, 190, 187, 0.616);
   margin: 5px;
@@ -118,17 +122,18 @@
 
 .room-toggle {
   position: absolute;
-  right: -53px;
-  top: 0px;
+  left: 50%;
+  top: 80%;
+  z-index: 99;
 }
 .containFont {
   font-size: 18px;
   color: black;
-  font-weight: bold;
 }
 .headerFont {
   font-size: 20px;
-  font-weight: "bold";
+  letter-spacing: -1.5px;
+  font-weight: bold;
 }
 .titleStyle {
   flex: 0 0 70%;
@@ -150,9 +155,56 @@
   justify-content: center;
 }
 .priceMatterHrTag {
-  border: "2px solid #2c4d54";
-  margin-top: 15px;
-  margin-bottom: 15px;
+  border: 2px solid #2c4d54;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.componenetTitle {
+  font-size: 20px;
+  border: 2px solid #2c4d54;
+  border-radius: 20px;
+  width: 100%;
+  text-align: center;
+}
+.materialImgBtn {
+  width: 100%;
+  aspect-ratio: 4;
+}
+.seperateLine {
+  border-right: 1px solid;
+}
+
+.bottomBarComponentTitleContainer {
+  border-radius: 15px;
+  background-color: lightgrey;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  color: black;
+  font-size: 20px;
+}
+.bottomBarComponentTitle {
+  text-align: center;
+  width: 33%;
+  cursor: pointer;
+}
+.buttonColor {
+  width: 30%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: solid;
+  border-width: 1px;
+  border-color: white;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+  margin: 3px 2px;
+  transition-duration: 0.4s;
+  cursor: pointer;
+  box-shadow: 1px 1px 2px #fffafa;
 }
 @media (max-width: 250px) {
   .overlay1 {
@@ -163,13 +215,24 @@
     width: calc(100vw - 10px);
   }
 }
+.roomDemensionTitle {
+  font-size: 18px;
+  font-size: bold;
+  width: 100%;
+  text-align: center;
+}
+.roomDimensionFont {
+  font-size: 16px;
+  color: black;
+  font-weight: bold;
+}
 
 @media (max-width: 1130px) {
   .left-sidebar-container-body {
-    max-height: calc(100vh - 250px);
+    max-height: 100vh;
   }
   .headerFont {
-    font-size: 14px;
+    font-size: 12px;
   }
   .overlay1 {
     width: 150px;
@@ -214,8 +277,88 @@
     margin-left: 5px;
   }
   .priceMatterHrTag {
-    border: "1px solid #2c4d54";
+    border: 1px solid #2c4d54;
     margin-top: 5px;
     margin-bottom: 5px;
+  }
+  .bottomBarComponentTitleContainer {
+    font-size: 12px;
+  }
+  .componenetTitle {
+    border: 1px solid #2c4d54;
+    border-radius: 15px;
+    font-size: 14px;
+  }
+  .paymentImgBtn {
+    height: 35px;
+  }
+  .toggle-container {
+    width: 40px;
+    color: rgb(0, 0, 0);
+    background-color: rgba(190, 190, 187, 0.616);
+    margin: 3px;
+    padding: 5px;
+    border-radius: 10px;
+  }
+  .left-sidebar-toggle-icon {
+    size: 20px;
+  }
+  .room-dimention-overlay {
+    width: 250px;
+    font-size: 16px;
+  }
+  .roomDimensionFont {
+    font-size: 14px;
+    font-weight: normal;
+  }
+}
+
+@media (max-width: 375px) {
+  .overlay1 {
+    width: 120px;
+  }
+  .overlay2 {
+    width: 120px;
+  }
+  .configTitle {
+    font-size: 12px;
+    letter-spacing: -1.5px;
+    font-weight: bold;
+  }
+  .modelSizeDimention {
+    flex: 0 0 30%;
+  }
+  .me-3 {
+    margin-right: 0px;
+  }
+  .buttonColor {
+    width: 28%;
+  }
+  .toggle-container {
+    width: 30px;
+    color: rgb(0, 0, 0);
+    background-color: rgba(190, 190, 187, 0.616);
+    margin: 2px;
+    padding: 2px;
+    border-radius: 10px;
+  }
+  .left-sidebar-toggle-icon {
+    size: 10px;
+  }
+  .paymentImgBtn {
+    height: 20px;
+  }
+  .room-dimention-overlay {
+    width: 200px;
+    font-size: 16px;
+  }
+  .roomDemensionTitle {
+    font-size: 16px;
+  }
+  .roomDimensionFont {
+    font-size: 12px;
+  }
+  .bottomBarComponentTitleContainer {
+    font-size: 10px;
   }
 }

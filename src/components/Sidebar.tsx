@@ -20,7 +20,7 @@ function Sidebar() {
             className="cabbinetItemImg"
           />
         </div>
-        <span style={{ color: "black", fontWeight: "bold", marginTop: "1vh" }}>
+        <span style={{ color: "black", marginTop: "1vh" }}>
           description
         </span>
         <div className="cabinetDescription">

@@ -1,7 +1,7 @@
 import { useModelStore } from "../store/modelSlice";
 import { useBottomBarStore } from "../store/bottomBarSlice";
 import { useTopBarStore } from "../store/topBarSlice";
-import { URL } from "../const/urls";
+import { URLs } from "../const/urls";
 function Topbar() {
   let droppedModel = useModelStore((select) => select.droppedModel);
   const setDroppedModel = useModelStore((select) => select.setDroppedModel);
@@ -19,7 +19,7 @@ function Topbar() {
   }
   return (
     <div >
-      <img src={URL.DELETE_ICON} alt="delete" width={"80px"} onClick={handleClickDelBtn} style={{ cursor: "pointer" }} />
+      <img src={URLs.DELETE_ICON} alt="delete" width={"80px"} onClick={handleClickDelBtn} style={{ cursor: "pointer" }} />
     </div >
   );
 }

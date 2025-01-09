@@ -7,7 +7,7 @@ import { Mesh, Raycaster, Vector2, MeshStandardMaterial, Color, MeshPhysicalMate
 import { useModelStore } from "../../store/modelSlice";
 import { useBottomBarStore } from "../../store/bottomBarSlice";
 import { useConfiguratorStore } from "../../store/configuratorSlice";
-import { URL } from "../../const/urls";
+import { URLs } from "../../const/urls";
 import { CABINET_ITEMS } from "../../config/cabinetConfig";
 import { Movable } from "./Movable";
 import { isMobile, isTablet, isDesktop, isBrowser } from 'react-device-detect';
@@ -31,7 +31,7 @@ export function Model(props: any) {
   const setIsclickedMaterialCategory = useBottomBarStore((select) => select.setIsclickedMaterialCategory);
   const setClickOutline = useModelStore((select) => select.setClickOutline);
   const clickOutline = useModelStore((select) => select.clickOutline);
-  const room = useGLTF(URL.ROOM_MODEL);
+  const room = useGLTF(URLs.ROOM_MODEL);
   let texture: any;
   const glassMaterial = new MeshPhysicalMaterial({
     metalness: 0.9,
@@ -183,6 +183,7 @@ export function Model(props: any) {
       }
     }
   };
+  console.log("all colliders in scene:", scene);
 
   return (
     <>
@@ -234,7 +235,7 @@ export function Model(props: any) {
                   />
                   <CuboidCollider
                     args={[0.55 * cabnetWdth, 1.3, 0.6]}
-                    position={[0, 1.3, 0.1]}
+                    position={[0, 1.3, 0]}
                   />
                 </group>
               </Movable>

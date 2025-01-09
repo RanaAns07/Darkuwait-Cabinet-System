@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Configurator } from "../../components/Configurator";
 import Sidebar from "../../components/Sidebar";
-import BottomBar from "../../components/Bottombar";
+// import BottomBar from "../../components/Bottombar";
 import { useBottomBarStore } from "../../store/bottomBarSlice";
 import { useModelStore } from "../../store/modelSlice";
 import Topbar from "../../components/Topbar";
@@ -37,15 +37,15 @@ const ConfigPanel = () => {
       <div className={clickOutline.includes(true) ? "sidebarT active" : "sidebarT"}>
         <Topbar />
       </div>
-      <div className={isDoubleClickedModel !== false ? "sidebarB active" : "sidebarB"}>
-        <BottomBar selectedMesh={selectedMesh} />
-      </div>
+      {/* <div className={isDoubleClickedModel !== false ? "sidebarB active" : "sidebarB"}> */}
+      {/* <BottomBar selectedMesh={selectedMesh} /> */}
+      {/* </div> */}
 
       <div
         className={toggleBtn ? "toggleBtn active keybind" : "toggleBtn keybind"}
         onClick={onRightToggle}
       >
-        <MdMenu size={25} />
+        <MdMenu />
       </div>
       <div>
         <Configurator isActive={isActive} onToggle={onToggle} />

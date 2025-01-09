@@ -4,6 +4,7 @@ import {
   MdKeyboardDoubleArrowRight,
   MdOutlineClose,
 } from "react-icons/md";
+import { URLs } from "../const/urls";
 import { CiRuler } from "react-icons/ci";
 import { useNavigate, useParams } from 'react-router-dom';
 import { useBottomBarStore } from "../store/bottomBarSlice";
@@ -15,6 +16,7 @@ import { useEffect, useState } from "react";
 import { getBaseModelPrice, getPrice, delPrice } from "../api/priceApi";
 import "./Configurator.css";
 import { getPaymentDetail } from "../api/measurementApi";
+import { COUNTBYCATEGORY } from "../config/cabinetConfig";
 export function Configurator({ isActive = false, onToggle = () => { } }) {
   const width = useConfiguratorStore((select) => select.width);
   const setWidth = useConfiguratorStore((select) => select.setWidth);
@@ -24,6 +26,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
   const setDepth = useConfiguratorStore((select) => select.setDepth);
   const roomSize: any = useConfiguratorStore((select) => select.roomSize);
   const setRoomSize = useConfiguratorStore((select) => select.setRoomSize);
+  const setPrice = useConfiguratorStore((select) => select.setPrice);
   const price = useConfiguratorStore((select) => select.price);
   const droppedModel = useModelStore((select) => select.droppedModel);
   const isClickRoom = useConfiguratorStore((select) => select.isClickRoom);
@@ -35,8 +38,21 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
   const selectedMesh: any = useBottomBarStore((select) => select.selectedMesh);
   const setIsDeleted = useTopBarStore((select) => select.setIsDeleted);
   const setIsSelectedMaterial = useBottomBarStore((select) => select.setIsSelectedMaterial);
+  const setSelectedMaterial = useBottomBarStore(
+    (select) => select.setSelectedMaterial
+  );
+  const isclickedMaterialCategory = useBottomBarStore(
+    (select) => select.isclickedMaterialCategory
+  );
   const isSelectedMaterial = useBottomBarStore(
     (select) => select.isSelectedMaterial
+  );
+  const setClickedComponent = useModelStore(
+    (select) => select.setClickedComponent
+  );
+  const setSelectedMesh = useBottomBarStore((select) => select.setSelectedMesh);
+  const setIsclickedMaterialCategory = useBottomBarStore(
+    (select) => select.setIsclickedMaterialCategory
   );
   const [computedPrice, setComputedPrice] = useState<any>({});
   const [paymentDetail, setPaymentDetail] = useState([]);
@@ -129,6 +145,14 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
     const responsePayData: any = await fetchPaymentDetail(formData);
     window.location.href = `https://dar-kuwait.com/design-details?designId=${responsePayData?._id}`
   }
+  const handleComponent = (component: string) => {
+    let temp: string = component;
+    if (temp === "Interior") {
+      temp = "Shelf";
+    }
+    setSelectedMesh(temp);
+    setClickedComponent(temp);
+  };
 
   useEffect(() => {
     if (!isSelectedMaterial) return
@@ -146,113 +170,43 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
   }, [isDeleted]);
   return (
     <>
-      <div className="left-sidebar-container">
+      <div className="left-sidebar-container" >
         {isActive ? (
           <>
-            <div className="overlay1">
+            <div className="overlay1" style={{ display: "flex" }}>
               <img
                 className="m-0 p-0"
                 src="./image/logo/logo.png"
                 height={"25px"}
               />
-              <div className="configTitle">EACH SIZE MATTERS</div>
+              <div className="configTitle">EACH PRICE MATTERS</div>
               <MdKeyboardDoubleArrowLeft
                 className="left-sidebar-toggle-icon"
                 onClick={() => onToggle()}
-                size={30}
               />
             </div>
-            <div className="left-sidebar-container-body">
-              <div className="overlay1">
-                <Form className="containFont">
-                  <div className="d-flex align-items-center p-2">
-                    <label
-                      htmlFor="formPlaintextWidth"
-                      className="me-3"
-                      style={{ flex: "0 0 25%" }}
-                    >
-                      Width
-                    </label>
-                    <div className="modelSizeDimention" >
-                      <input
-                        id="formPlaintextWidth"
-                        type="range"
-                        step={5}
-                        min={80}
-                        max={120}
-                        className="range-slider"
-                        value={width * 100}
-                        onChange={(e: any) => {
-                          setWidth(Number(e.target.value / 100));
-                        }}
-                      />
-                    </div>
-                    <span className="valueSection">
-                      {Math.floor(width * 100 + 0.5)}
-                    </span>
+            <div className="overlay2">
+              <Form>
+                <div className=" d-flex align-items-center pl-6">
+                  <label
+                    htmlFor="formPlaintextWidth"
+                    className="m-6 titleStyle"
+                  >
+                    Total Price:
+                  </label>
+                  <div className="valueStyle">
+                    {computedPrice?.Total || 0}KD
                   </div>
-                  <div className=" d-flex align-items-center p-2">
-                    <label
-                      htmlFor="formPlaintextWidth"
-                      className="me-3"
-                      style={{ flex: "0 0 25%" }}
-                    >
-                      Height
-                    </label>
-                    <div className="modelSizeDimention" >
-                      <input
-                        id="formPlaintextWidth"
-                        type="range"
-                        step={5}
-                        min={220}
-                        max={260}
-                        className="range-slider"
-                        value={height}
-                        onChange={(e) => {
-                          setHeight(Number(e.target.value));
-                        }}
-                      />
-                    </div>
-                    <span className="valueSection">
-                      {height}
-                    </span>
-                  </div>
-
-                  <div className=" d-flex align-items-center p-2">
-                    <label
-                      htmlFor="formPlaintextWidth"
-                      className="me-3"
-                      style={{ flex: "0 0 25%" }}
-                    >
-                      Depth
-                    </label>
-                    <div className="modelSizeDimention" >
-                      <input
-                        id="formPlaintextWidth"
-                        type="range"
-                        step={5}
-                        min={50}
-                        max={70}
-                        className="range-slider"
-                        value={depth}
-                        onChange={(e) => {
-                          setDepth(Number(e.target.value));
-                        }}
-                      />
-                    </div>
-                    <span className="valueSection">
-                      {depth}
-                    </span>
-                  </div>
-                </Form>
-              </div>
-              <div className="overlay2">
-                <div style={{ display: "flex", justifyContent: "center" }}>
-                  <h4 className="headerFont">
-                    EACH PRICE MATTERS
-                  </h4>
                 </div>
                 <hr className="priceMatterHrTag" />
+                <div className="payBtn" onClick={() => { handlePayBtn() }}>
+                  <img src="/image/icon/payment.png" className="paymentImgBtn" />
+                </div>
+              </Form>
+            </div>
+            <div className="left-sidebar-container-body">
+
+              <div className="overlay2">
                 <Form className="containFont">
                   <div className=" d-flex align-items-center p-2">
                     <label
@@ -301,30 +255,154 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                   </div>
                 </Form>
               </div>
-              <div className="overlay2">
-                <Form
-                  style={{
-                    fontSize: "14px",
-                    color: "black",
-                    fontWeight: "bold",
-                  }}
-                >
+
+              <div className="overlay1">
+                <div style={{ display: "flex", justifyContent: "center", }}>
+                  <h4 className="headerFont">
+                    EACH SIZE MATTERS
+                  </h4>
+                </div>
+                <hr className="priceMatterHrTag" />
+                <Form className="containFont">
+                  <div className="d-flex align-items-center p-2">
+                    <label
+                      htmlFor="formPlaintextWidth"
+                      className="me-2"
+                      style={{ flex: "0 0 25%" }}
+                    >
+                      Width
+                    </label>
+                    <div className="modelSizeDimention" >
+                      <input
+                        id="formPlaintextWidth"
+                        type="range"
+                        step={5}
+                        min={80}
+                        max={120}
+                        className="range-slider"
+                        value={width * 100}
+                        onChange={(e: any) => {
+                          setWidth(Number(e.target.value / 100));
+                        }}
+                      />
+                    </div>
+                    <span className="valueSection">
+                      {Math.floor(width * 100 + 0.5)}
+                    </span>
+                  </div>
                   <div className=" d-flex align-items-center p-2">
                     <label
                       htmlFor="formPlaintextWidth"
-                      className="m-6 titleStyle"
+                      className="me-2"
+                      style={{ flex: "0 0 25%" }}
                     >
-                      Total Price:
+                      Height
                     </label>
-                    <div className="valueStyle">
-                      {computedPrice?.Total || 0}KD
+                    <div className="modelSizeDimention" >
+                      <input
+                        id="formPlaintextWidth"
+                        type="range"
+                        step={5}
+                        min={220}
+                        max={260}
+                        className="range-slider"
+                        value={height}
+                        onChange={(e) => {
+                          setHeight(Number(e.target.value));
+                        }}
+                      />
                     </div>
+                    <span className="valueSection">
+                      {height}
+                    </span>
                   </div>
-                  <hr />
-                  <div className="payBtn" onClick={() => { handlePayBtn() }}>
-                    <img src="/image/icon/payment.png" height={"50px"} />
+
+                  <div className=" d-flex align-items-center p-2">
+                    <label
+                      htmlFor="formPlaintextWidth"
+                      className="me-2"
+                      style={{ flex: "0 0 25%" }}
+                    >
+                      Depth
+                    </label>
+                    <div className="modelSizeDimention" >
+                      <input
+                        id="formPlaintextWidth"
+                        type="range"
+                        step={5}
+                        min={50}
+                        max={70}
+                        className="range-slider"
+                        value={depth}
+                        onChange={(e) => {
+                          setDepth(Number(e.target.value));
+                        }}
+                      />
+                    </div>
+                    <span className="valueSection">
+                      {depth}
+                    </span>
                   </div>
                 </Form>
+              </div>
+
+              <div className="overlay1" style={{ display: "flex", flexDirection: "column" }}>
+                <div style={{ display: "flex", justifyContent: "center" }}>
+                  <h4 className="headerFont" style={{ gap: "3px " }}>
+                    EACH COLOR MATTERS
+                  </h4>
+                </div>
+                {/* <hr className="priceMatterHrTag" /> */}
+                <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
+                  <span className="componenetTitle">frame</span>
+                </div>
+                <img
+                  src={URLs.EGGERCATEGORY}
+                  className="materialImgBtn"
+                  onClick={() => {
+                    setIsclickedMaterialCategory("Egger");
+                    setPrice({ ...price, material: "Egger" })
+                  }}
+                />
+                <span className="bottomBarComponentTitleContainer">
+                  <span
+                    className="bottomBarComponentTitle"
+                    onClick={() => handleComponent("Frame")}
+                  >
+                    Metalic
+                  </span>
+                  <div className="seperateLine"></div>
+                  <span
+                    className="bottomBarComponentTitle"
+                    onClick={() => handleComponent("Interior")}
+                  >
+                    Plain
+                  </span>
+                  <div className="seperateLine"></div>
+                  <span
+                    className="bottomBarComponentTitle"
+                    onClick={() => handleComponent("Door")}
+                  >
+                    Wood
+                  </span>
+                </span>
+                <div >
+                  {[...Array(COUNTBYCATEGORY.Egger)].map((item, index) => {
+                    return (
+                      <img
+                        src={`/texture/Egger/Egger (${index + 1}).jpg`}
+
+                        className={"buttonColor"}
+                        onClick={() => {
+                          setSelectedMaterial(
+                            `${isclickedMaterialCategory} (${index + 1})`
+                          );
+                          setIsSelectedMaterial(true);
+                        }}
+                      />
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </>
@@ -333,7 +411,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
             <div className={"toggle-container"}>
               <MdKeyboardDoubleArrowRight
                 className={"left-sidebar-toggle-icon"}
-                size={30}
+
                 onClick={() => onToggle()}
               />
             </div>
@@ -356,21 +434,15 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                     {computedPrice?.Total || 0}KD
                   </div>
                 </div>
-                <hr />
+                <hr className="priceMatterHrTag" />
                 <div className="payBtn" onClick={() => { handlePayBtn() }}>
-                  <img src="/image/icon/payment.png" height={"50px"} />
+                  <img src="/image/icon/payment.png" className="paymentImgBtn" />
                 </div>
               </Form>
             </div>
           </>
         )}
-        <div className={"toggle-container room-toggle"}>
-          <CiRuler
-            className={"left-sidebar-toggle-icon"}
-            size={30}
-            onClick={() => setIsClickRoom(!isClickRoom)}
-          />
-        </div>
+
       </div>
       {isClickRoom && (
         <div className="room-dimention-overlay">
@@ -381,14 +453,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
               alignItems: "center",
             }}
           >
-            <h4
-              style={{
-                fontSize: "18px",
-                fontWeight: "bold",
-                width: "100%",
-                textAlign: "center",
-              }}
-            >
+            <h4 className="roomDemensionTitle" >
               ROOM DIMENTION
             </h4>
             <MdOutlineClose
@@ -399,18 +464,13 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
               size={20}
             />
           </div>
-          <hr style={{ border: "2px solid #2c4d54" }} />
-          <Form
-            style={{
-              fontSize: "18px",
-              color: "black",
-              fontWeight: "bold",
-            }}
+          <hr className="priceMatterHrTag" />
+          <Form className="roomDimensionFont"
           >
             <div className=" d-flex align-items-center p-2">
               <label
                 htmlFor="formPlaintextWidth"
-                className="me-3"
+                className="me-2"
                 style={{ flex: "0 0 25%" }}
               >
                 Width
@@ -445,7 +505,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
             <div className=" d-flex align-items-center p-2">
               <label
                 htmlFor="formPlaintextWidth"
-                className="me-3"
+                className="me-2"
                 style={{ flex: "0 0 25%" }}
               >
                 Height
@@ -480,7 +540,7 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
             <div className=" d-flex align-items-center p-2">
               <label
                 htmlFor="formPlaintextWidth"
-                className="me-3"
+                className="me-2"
                 style={{ flex: "0 0 25%" }}
               >
                 Length
@@ -515,6 +575,13 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
           </Form>
         </div>
       )}
+      <div className={"toggle-container room-toggle"}>
+        <CiRuler
+          className={"left-sidebar-toggle-icon"}
+          size={30}
+          onClick={() => setIsClickRoom(!isClickRoom)}
+        />
+      </div>
     </>
   );
 }

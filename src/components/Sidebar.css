@@ -12,7 +12,6 @@
   justify-content: center;
   padding-bottom: 15px;
   background-color: rgba(228, 225, 225, 0.438);
-
   box-shadow: inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6);
   text-shadow: 1px 1px 2px #ffffff;
 }
@@ -39,13 +38,13 @@
   justify-content: space-evenly;
   color: #2a2a2a;
   gap: 6px;
-  font-weight: bold;
 }
 
 .sidebarRHeader {
   font-size: 1rem;
   text-align: center;
-  padding: 10px;
+  font-weight: bold;
+  padding: 5px;
   justify-content: center;
   align-items: center;
   background-color: rgba(228, 225, 225, 0.438);

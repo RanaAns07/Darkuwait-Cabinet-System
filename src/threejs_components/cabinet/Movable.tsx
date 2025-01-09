@@ -91,7 +91,6 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
             obj.current?.setRotation(rot)
             pointer.current?.setNextKinematicTranslation(vec)
           }}
-
           onDragEnd={() => {
             matrix.setPosition(vec.copy(obj.current?.translation()))
             setIsOrbitState(true)

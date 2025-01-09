@@ -17,7 +17,7 @@ import { getBaseModelPrice, getPrice, delPrice } from "../api/priceApi";
 import "./Configurator.css";
 import { getPaymentDetail } from "../api/measurementApi";
 import { COUNTBYCATEGORY } from "../config/cabinetConfig";
-export function Configurator({ isActive = false, onToggle = () => { } }) {
+export function Configurator() {
   const width = useConfiguratorStore((select) => select.width);
   const setWidth = useConfiguratorStore((select) => select.setWidth);
   const height = useConfiguratorStore((select) => select.height);
@@ -56,6 +56,9 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
   );
   const [computedPrice, setComputedPrice] = useState<any>({});
   const [paymentDetail, setPaymentDetail] = useState([]);
+  const [isActive, setIsActive] = useState(true);
+  const [isActive1, setIsActive1] = useState(true);
+  const [isActive2, setIsActive2] = useState(true);
   const fetchPriceUpdate = async () => {
     const predictedPrice = await getPrice(price);
     let predictModelPrice: any = 0;
@@ -171,42 +174,47 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
   return (
     <>
       <div className="left-sidebar-container" >
-        {isActive ? (
-          <>
-            <div className="overlay1" style={{ display: "flex" }}>
+        <div className="overlay2">
+          <Form>
+            <div className=" d-flex align-items-center pl-6">
               <img
-                className="m-0 p-0"
+                className="m-0 p-0 logoImg"
                 src="./image/logo/logo.png"
-                height={"25px"}
-              />
-              <div className="configTitle">EACH PRICE MATTERS</div>
-              <MdKeyboardDoubleArrowLeft
+              />&nbsp;&nbsp;
+              <label
+                htmlFor="formPlaintextWidth"
+                className="m-6 titleStyle"
+              >
+                Total Price:
+              </label>
+              <div className="valueStyle">
+                {computedPrice?.Total || 0}KD
+              </div>
+            </div>
+            <hr className="priceMatterHrTag" />
+            <div className="payBtn" onClick={() => { handlePayBtn() }}>
+              <span>Payment &nbsp;&nbsp;</span>
+              <img src="/image/icon/payment1.png" className="paymentImgBtn" />
+            </div>
+          </Form>
+        </div>
+        <div className="left-sidebar-container-body">
+          <div className="overlay1" >
+            <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center" }}>
+              <h4 className="headerFont">
+                EACH PRICE MATTERS
+              </h4>
+              {isActive ? (<MdKeyboardDoubleArrowLeft
                 className="left-sidebar-toggle-icon"
-                onClick={() => onToggle()}
-              />
+                onClick={() => setIsActive(!isActive)}
+              />) : (<MdKeyboardDoubleArrowRight
+                className="left-sidebar-toggle-icon"
+                onClick={() => setIsActive(!isActive)}
+              />)}
             </div>
-            <div className="overlay2">
-              <Form>
-                <div className=" d-flex align-items-center pl-6">
-                  <label
-                    htmlFor="formPlaintextWidth"
-                    className="m-6 titleStyle"
-                  >
-                    Total Price:
-                  </label>
-                  <div className="valueStyle">
-                    {computedPrice?.Total || 0}KD
-                  </div>
-                </div>
+            {isActive && (
+              <>
                 <hr className="priceMatterHrTag" />
-                <div className="payBtn" onClick={() => { handlePayBtn() }}>
-                  <img src="/image/icon/payment.png" className="paymentImgBtn" />
-                </div>
-              </Form>
-            </div>
-            <div className="left-sidebar-container-body">
-
-              <div className="overlay2">
                 <Form className="containFont">
                   <div className=" d-flex align-items-center p-2">
                     <label
@@ -254,14 +262,24 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                     </div>
                   </div>
                 </Form>
-              </div>
-
-              <div className="overlay1">
-                <div style={{ display: "flex", justifyContent: "center", }}>
-                  <h4 className="headerFont">
-                    EACH SIZE MATTERS
-                  </h4>
-                </div>
+              </>
+            )}
+          </div>
+          <div className="overlay1">
+            <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center" }}>
+              <h4 className="headerFont">
+                EACH SIZE MATTERS
+              </h4>
+              {isActive1 ? (<MdKeyboardDoubleArrowLeft
+                className="left-sidebar-toggle-icon"
+                onClick={() => setIsActive1(!isActive1)}
+              />) : (<MdKeyboardDoubleArrowRight
+                className="left-sidebar-toggle-icon"
+                onClick={() => setIsActive1(!isActive1)}
+              />)}
+            </div>
+            {isActive1 && (
+              <>
                 <hr className="priceMatterHrTag" />
                 <Form className="containFont">
                   <div className="d-flex align-items-center p-2">
@@ -344,14 +362,24 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                     </span>
                   </div>
                 </Form>
-              </div>
+              </>)}
+          </div>
 
-              <div className="overlay1" style={{ display: "flex", flexDirection: "column" }}>
-                <div style={{ display: "flex", justifyContent: "center" }}>
-                  <h4 className="headerFont" style={{ gap: "3px " }}>
-                    EACH COLOR MATTERS
-                  </h4>
-                </div>
+          <div className="overlay1" style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center" }}>
+              <h4 className="headerFont" style={{ gap: "3px " }}>
+                EACH COLOR MATTERS
+              </h4>
+              {isActive2 ? (<MdKeyboardDoubleArrowLeft
+                className="left-sidebar-toggle-icon"
+                onClick={() => setIsActive2(!isActive2)}
+              />) : (<MdKeyboardDoubleArrowRight
+                className="left-sidebar-toggle-icon"
+                onClick={() => setIsActive2(!isActive2)}
+              />)}
+            </div>
+            {isActive2 && (
+              <>
                 {/* <hr className="priceMatterHrTag" /> */}
                 <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
                   <span className="componenetTitle">frame</span>
@@ -403,47 +431,12 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
                     );
                   })}
                 </div>
-              </div>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className={"toggle-container"}>
-              <MdKeyboardDoubleArrowRight
-                className={"left-sidebar-toggle-icon"}
 
-                onClick={() => onToggle()}
-              />
-            </div>
-            <div className="overlay2">
-              <Form
-                style={{
-                  fontSize: "14px",
-                  color: "black",
-                  fontWeight: "bold",
-                }}
-              >
-                <div className=" d-flex align-items-center p-2">
-                  <label
-                    htmlFor="formPlaintextWidth"
-                    className="m-6 titleStyle"
-                  >
-                    Total Price:
-                  </label>
-                  <div className="valueStyle">
-                    {computedPrice?.Total || 0}KD
-                  </div>
-                </div>
-                <hr className="priceMatterHrTag" />
-                <div className="payBtn" onClick={() => { handlePayBtn() }}>
-                  <img src="/image/icon/payment.png" className="paymentImgBtn" />
-                </div>
-              </Form>
-            </div>
-          </>
-        )}
+              </>)}
+          </div>
+        </div>
+      </div >
 
-      </div>
       {isClickRoom && (
         <div className="room-dimention-overlay">
           <div
@@ -574,7 +567,8 @@ export function Configurator({ isActive = false, onToggle = () => { } }) {
             </div>
           </Form>
         </div>
-      )}
+      )
+      }
       <div className={"toggle-container room-toggle"}>
         <CiRuler
           className={"left-sidebar-toggle-icon"}

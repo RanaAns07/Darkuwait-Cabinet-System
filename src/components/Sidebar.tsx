@@ -10,7 +10,7 @@ function Sidebar() {
       setDraggedModel(id);
     }
     return CABINET_ITEMS.map((item: any, index: any) => (
-      <div className="cabinetItem mb-1 pt-4" key={index}>
+      <div className="cabinetItem  pt-4" key={index}>
         <div className="cabinetItemBody">
           <img
             src={`thumbnails/cabinets/${item.id}.jpg`}
@@ -20,27 +20,27 @@ function Sidebar() {
             className="cabbinetItemImg"
           />
         </div>
-        <span style={{ color: "black", marginTop: "1vh" }}>
+        <span className="descriptionTitle">
           description
         </span>
         <div className="cabinetDescription">
           <div>
-            <b>{item.childObjInfo.shelves}</b>Shelve/
+            <b>{item.childObjInfo.Shelf}</b>Shelve/
           </div>
           <div>
-            <b>{item.childObjInfo.hanger}</b>Hanger
+            <b>{item.childObjInfo.Hanger}</b>Hanger
           </div>
         </div>
       </div>
     ));
   };
   return (
-    <div className="cabinetItemContainer">
-      <span className="sidebarRHeader mb-2">EACH DESIGN MATTERS</span>
-      <div
+    <>
+      <span className="sidebarRHeader ">EACH MODEL MATTERS</span>
+      {/* <div
         style={{
-          boxShadow: "inset 0px 0px 12px 6px rgba(155, 152, 152, 0.6)",
-          backgroundColor: "rgba(228, 225, 225, 0.438)",
+          boxShadow: "inset 0px 0px 2px 2px rgba(155, 152, 152, 0.6)",
+          backgroundColor: "rgba(255, 255, 255, 0.616)",
           height: "60px",
           display: "flex",
           alignItems: "flex-end",
@@ -62,9 +62,11 @@ function Sidebar() {
         >
           <span className="sidebarCabinetTitle">DAR CABINETS</span>
         </div>
+      </div> */}
+      <div className="cabinetItemContainer">
+        <RenderButtons />
       </div>
-      <RenderButtons />
-    </div>
+    </>
   );
 }
 

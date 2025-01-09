@@ -121,7 +121,7 @@ h2 {
   width: 60px;
   height: 45px;
   padding-top: 10px;
-  transform: translate3d(calc(50%), 0, 0);
+  transform: translate3d(calc(50%), calc(-300%), 0);
   text-align: left;
   background: #cccccc;
   color: rgb(0, 0, 0);

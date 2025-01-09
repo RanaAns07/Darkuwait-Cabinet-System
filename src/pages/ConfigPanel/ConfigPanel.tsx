@@ -9,7 +9,6 @@ import "./ConfigPanel.css";
 import { MdMenu } from "react-icons/md";
 const ConfigPanel = () => {
   const [toggleBtn, setToggleBtn] = useState(false);
-  const [isActive, setIsActive] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const selectedMesh = useBottomBarStore((select) => select.selectedMesh);
   const clickOutline = useModelStore((select) => select.clickOutline);
@@ -24,12 +23,7 @@ const ConfigPanel = () => {
       window.removeEventListener("resize", handleResize);
     };
   }, [setIsMobile]);
-  const onToggle = () => {
-    if (!isActive) setToggleBtn(false);
-    setIsActive(!isActive);
-  };
   const onRightToggle = () => {
-    if (!toggleBtn) setIsActive(false);
     setToggleBtn(!toggleBtn);
   };
   return (
@@ -48,7 +42,7 @@ const ConfigPanel = () => {
         <MdMenu />
       </div>
       <div>
-        <Configurator isActive={isActive} onToggle={onToggle} />
+        <Configurator />
       </div>
       <div className={toggleBtn ? "sidebarR active" : "sidebarR"}>
         <Sidebar />

@@ -21,15 +21,15 @@
 .toggleBtn {
   cursor: pointer;
   position: fixed;
-  top: 25px;
-  right: -1vw;
-  transform: translateX(-2vw);
+  top: 50%;
+  right: -1.6vw;
+  transform: translateX(-1vw);
   transition: background-color 0.5s ease-in-out, transform 0.5s ease-in-out;
   z-index: 2;
 }
 
 .toggleBtn.active {
-  transform: translateX(-32vw);
+  transform: translateX(-31.2vw);
 }
 
 .sidebarB {
@@ -77,7 +77,10 @@
   padding: 0.3em 0em;
   margin: 0 0.3em 0 0.3em;
   border: 0.01em solid rgb(253, 254, 255);
-  border-radius: 0.5em;
+  border-top-left-radius: 0.5em;
+  border-bottom-left-radius: 0.5em;
+  border-top-right-radius: 0em;
+  border-bottom-right-radius: 0em;
   box-sizing: border-box;
   text-decoration: none;
   font-weight: 300;
@@ -85,7 +88,7 @@
   text-shadow: 0 0.04em 0.04em rgba(12, 12, 12, 0.253);
   text-align: center;
   transition: all 0.2s;
-  background-color: rgba(228, 225, 225, 0.438);
+  background-color: rgba(255, 255, 255, 0.432);
   font-size: 25px;
 }
 

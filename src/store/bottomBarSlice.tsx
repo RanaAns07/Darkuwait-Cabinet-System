@@ -5,19 +5,23 @@ export interface BottomBarSlice {
     isclickedMaterialCategory: string;
     selectedMaterial: string;
     isSelectedMaterial: boolean;
+    materialKind: string;
     setSelectedMesh: (selectedMesh: string) => void;
     setIsclickedMaterialCategory: (isclickedMaterialCategory: string) => void;
     setSelectedMaterial: (selectedMaterial: string) => void;
     setIsSelectedMaterial: (isSelectedMaterial: boolean) => void;
+    setMaterialKind: (materialKind: string) => void;
 }
 
 export const useBottomBarStore = create<BottomBarSlice>((set) => ({
     selectedMesh: "null",
-    isclickedMaterialCategory: "",
-    selectedMaterial: "Atlas (3)",
+    isclickedMaterialCategory: "Egger",
+    selectedMaterial: "",
     isSelectedMaterial: false,
+    materialKind: "Metal",
     setSelectedMesh: (selectedMesh: string) => set({ selectedMesh }),
     setIsclickedMaterialCategory: (isclickedMaterialCategory: string) => set({ isclickedMaterialCategory }),
     setSelectedMaterial: (selectedMaterial: string) => set({ selectedMaterial }),
     setIsSelectedMaterial: (isSelectedMaterial: boolean) => set({ isSelectedMaterial }),
+    setMaterialKind: (materialKind: string) => set({ materialKind }),
 }));

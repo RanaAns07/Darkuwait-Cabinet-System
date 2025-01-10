@@ -279,8 +279,20 @@ export const CABINET_ITEMS: any = [
 ];
 
 export const COUNTBYCATEGORY = {
-  Atlas: 20,
-  Egger: 20,
-  Cleaf: 20,
+  Egger: {
+    Metal: 3,
+    Plain: 3,
+    Wooden: 14
+  },
+  Atlas: {
+    Lenin: 5,
+    Plain: 4,
+    Wooden: 11
+  },
+  Kindle: {
+    Concret: 6,
+    Plain: 3,
+    Wooden: 11
+  },
   Other: 3
 }

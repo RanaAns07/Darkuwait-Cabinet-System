@@ -23,12 +23,13 @@ export function Model(props: any) {
   const setPrice = useConfiguratorStore((select) => select.setPrice);
   const setIsDoubleClickedModel = useModelStore((select) => select.setIsDoubleClickedModel);
   const selectedMaterial: any = useBottomBarStore((select) => select.selectedMaterial);
+  const materialKind: any = useBottomBarStore((select) => select.materialKind);
   const width = useConfiguratorStore((select) => select.width);
   const height = useConfiguratorStore((select) => select.height);
   const depth = useConfiguratorStore((select) => select.depth);
   const roomSize: any = useConfiguratorStore((select) => select.roomSize);
   const clickedComponent: any = useModelStore((select) => select.clickedComponent);
-  const setIsclickedMaterialCategory = useBottomBarStore((select) => select.setIsclickedMaterialCategory);
+  const isclickedMaterialCategory = useBottomBarStore((select) => select.isclickedMaterialCategory);
   const setClickOutline = useModelStore((select) => select.setClickOutline);
   const clickOutline = useModelStore((select) => select.clickOutline);
   const room = useGLTF(URLs.ROOM_MODEL);
@@ -51,11 +52,17 @@ export function Model(props: any) {
     reflectivity: 0.2,
     thickness: 13,
   });
-  if (selectedMaterial !== "") {
-    texture = useTexture({ map: `./texture/${selectedMaterial.replace(/[^a-zA-Z]/g, "")}/${selectedMaterial}.jpg` });
-  } else {
-    texture = {};
-  }
+
+  texture = useTexture({ map: `/texture/${isclickedMaterialCategory}/${materialKind}/${selectedMaterial || 'Metal (1)'}.jpg` });
+  // try {
+  //   texture = useTexture({ map: `/texture/${isclickedMaterialCategory}/${materialKind}/${selectedMaterial}.jpg` });
+  //   console.log(`texture: `, texture);
+  // } catch (error) {
+  //   console.log(error);
+  //   texture = {};
+  // } finally {
+  //   texture = texture || {};
+  // }
   let appliedMatrial: any;
   switch (selectedMaterial) {
     case "Glass (1)":
@@ -90,7 +97,6 @@ export function Model(props: any) {
     console.log("intersects.length", intersects.length);
     if (intersects.length > 0) {
       setClickOutline(clickOutline.fill(false));
-      setIsclickedMaterialCategory("");
       const targetObject: any = intersects[0].object;
       if (targetObject.parent.parent.name !== "placedModel") {
         setIsDoubleClickedModel(false);

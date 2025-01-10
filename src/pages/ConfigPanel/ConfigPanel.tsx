@@ -39,7 +39,7 @@ const ConfigPanel = () => {
         className={toggleBtn ? "toggleBtn active keybind" : "toggleBtn keybind"}
         onClick={onRightToggle}
       >
-        <MdMenu />
+        <img src="/image/icon/cabinet.png" width={"100%"} />
       </div>
       <div>
         <Configurator />

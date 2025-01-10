@@ -173,7 +173,9 @@
   text-align: center;
 }
 .materialImgBtn {
-  width: 100%;
+  width: 80%;
+  margin-top: 5px;
+  margin-bottom: 5px;
   aspect-ratio: 4;
 }
 .seperateLine {

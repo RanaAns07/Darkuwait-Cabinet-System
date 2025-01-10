@@ -3,6 +3,8 @@ import {
   MdKeyboardDoubleArrowLeft,
   MdKeyboardDoubleArrowRight,
   MdOutlineClose,
+  MdNavigateBefore,
+  MdNavigateNext
 } from "react-icons/md";
 import { URLs } from "../const/urls";
 import { CiRuler } from "react-icons/ci";
@@ -38,6 +40,11 @@ export function Configurator() {
   const selectedMesh: any = useBottomBarStore((select) => select.selectedMesh);
   const setIsDeleted = useTopBarStore((select) => select.setIsDeleted);
   const setIsSelectedMaterial = useBottomBarStore((select) => select.setIsSelectedMaterial);
+  const setMaterialKind = useBottomBarStore((select) => select.setMaterialKind);
+  const materialKind = useBottomBarStore((select) => select.materialKind);
+  const setIsDoubleClickedModel = useModelStore((select) => select.setIsDoubleClickedModel);
+  const isDoubleClickedModel = useModelStore((select) => select.isDoubleClickedModel);
+
   const setSelectedMaterial = useBottomBarStore(
     (select) => select.setSelectedMaterial
   );
@@ -56,9 +63,11 @@ export function Configurator() {
   );
   const [computedPrice, setComputedPrice] = useState<any>({});
   const [paymentDetail, setPaymentDetail] = useState([]);
-  const [isActive, setIsActive] = useState(true);
-  const [isActive1, setIsActive1] = useState(true);
-  const [isActive2, setIsActive2] = useState(true);
+  const [isActive, setIsActive] = useState(false);
+  const [isActive1, setIsActive1] = useState(false);
+  const [isActive2, setIsActive2] = useState(false);
+  const images = [URLs.EGGERCATEGORY, URLs.ATLASCATEGORY, URLs.KINDLEMATERIAL]; // Your image URLs
+  const [currentIndex, setCurrentIndex] = useState(0);
   const fetchPriceUpdate = async () => {
     const predictedPrice = await getPrice(price);
     let predictModelPrice: any = 0;
@@ -148,17 +157,42 @@ export function Configurator() {
     const responsePayData: any = await fetchPaymentDetail(formData);
     window.location.href = `https://dar-kuwait.com/design-details?designId=${responsePayData?._id}`
   }
+
   const handleComponent = (component: string) => {
     let temp: string = component;
-    if (temp === "Interior") {
-      temp = "Shelf";
-    }
+    // price = { name: name, uuid: targetObject.parent.parent.parent.parent.item.uuid, component: targetObject.name, count: count }
     setSelectedMesh(temp);
     setClickedComponent(temp);
+
   };
 
+  const handleNavigation = (direction: number) => {
+    setCurrentIndex((prevIndex) => {
+      // setIsclickedMaterialCategory("Egger");
+      // setPrice({ ...price, material: "Egger" });
+      // setIsClickMaterialFlag(true);
+
+      const newIndex = (prevIndex + direction + images.length) % images.length;
+      if (newIndex === 0) {
+        setIsclickedMaterialCategory(`Egger`);
+        setMaterialKind("Metal");
+        setSelectedMaterial("Metal (1)")
+      }
+      if (newIndex === 1) {
+        setIsclickedMaterialCategory(`Atlas`);
+        setMaterialKind("Lenin");
+        setSelectedMaterial("Lenin (1)")
+      }
+      if (newIndex === 2) {
+        setIsclickedMaterialCategory(`Kindle`);
+        setMaterialKind("Concret");
+        setSelectedMaterial("Concret (1)")
+      }
+      return newIndex;
+    });
+  };
   useEffect(() => {
-    if (!isSelectedMaterial) return
+    if (!isSelectedMaterial) return;
     fetchPriceUpdate();
     setIsSelectedMaterial(false)
   }, [isSelectedMaterial]);
@@ -171,6 +205,7 @@ export function Configurator() {
     if (!isDeleted) return
     fetchPriceDelete();
   }, [isDeleted]);
+
   return (
     <>
       <div className="left-sidebar-container" >
@@ -370,48 +405,238 @@ export function Configurator() {
               <h4 className="headerFont" style={{ gap: "3px " }}>
                 EACH COLOR MATTERS
               </h4>
-              {isActive2 ? (<MdKeyboardDoubleArrowLeft
+              {isDoubleClickedModel ? (<MdKeyboardDoubleArrowLeft
                 className="left-sidebar-toggle-icon"
-                onClick={() => setIsActive2(!isActive2)}
+                onClick={() => setIsDoubleClickedModel(false)}
               />) : (<MdKeyboardDoubleArrowRight
                 className="left-sidebar-toggle-icon"
-                onClick={() => setIsActive2(!isActive2)}
+                onClick={() => {
+                  setIsDoubleClickedModel(true);
+                  setIsclickedMaterialCategory(`Egger`);
+                  setMaterialKind(`Metal`);
+                  setSelectedMaterial("Metal (1)");
+                  // setPrice({ ...price, material: `Egger` });
+                }}
               />)}
             </div>
-            {isActive2 && (
+            {isDoubleClickedModel && (
               <>
-                {/* <hr className="priceMatterHrTag" /> */}
                 <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
-                  <span className="componenetTitle">frame</span>
+                  <span className="bottomBarComponentTitleContainer">
+                    <span
+                      className="bottomBarComponentTitle"
+                      onClick={() => handleComponent("Frame")}
+                    >
+                      Frame
+                    </span>
+                    <div className="seperateLine"></div>
+                    <span
+                      className="bottomBarComponentTitle"
+                      onClick={() => handleComponent("Shelf")}
+                    >
+                      Shelf
+                    </span>
+                    <div className="seperateLine"></div>
+                    <span
+                      className="bottomBarComponentTitle"
+                      onClick={() => handleComponent("Door")}
+                    >
+                      Door
+                    </span>
+                  </span>
                 </div>
-                <img
-                  src={URLs.EGGERCATEGORY}
-                  className="materialImgBtn"
-                  onClick={() => {
-                    setIsclickedMaterialCategory("Egger");
-                    setPrice({ ...price, material: "Egger" })
-                  }}
-                />
-                <span className="bottomBarComponentTitleContainer">
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  < MdNavigateBefore size={30} style={{ cursor: "pointer" }} onClick={() => handleNavigation(-1)} />
+                  {/* <img
+                          src={URLs.EGGERCATEGORY}
+                          className="materialImgBtn"
+                          onClick={() => {
+                            setIsclickedMaterialCategory("Egger");
+                            setPrice({ ...price, material: "Egger" });
+                            setIsClickMaterialFlag(true);
+                          }}
+                        /> */}
+                  <img
+                    src={images[currentIndex]}
+                    className="materialImgBtn"
+                    alt={`Material ${currentIndex + 1}`}
+                  />
+                  <MdNavigateNext size={30} style={{ cursor: "pointer" }} onClick={() => handleNavigation(1)} />
+                </div>
+                {/* <img
+                        src={URLs.ATLASCATEGORY}
+                        className="materialImgBtn"
+                        onClick={() => {
+                          setIsclickedMaterialCategory("Atlas");
+                          setPrice({ ...price, material: "Atlas" });
+                          setIsClickMaterialFlag(true);
+                        }}
+                      />
+                      <img
+                        src={URLs.KINDLEMATERIAL}
+                        className="materialImgBtn"
+                        onClick={() => {
+                          setIsclickedMaterialCategory("Kindle");
+                          setPrice({ ...price, material: "Kindle" });
+                          setIsClickMaterialFlag(true);
+                        }}
+                      /> */}
+
+                {
+                  isclickedMaterialCategory === "Egger" ? (
+                    <>
+                      <span className="bottomBarComponentTitleContainer">
+                        <span
+                          className="bottomBarComponentTitle"
+                          onClick={() => { setMaterialKind("Metal"); setSelectedMaterial("Metal (1)"); }}
+                        >
+                          Metal
+                        </span>
+                        <div className="seperateLine"></div>
+                        <span
+                          className="bottomBarComponentTitle"
+                          onClick={() => { setMaterialKind("Plain"); setSelectedMaterial("Plain (1)"); }}
+                        >
+                          Plain
+                        </span>
+                        <div className="seperateLine"></div>
+                        <span
+                          className="bottomBarComponentTitle"
+                          onClick={() => { setMaterialKind("Wooden"); setSelectedMaterial("Wooden (1)"); }}
+                        >
+                          Wooden
+                        </span>
+                      </span>
+                      <div >
+                        {[...Array((COUNTBYCATEGORY?.Egger as any)[materialKind])].map((item, index) => {
+                          return (
+                            <img
+                              key={index}
+                              src={`/texture/Egger/${materialKind}/${materialKind} (${index + 1}).jpg`}
+                              className={"buttonColor"}
+                              onClick={() => {
+                                setPrice({ ...price, material: isclickedMaterialCategory })
+                                setSelectedMaterial(
+                                  `${materialKind} (${index + 1})`
+                                );
+                                setIsSelectedMaterial(true);
+                              }}
+                            />
+                          );
+                        })}
+                      </div>
+                    </>
+                  ) : isclickedMaterialCategory === "Atlas" ? (
+                    <>
+
+                      <span className="bottomBarComponentTitleContainer">
+                        <span
+                          className="bottomBarComponentTitle"
+                          onClick={() => { setMaterialKind("Lenin"); setSelectedMaterial("Lenin (1)"); }}
+                        >
+                          Lenin
+                        </span>
+                        <div className="seperateLine"></div>
+                        <span
+                          className="bottomBarComponentTitle"
+                          onClick={() => { setMaterialKind("Plain"); setSelectedMaterial("Plain (1)"); }}
+                        >
+                          Plain
+                        </span>
+                        <div className="seperateLine"></div>
+                        <span
+                          className="bottomBarComponentTitle"
+                          onClick={() => { setMaterialKind("Wooden"); setSelectedMaterial("Wooden (1)"); }}
+                        >
+                          Wooden
+                        </span>
+                      </span>
+                      <div >
+                        {[...Array((COUNTBYCATEGORY.Atlas as any)[materialKind])].map((item, index) => {
+                          return (
+                            <img
+                              src={`/texture/Atlas/${materialKind}/${materialKind} (${index + 1}).jpg`}
+                              className={"buttonColor"}
+                              onClick={() => {
+                                setPrice({ ...price, material: isclickedMaterialCategory })
+                                setSelectedMaterial(
+                                  `${materialKind} (${index + 1})`
+                                );
+                                setIsSelectedMaterial(true);
+                              }}
+                            />
+                          );
+                        })}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+
+                      <span className="bottomBarComponentTitleContainer">
+                        <span
+                          className="bottomBarComponentTitle"
+                          onClick={() => { setMaterialKind("Concret"); setSelectedMaterial("Concret (1)"); }}
+                        >
+                          Concret
+                        </span>
+                        <div className="seperateLine"></div>
+                        <span
+                          className="bottomBarComponentTitle"
+                          onClick={() => { setMaterialKind("Plain"); setSelectedMaterial("Plain (1)"); }}
+                        >
+                          Plain
+                        </span>
+                        <div className="seperateLine"></div>
+                        <span
+                          className="bottomBarComponentTitle"
+                          onClick={() => { setMaterialKind("Wooden"); setSelectedMaterial("Wooden (1)"); }}
+                        >
+                          Wooden
+                        </span>
+                      </span>
+                      <div >
+                        {[...Array((COUNTBYCATEGORY.Kindle as any)[materialKind])].map((item, index) => {
+                          return (
+                            <img
+                              src={`/texture/Kindle/${materialKind}/${materialKind} (${index + 1}).jpg`}
+                              className={"buttonColor"}
+                              onClick={() => {
+                                setPrice({ ...price, material: isclickedMaterialCategory })
+                                setSelectedMaterial(
+                                  `${materialKind} (${index + 1})`
+                                );
+                                setIsSelectedMaterial(true);
+                              }}
+                            />
+                          );
+                        })}
+                      </div>
+                    </>
+                  )
+                }
+
+
+
+                {/* <span className="bottomBarComponentTitleContainer">
                   <span
                     className="bottomBarComponentTitle"
                     onClick={() => handleComponent("Frame")}
                   >
-                    Metalic
+                    Frame
                   </span>
                   <div className="seperateLine"></div>
                   <span
                     className="bottomBarComponentTitle"
-                    onClick={() => handleComponent("Interior")}
+                    onClick={() => handleComponent("Shelf")}
                   >
-                    Plain
+                    Shelf
                   </span>
                   <div className="seperateLine"></div>
                   <span
                     className="bottomBarComponentTitle"
                     onClick={() => handleComponent("Door")}
                   >
-                    Wood
+                    Door
                   </span>
                 </span>
                 <div >
@@ -419,7 +644,6 @@ export function Configurator() {
                     return (
                       <img
                         src={`/texture/Egger/Egger (${index + 1}).jpg`}
-
                         className={"buttonColor"}
                         onClick={() => {
                           setSelectedMaterial(
@@ -430,7 +654,7 @@ export function Configurator() {
                       />
                     );
                   })}
-                </div>
+                </div> */}
 
               </>)}
           </div>

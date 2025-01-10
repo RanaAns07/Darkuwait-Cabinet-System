@@ -44,7 +44,7 @@ const BottomBar = (props: any) => {
                 : isclickedMaterialCategory === "Egger"
                   ? COUNTBYCATEGORY.Egger
                   : isclickedMaterialCategory === "Cleaf"
-                    ? COUNTBYCATEGORY.Cleaf
+                    ? COUNTBYCATEGORY.Kindle
                     : COUNTBYCATEGORY.Other
             ),
           ].map((item, index) => {

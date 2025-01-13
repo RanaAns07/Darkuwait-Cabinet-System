@@ -3,14 +3,21 @@ import { useBottomBarStore } from "../store/bottomBarSlice";
 import { useTopBarStore } from "../store/topBarSlice";
 import { URLs } from "../const/urls";
 function Topbar() {
-  let droppedModel = useModelStore((select) => select.droppedModel);
-  const setDroppedModel = useModelStore((select) => select.setDroppedModel);
-  const selectedMesh: any = useBottomBarStore((select) => select.selectedMesh);
-  const setIsDeleted = useTopBarStore((select) => select.setIsDeleted);
-  const setClickOutline = useModelStore((select) => select.setClickOutline);
-  const setClickedModel = useModelStore((select) => select.setClickedModel);
+  let droppedModel = useModelStore((select: any) => select.droppedModel);
+  const setDroppedModel = useModelStore((select: any) => select.setDroppedModel);
+  const seletedModel = useModelStore((select: any) => select.seletedModel);
+  const setIsDeleted = useTopBarStore((select: any) => select.setIsDeleted);
+  const setClickOutline = useModelStore((select: any) => select.setClickOutline);
+  const setClickedModel = useModelStore((select: any) => select.setClickedModel);
+  const setShowCuboidCollider = useModelStore((select: any) => select.setShowCuboidCollider);
+  const showCuboidCollider = useModelStore((select: any) => select.showCuboidCollider);
   const handleClickDelBtn = () => {
-    droppedModel = droppedModel.filter((model: any) => model.position !== selectedMesh.position);
+
+    // setShowCuboidCollider(false);
+    // droppedModel.findIndex((obj: any) => obj.position === selectedMesh.position) - 1;
+    // showCuboidCollider.splice(droppedModel.findIndex((obj: any) => obj.position === selectedMesh.position), 1)
+    // setShowCuboidCollider(showCuboidCollider);
+    droppedModel = droppedModel.filter((model: any) => model.position !== seletedModel.position);
     setClickedModel(null);
     const formattedArray = Array(droppedModel.length).fill(false);
     setClickOutline(formattedArray);

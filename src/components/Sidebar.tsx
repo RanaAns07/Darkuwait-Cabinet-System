@@ -4,7 +4,7 @@ import { useSideBarStore } from "../store/SideBarSlice";
 import "./Sidebar.css";
 function Sidebar() {
   const RenderButtons: any = () => {
-    const setDraggedModel = useSideBarStore((select) => select.setDraggedModel);
+    const setDraggedModel = useSideBarStore((select: any) => select.setDraggedModel);
     function handleMouseDonwn(event: any, id: string) {
       useGLTF.preload(`models/cabinets/${id}.glb`);
       setDraggedModel(id);
@@ -13,7 +13,7 @@ function Sidebar() {
       <div className="cabinetItem  pt-4" key={index}>
         <div className="cabinetItemBody">
           <img
-            src={`thumbnails/cabinets/${item.id}.jpg`}
+            src={`thumbnails/cabinets/${item.id}.png`}
             width="90%"
             onMouseDown={(event) => handleMouseDonwn(event, item.id)}
             onTouchStart={(event) => handleMouseDonwn(event, item.id)}
@@ -21,7 +21,7 @@ function Sidebar() {
           />
         </div>
         <span className="descriptionTitle">
-          description
+          Description
         </span>
         <div className="cabinetDescription">
           <div>

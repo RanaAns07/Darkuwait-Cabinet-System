@@ -1,6 +1,6 @@
 import { Gltf, Preload, useGLTF, useTexture } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Physics, RigidBody, CuboidCollider } from "@react-three/rapier"
 import { Ground } from "../ground/Ground";
 import { Mesh, Raycaster, Vector2, MeshStandardMaterial, Color, MeshPhysicalMaterial, } from "three";
@@ -11,29 +11,34 @@ import { URLs } from "../../const/urls";
 import { CABINET_ITEMS } from "../../config/cabinetConfig";
 import { Movable } from "./Movable";
 import { isMobile, isTablet, isDesktop, isBrowser } from 'react-device-detect';
+import { ModelLoader } from "../loader/ModelLoader";
 export function Model(props: any) {
   const [mesh, setMesh] = useState<Mesh | null>(null);
   const [selectedID, setSelectedID] = useState(null)
   const [selectedModelID, setSelectedModelID] = useState(null)
-  const droppedModel = useModelStore((select) => select.droppedModel);
-  const setSelectedMesh = useBottomBarStore((select) => select.setSelectedMesh);
-  let price: any = useConfiguratorStore((select) => select.price);
-  const clickedModel = useModelStore((select) => select.clickedModel);
-  const setClickedModel = useModelStore((select) => select.setClickedModel);
-  const setPrice = useConfiguratorStore((select) => select.setPrice);
-  const setIsDoubleClickedModel = useModelStore((select) => select.setIsDoubleClickedModel);
-  const selectedMaterial: any = useBottomBarStore((select) => select.selectedMaterial);
-  const materialKind: any = useBottomBarStore((select) => select.materialKind);
-  const width = useConfiguratorStore((select) => select.width);
-  const height = useConfiguratorStore((select) => select.height);
-  const depth = useConfiguratorStore((select) => select.depth);
-  const roomSize: any = useConfiguratorStore((select) => select.roomSize);
-  const clickedComponent: any = useModelStore((select) => select.clickedComponent);
-  const isclickedMaterialCategory = useBottomBarStore((select) => select.isclickedMaterialCategory);
-  const setClickOutline = useModelStore((select) => select.setClickOutline);
-  const clickOutline = useModelStore((select) => select.clickOutline);
+  const droppedModel = useModelStore((select: any) => select.droppedModel);
+  const setSelectedMesh = useBottomBarStore((select: any) => select.setSelectedMesh);
+  const selectedMesh = useBottomBarStore((select: any) => select.selectedMesh);
+  let price: any = useConfiguratorStore((select: any) => select.price);
+  let showCuboidCollider = useModelStore((select: any) => select.showCuboidCollider);
+  const clickedModel = useModelStore((select: any) => select.clickedModel);
+  const setClickedModel = useModelStore((select: any) => select.setClickedModel);
+  const setPrice = useConfiguratorStore((select: any) => select.setPrice);
+  const setIsDoubleClickedModel = useModelStore((select: any) => select.setIsDoubleClickedModel);
+  const selectedMaterial: any = useBottomBarStore((select: any) => select.selectedMaterial);
+  const materialKind: any = useBottomBarStore((select: any) => select.materialKind);
+  const width = useConfiguratorStore((select: any) => select.width);
+  const height = useConfiguratorStore((select: any) => select.height);
+  const depth = useConfiguratorStore((select: any) => select.depth);
+  const roomSize: any = useConfiguratorStore((select: any) => select.roomSize);
+  const clickedComponent: any = useModelStore((select: any) => select.clickedComponent);
+  const isclickedMaterialCategory = useBottomBarStore((select: any) => select.isclickedMaterialCategory);
+  const setClickOutline = useModelStore((select: any) => select.setClickOutline);
+  const clickOutline = useModelStore((select: any) => select.clickOutline);
+  const isClickedApplyAll = useConfiguratorStore((select: any) => select.isClickedApplyAll);
+  const setIsClickedApplyAll = useConfiguratorStore((select: any) => select.setIsClickedApplyAll);
   const room = useGLTF(URLs.ROOM_MODEL);
-  let texture: any;
+
   const glassMaterial = new MeshPhysicalMaterial({
     metalness: 0.9,
     roughness: 0.9,
@@ -53,10 +58,9 @@ export function Model(props: any) {
     thickness: 13,
   });
 
-  texture = useTexture({ map: `/texture/${isclickedMaterialCategory}/${materialKind}/${selectedMaterial || 'Metal (1)'}.jpg` });
+  const texture = useTexture({ map: `/texture/${isclickedMaterialCategory}/${materialKind}/${selectedMaterial || 'Metal (1)'}.jpg` });
   // try {
   //   texture = useTexture({ map: `/texture/${isclickedMaterialCategory}/${materialKind}/${selectedMaterial}.jpg` });
-  //   console.log(`texture: `, texture);
   // } catch (error) {
   //   console.log(error);
   //   texture = {};
@@ -80,6 +84,18 @@ export function Model(props: any) {
       break;
   }
   useEffect(() => {
+    if (isClickedApplyAll === true) {
+      const avaModels = clickedModel?.parent?.parent?.parent?.children;
+      for (let i = 5; i < avaModels.length; i++) {
+        avaModels[i]?.children[0]?.children[1]?.children[0]?.children[0]?.children.map((item: any) => {
+          if (item.name === selectedMesh)
+            item.material = appliedMatrial;
+        });
+      }
+      setIsClickedApplyAll(false);
+    }
+  }, [isClickedApplyAll])
+  useEffect(() => {
     mesh ? (mesh.material = appliedMatrial) : null;
     setMesh(mesh);
   }, [selectedMaterial]);
@@ -91,10 +107,8 @@ export function Model(props: any) {
     event.stopPropagation();
     mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
     mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
-    console.log("event.type", event);
     raycaster.current.setFromCamera(mouse.current, camera);
     const intersects = raycaster.current.intersectObjects(scene.children, true);
-    console.log("intersects.length", intersects.length);
     if (intersects.length > 0) {
       setClickOutline(clickOutline.fill(false));
       const targetObject: any = intersects[0].object;
@@ -148,11 +162,12 @@ export function Model(props: any) {
     }
   };
 
-
   let tempClickedModel: any = null;
+
   useEffect(() => {
+
     if (clickedModel !== null && clickedModel.children) {
-      clickedModel.children[0].children[0].children.map(
+      clickedModel?.children[0]?.children[0]?.children.map(
         (item: any, index: any) => {
           item.material = item.material.clone();
           item.material.color = new Color("white");
@@ -172,9 +187,8 @@ export function Model(props: any) {
 
   const handleLongTouchStart = (e: any) => {
     if (isMobile || isTablet) {
-      const timeout = setTimeout(() => {
+      const timeout: any = setTimeout(() => {
         // Handle long touch action here
-        console.log("Long touch detected!");
         handleRaycastPointer(e); // Example of what you might want to do
       }, 1000); // 1000ms (1 second) for long touch
       setTouchTimeout(timeout);
@@ -189,11 +203,10 @@ export function Model(props: any) {
       }
     }
   };
-  console.log("all colliders in scene:", scene);
 
   return (
     <>
-      <Preload all />
+      {/* <Preload all /> */}
       <Physics timeStep="vary">
         <group
           scale={[
@@ -231,6 +244,7 @@ export function Model(props: any) {
                 setClickedModel={setClickedModel}
               >
                 <group name={"placedModel"} >
+                  {/* <Suspense fallback={<ModelLoader />}> */}
                   <Gltf
                     src={`/models/cabinets/${item.id}.glb`}
                     onPointerEnter={handleRaycastPointerHover}
@@ -239,10 +253,15 @@ export function Model(props: any) {
                     onPointerUp={handleLongTouchEnd}
                     onDoubleClick={handleRaycastPointer}
                   />
-                  <CuboidCollider
-                    args={[0.55 * cabnetWdth, 1.3, 0.6]}
-                    position={[0, 1.3, 0]}
-                  />
+                  {
+
+                    showCuboidCollider[index] &&
+                    (<CuboidCollider
+                      args={[0.55 * cabnetWdth, 1.3, 0.6]}
+                      position={[0, 1.3, 0]}
+                    />)
+                  }
+                  {/* </Suspense> */}
                 </group>
               </Movable>
             </>

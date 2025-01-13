@@ -5,7 +5,7 @@ export interface TopBarSlice {
     setIsDeleted: (isDeleted: boolean) => void;
 }
 
-export const useTopBarStore = create<TopBarSlice>((set) => ({
+export const useTopBarStore = create<TopBarSlice>((set: any) => ({
     isDeleted: false,
     setIsDeleted: (isDeleted: boolean) => set({ isDeleted }),
 }));

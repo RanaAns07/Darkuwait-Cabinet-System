@@ -18,7 +18,7 @@ export function Ground() {
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     texture.repeat.set(4, 4);
   });
-  const roomSize: any = useConfiguratorStore((select) => select.roomSize);
+  const roomSize: any = useConfiguratorStore((select: any) => select.roomSize);
 
   return (
     <mesh rotation-x={-Math.PI * 0.5} castShadow receiveShadow position={[0, 0.01, -4]}>

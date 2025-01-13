@@ -13,13 +13,13 @@
     "@react-three/fiber": "^8.17.10",
     "@react-three/postprocessing": "^2.16.3",
     "@react-three/rapier": "1.2.1",
+    "@reactour/tour": "^3.7.0",
     "@types/three": "^0.150.2",
     "axios": "^1.7.9",
     "bootstrap": "^5.3.3",
-    "fs": "^0.0.1-security",
     "gsap": "^3.12.5",
+    "intro.js": "^7.2.0",
     "latest": "^0.2.0",
-    "path": "^0.12.7",
     "react": "^18.2.0",
     "react-bootstrap": "^2.10.6",
     "react-device-detect": "^2.2.3",
@@ -27,16 +27,20 @@
     "react-dnd-html5-backend": "^16.0.1",
     "react-dom": "^18.2.0",
     "react-icons": "^5.4.0",
+    "react-joyride": "2.9.3",
     "react-router-dom": "^7.1.1",
+    "react-scripts": "^4.0.0",
     "three": "^0.171.0",
     "uuid": "^11.0.3",
     "zustand": "^4.5.5"
   },
   "devDependencies": {
+    "@types/node": "^22.10.5",
     "@types/react": "^18.0.28",
     "@types/react-dom": "^18.0.11",
     "@vitejs/plugin-react": "^3.1.0",
-    "typescript": "^4.9.3",
+    "ts-loader": "^9.5.1",
+    "typescript": "^4.9.5",
     "vite": "^4.2.0"
   }
 }

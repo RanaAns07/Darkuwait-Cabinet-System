@@ -1,35 +1,162 @@
-import React, { Suspense, useContext, useLayoutEffect, useMemo } from "react";
+import React, { Suspense, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import ConfigPanel from "./pages/ConfigPanel/ConfigPanel";
 import Scene from "./threejs_components";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Bvh, Environment, Preload, useGLTF } from "@react-three/drei";
-import { easing } from "maath";
-import * as THREE from "three";
-import {
-  EffectComposer,
-  EffectComposerContext,
-  N8AO,
-  Outline,
-  SMAA,
-  TiltShift2,
-  ToneMapping,
-  Selection,
-} from "@react-three/postprocessing";
-import { CABINET_ITEMS } from "./config/cabinetConfig";
+import { Canvas } from "@react-three/fiber";
+import { Environment, Preload, useGLTF, useProgress, useTexture } from "@react-three/drei";
+import { Selection } from "@react-three/postprocessing";
+import { CABINET_ITEMS, COUNTBYCATEGORY } from "./config/cabinetConfig";
+import Joyride from "react-joyride";
+import { Loader } from "./threejs_components/loader/Loader";
 function App() {
   CABINET_ITEMS.forEach((prev: any) => {
-    useGLTF.preload(`/models/cabinets/${prev.id}.glb`)
+    useGLTF.preload(`/models/cabinets/${prev.id}.glb`);
   })
+
+  const preloadTextures = (category: string, subCategory: string, count: number) => {
+    for (let i = 1; i <= count; i++) {
+      useTexture.preload(`/texture/${category}/${subCategory}/${subCategory} (${i}).jpg`);
+    }
+  };
+
+  // Iterate over COUNTBYCATEGORY to preload all textures
+  for (const category in COUNTBYCATEGORY) {
+    if (COUNTBYCATEGORY.hasOwnProperty(category)) {
+      const subCategories = (COUNTBYCATEGORY as any)[category];
+      for (const subCategory in subCategories) {
+        if (subCategories.hasOwnProperty(subCategory)) {
+          const count = subCategories[subCategory];
+          preloadTextures(category, subCategory, count);
+        }
+      }
+    }
+  }
+
+  const [runTour, setRunTour] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
+  const steps: any = [
+    {
+      target: 'Canvas',
+      placement: 'center',
+      title: 'DAR design',
+      content: 'Welcome to here DAR cabinet system configurator!',
+      disableBeacon: true,
+      status: 'warning'
+    },
+    {
+      target: '.keybind',
+      placement: 'left',
+      title: 'RIGHT SIDEBAR TOOGEL BUTTON',
+      content: 'This is toogle button to drag cabinet model.',
+      disableBeacon: true,
+    },
+
+    {
+      target: '.roomSizeBtn',
+      placement: 'top',
+      title: 'ROOM SIZE ADJUSTMENT BUTTON',
+      content: 'You can adjust room size (width, length, height) in here.',
+      disableBeacon: true,
+    },
+    {
+      target: '.left-sidebar-container',
+      placement: 'right',
+      title: 'LEFT SIDEBAR PART',
+      content: 'You can adjust room size (width, length, height) in here.',
+      disableBeacon: true,
+    },
+    {
+      target: '.overlay2',
+      placement: 'right',
+      title: 'TOTAL PRICE SHOW PART',
+      content: 'You can see the total price that be changed by your operation on the work space real',
+      disableBeacon: true,
+    },
+    {
+      target: '.payBtn',
+      placement: 'right',
+      title: 'PAYMENT BUTTON',
+      content: 'You can pay via click this button and bill will be charged.',
+      disableBeacon: true,
+    },
+    // {
+    //   target: '.priceDetail',
+    //   placement: 'right',
+    //   title: 'DETAILED PRICE SHOW TOOGLE',
+    //   content: 'You can see the total price that be changed by your operation on the work space real',
+    //   disableBeacon: true,
+    // },
+  ];
+
+  function LoadingScreen({ isLoading }: any) {
+    return (
+      isLoading && (
+        <Loader />
+      )
+    )
+  }
+
+  function CanvasLoader() {
+    const { progress } = useProgress()
+    console.log(progress);
+
+    if (parseFloat(progress.toFixed(0)) >= 100) {
+      setIsLoading(false)
+    }
+    return null
+  }
+
   return (
     <>
-      <Suspense fallback={<div>Loading...</div>}>
-        <ConfigPanel />
-        <Canvas
-          shadows
-          flat
-          dpr={[1, 1.5]}
-        >
+      <LoadingScreen isLoading={isLoading} />
+
+      {
+        true && (
+          <Joyride
+            steps={steps}
+            run={runTour}
+            showProgress={true}
+            disableOverlayClose
+            continuous
+            showSkipButton
+            disableScrollParentFix
+            spotlightClicks={false}
+            styles={{
+              options: {
+                zIndex: 120,
+                arrowColor: "#5caeab",
+                backgroundColor: "#5caeab",
+                overlayColor: "rgba(92, 174, 171, .3)",
+                primaryColor: "#5caeab",
+                textColor: "#fff",
+              },
+              buttonBack: {
+                color: "#fff",
+              },
+              spotlight: {
+                borderRadius: "20px",
+                padding: "10px",
+                zIndex: 1000,
+                fontSize: "1.2em",
+              },
+            }}
+            callback={(data: any) => {
+              const { status } = data;
+              if (status === 'finished' || status === 'skipped') {
+                setRunTour(false); // stop the tour on finish or skip
+              }
+            }}
+          />)
+      }
+      <ConfigPanel />
+      <Canvas
+        shadows
+        flat
+        dpr={[1, 1.5]}
+      >
+
+        <Preload all />
+        <Suspense fallback={<CanvasLoader />}>
           <Environment
             files="./hdr/evening_road_01_puresky_4k.hdr"
             blur={0}
@@ -37,14 +164,13 @@ function App() {
             backgroundIntensity={0.5}
             environmentIntensity={0.5}
           />
-          <Preload all />
           <Selection>
             {/* <Bvh> */}
             <Scene />
             {/* </Bvh> */}
           </Selection>
-        </Canvas>
-      </Suspense>
+        </Suspense>
+      </Canvas>
     </>
   );
 }

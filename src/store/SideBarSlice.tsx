@@ -5,7 +5,7 @@ export interface SideBarSlice {
     setDraggedModel: (draggedModel: string) => void;
 }
 
-export const useSideBarStore = create<SideBarSlice>((set) => ({
+export const useSideBarStore = create<SideBarSlice>((set: any) => ({
     draggedModel: "",
     setDraggedModel: (model: string) => set({ draggedModel: model }),
 }));

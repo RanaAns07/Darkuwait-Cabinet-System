@@ -12,27 +12,30 @@ import { useIndexStore } from "../store/indexSlice";
 import { CABINET_ITEMS } from "../config/cabinetConfig";
 import { v4 as uuidv4 } from "uuid"
 import { Vector3 } from "three";
+import { ModelLoader } from "./../threejs_components/loader/ModelLoader"
 const Scene = () => {
   const { scene, camera } = useThree();
   const raycaster = useRef(new THREE.Raycaster());
   const mouse = useRef(new THREE.Vector2());
-  const setDroppedModel = useModelStore((select) => select.setDroppedModel);
-  const droppedModel = useModelStore((select) => select.droppedModel);
-  const setWidth = useConfiguratorStore((select) => select.setWidth);
-  const setHeight = useConfiguratorStore((select) => select.setHeight);
-  const setDepth = useConfiguratorStore((select) => select.setDepth);
-  const setSeletedMesh = useBottomBarStore((select) => select.setSelectedMesh);
-  const draggedModel = useSideBarStore((select) => select.draggedModel);
-  const setDraggedModel = useSideBarStore((select) => select.setDraggedModel);
-  const roomSize: any = useConfiguratorStore((select) => select.roomSize);
-  const setClickOutline: any = useModelStore((select) => select.setClickOutline);
-  const clickOutline: any = useModelStore((select) => select.clickOutline);
-  const setPriceData: any = useConfiguratorStore((select) => select.setPriceData);
-  const setIsCreated: any = useIndexStore((select) => select.setIsCreated);
+  const setDroppedModel = useModelStore((select: any) => select.setDroppedModel);
+  const droppedModel = useModelStore((select: any) => select.droppedModel);
+  const setWidth = useConfiguratorStore((select: any) => select.setWidth);
+  const setHeight = useConfiguratorStore((select: any) => select.setHeight);
+  const setDepth = useConfiguratorStore((select: any) => select.setDepth);
+  const setSeletedMesh = useBottomBarStore((select: any) => select.setSelectedMesh);
+  const draggedModel = useSideBarStore((select: any) => select.draggedModel);
+  const setDraggedModel = useSideBarStore((select: any) => select.setDraggedModel);
+  const roomSize: any = useConfiguratorStore((select: any) => select.roomSize);
+  const setClickOutline: any = useModelStore((select: any) => select.setClickOutline);
+  const clickOutline: any = useModelStore((select: any) => select.clickOutline);
+  const setPriceData: any = useConfiguratorStore((select: any) => select.setPriceData);
+  const setIsCreated: any = useIndexStore((select: any) => select.setIsCreated);
   const [orbitControlState, setOrbitControlState] = useState(false);
   const [info, setInfo] = useState({});
-  const isOrbitState: any = useIndexStore((select) => select.isOrbitState);
-  const setIsOrbitState: any = useIndexStore((select) => select.setIsOrbitState);
+  const isOrbitState: any = useIndexStore((select: any) => select.isOrbitState);
+  const setIsOrbitState: any = useIndexStore((select: any) => select.setIsOrbitState);
+  const setShowCuboidCollider = useModelStore((select: any) => select.setShowCuboidCollider);
+  const showCuboidCollider = useModelStore((select: any) => select.showCuboidCollider);
   const cameraLimits = {
     xMin: -1 * roomSize.width * 3.8 / 600,
     xMax: roomSize.width * 3.8 / 600,
@@ -132,7 +135,6 @@ const Scene = () => {
     raycaster.current.setFromCamera(mouse.current, camera);
     const intersects = raycaster.current.intersectObjects(scene.children, true);
     // if (intersects.length > 0 && intersects.length < 2) {
-    console.log(draggedModel);
 
     if (intersects[0].object.userData.meshKey === undefined && draggedModel) {
       setWidth(1);
@@ -168,6 +170,7 @@ const Scene = () => {
             }
             break;
         }
+        setShowCuboidCollider([...showCuboidCollider, true]);
         setDraggedModel("");
         return;
       } else {
@@ -183,7 +186,7 @@ const Scene = () => {
   };
   // const handleClick = (event: any) => {
   //   event.preventDefault();
-  //   console.log("afjafjdaf", event);
+  //   ("afjafjdaf", event);
 
   // };
   useEffect(() => {
@@ -240,15 +243,22 @@ const Scene = () => {
       <PerspectiveCamera makeDefault fov={50} position={[0, 2, -7]} />
       <directionalLight
         color={"white"}
-        intensity={1}
-        position={[-5, 2, 4]}
-        shadow-radius={10}
+        intensity={2}
+        position={[-5, 2, -4]}
+        shadow-radius={18}
         isDirectionalLight
       />
-      <ambientLight intensity={0.2} />
-      <Suspense fallback={<Loader />}>
-        <Model orbitControlState={orbitControlState} setInfo={setInfo} />
-      </Suspense>
+      <directionalLight
+        color={"white"}
+        intensity={2}
+        position={[5, 2, 4]}
+        shadow-radius={18}
+        isDirectionalLight
+      />
+      <ambientLight intensity={0.4} />
+      {/* <Suspense fallback={<ModelLoader />}> */}
+      <Model orbitControlState={orbitControlState} setInfo={setInfo} />
+      {/* </Suspense> */}
     </>
   );
 };

@@ -17,7 +17,24 @@
 .sidebarT.active {
   transform: translateY(0);
 }
-
+.left-sidebar-container {
+  position: fixed;
+  left: 0;
+  top: 20px;
+  z-index: 100;
+}
+.roomSizeBtn {
+  z-index: 100;
+  cursor: pointer;
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  color: black;
+  background-color: rgba(190, 190, 187, 0.616);
+  box-sizing: border-box;
+  border: 1px solid rgb(255, 255, 255);
+  border-radius: 10px;
+}
 .toggleBtn {
   cursor: pointer;
   position: fixed;
@@ -64,6 +81,7 @@
   transform: translateX(30vw);
   transition: transform 0.2s ease-in-out;
   border-radius: 15px;
+  background-color: rgba(255, 255, 255, 0.8);
 }
 
 .sidebarR.active {

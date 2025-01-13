@@ -7,8 +7,9 @@ import { useModelStore } from "../../store/modelSlice";
 import { useIndexStore } from "../../store/indexSlice";
 import { Select } from "@react-three/postprocessing";
 export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedModelID, children, ...props }: any) {
-  const setIsOrbitState = useIndexStore((select) => select.setIsOrbitState);
-  const clickedComponent = useModelStore((select) => select.clickedComponent);
+  const setIsOrbitState = useIndexStore((select: any) => select.setIsOrbitState);
+  const clickedComponent = useModelStore((select: any) => select.clickedComponent);
+  const setSeletedModel = useModelStore((select: any) => select.setSeletedModel);
   const id = useMemo(() => uuidv4(), [])
   const [matrix] = useState(() => {
     const position = props.position || [0, 0, 0]
@@ -38,7 +39,8 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     formattedArray[modelIndex] = true;
     props.setClickOutline(formattedArray);
     if (!props.clickOutline) props.setSelectedMesh("null");
-    props.setSelectedMesh(props.item);
+    // setSelectedMesh(props.item);
+    setSeletedModel(props.item);
     props.setClickedModel(e.eventObject.children[1]);
     setSelectedModelID(modelIndex)
     setSelectedID(selectedID ? null : id)

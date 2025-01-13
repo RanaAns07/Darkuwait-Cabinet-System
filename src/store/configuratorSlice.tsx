@@ -8,16 +8,18 @@ export interface ConfiguratorSlice {
     roomSize: object;
     isClickRoom: boolean;
     priceData: object,
+    isClickedApplyAll: boolean
     setWidth: (width: number) => void;
     setHeight: (height: number) => void;
     setDepth: (depth: number) => void;
     setPrice: (price: any) => void;
     setRoomSize: (roomSize: object) => void;
     setIsClickRoom: (gaps: boolean) => void;
+    setIsClickedApplyAll: (isClickedApplyAll: boolean) => void;
     setPriceData: (priceData: object[]) => void;
 }
 
-export const useConfiguratorStore = create<ConfiguratorSlice>((set) => ({
+export const useConfiguratorStore = create<ConfiguratorSlice>((set: any) => ({
     width: 1,
     height: 240,
     depth: 60,
@@ -28,6 +30,7 @@ export const useConfiguratorStore = create<ConfiguratorSlice>((set) => ({
         length: 600
     },
     isClickRoom: false,
+    isClickedApplyAll: false,
     priceData: {
         name: "",
         Frame: {
@@ -50,4 +53,5 @@ export const useConfiguratorStore = create<ConfiguratorSlice>((set) => ({
     setRoomSize: (roomSize: object) => set({ roomSize }),
     setIsClickRoom: (isClickRoom: boolean) => set({ isClickRoom }),
     setPriceData: (priceData: object[]) => set({ priceData }),
+    setIsClickedApplyAll: (isClickedApplyAll: boolean) => set({ isClickedApplyAll }),
 }));

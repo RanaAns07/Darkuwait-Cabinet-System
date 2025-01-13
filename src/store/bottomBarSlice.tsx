@@ -13,7 +13,7 @@ export interface BottomBarSlice {
     setMaterialKind: (materialKind: string) => void;
 }
 
-export const useBottomBarStore = create<BottomBarSlice>((set) => ({
+export const useBottomBarStore = create<BottomBarSlice>((set: any) => ({
     selectedMesh: "null",
     isclickedMaterialCategory: "Egger",
     selectedMaterial: "",

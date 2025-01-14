@@ -13,6 +13,7 @@ import { CABINET_ITEMS } from "../config/cabinetConfig";
 import { v4 as uuidv4 } from "uuid"
 import { Vector3 } from "three";
 import { ModelLoader } from "./../threejs_components/loader/ModelLoader"
+import { Bloom, DepthOfField, EffectComposer } from "@react-three/postprocessing";
 const Scene = () => {
   const { scene, camera } = useThree();
   const raycaster = useRef(new THREE.Raycaster());
@@ -243,22 +244,38 @@ const Scene = () => {
       <PerspectiveCamera makeDefault fov={50} position={[0, 2, -7]} />
       <directionalLight
         color={"white"}
-        intensity={2}
+        intensity={1}
         position={[-5, 2, -4]}
         shadow-radius={18}
         isDirectionalLight
       />
       <directionalLight
         color={"white"}
-        intensity={2}
+        intensity={1}
         position={[5, 2, 4]}
         shadow-radius={18}
         isDirectionalLight
       />
+      <directionalLight
+        color={"white"}
+        intensity={1}
+        position={[-5, 2, 4]}
+        shadow-radius={18}
+        isDirectionalLight
+      />
+      <directionalLight
+        color={"white"}
+        intensity={1}
+        position={[5, 2, -4]}
+        shadow-radius={18}
+        isDirectionalLight
+      />
       <ambientLight intensity={0.4} />
-      {/* <Suspense fallback={<ModelLoader />}> */}
+      {/* <EffectComposer enableNormalPass> */}
+      {/* <Bloom luminanceThreshold={1} mipmapBlur luminanceSmoothing={0.025} levels={6} intensity={2} /> */}
+      {/* <DepthOfField target={new Vector3(0, 0, 13)} focalLength={0.3} bokehScale={15} height={700} /> */}
+      {/* </EffectComposer> */}
       <Model orbitControlState={orbitControlState} setInfo={setInfo} />
-      {/* </Suspense> */}
     </>
   );
 };

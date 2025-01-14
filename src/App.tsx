@@ -8,7 +8,11 @@ import { Selection } from "@react-three/postprocessing";
 import { CABINET_ITEMS, COUNTBYCATEGORY } from "./config/cabinetConfig";
 import Joyride from "react-joyride";
 import { Loader } from "./threejs_components/loader/Loader";
+import { Loadpin } from "./threejs_components/loader/Loadpin";
+import { useIndexStore } from "./store/indexSlice";
 function App() {
+  const isLoading = useIndexStore((select) => select.isLoading);
+  const setIsLoading = useIndexStore((select) => select.setIsLoading);
   CABINET_ITEMS.forEach((prev: any) => {
     useGLTF.preload(`/models/cabinets/${prev.id}.glb`);
   })
@@ -33,7 +37,7 @@ function App() {
   }
 
   const [runTour, setRunTour] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const steps: any = [
     {
       target: 'Canvas',
@@ -88,10 +92,17 @@ function App() {
     // },
   ];
 
-  function LoadingScreen({ isLoading }: any) {
+  function LoadingScreen({ isInitialLoading }: any) {
+    return (
+      isInitialLoading && (
+        <Loader />
+      )
+    )
+  }
+  function ComponentLoading({ isLoading }: any) {
     return (
       isLoading && (
-        <Loader />
+        <Loadpin />
       )
     )
   }
@@ -99,16 +110,16 @@ function App() {
   function CanvasLoader() {
     const { progress } = useProgress()
     console.log(progress);
-
     if (parseFloat(progress.toFixed(0)) >= 100) {
-      setIsLoading(false)
+      setIsInitialLoading(false)
     }
     return null
   }
 
   return (
     <>
-      <LoadingScreen isLoading={isLoading} />
+      <LoadingScreen isInitialLoading={isInitialLoading} />
+      <ComponentLoading isLoading={isLoading} />
 
       {
         true && (
@@ -154,7 +165,6 @@ function App() {
         flat
         dpr={[1, 1.5]}
       >
-
         <Preload all />
         <Suspense fallback={<CanvasLoader />}>
           <Environment

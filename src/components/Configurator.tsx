@@ -57,6 +57,8 @@ export function Configurator() {
   const setClickedComponent = useModelStore((select: any) => select.setClickedComponent);
   const setSelectedMesh = useBottomBarStore((select: any) => select.setSelectedMesh);
   const setIsclickedMaterialCategory = useBottomBarStore((select: any) => select.setIsclickedMaterialCategory);
+  const setIsLoading = useIndexStore((select: any) => select.setIsLoading);
+  const isLoading = useIndexStore((select: any) => select.isLoading);
   const [computedPrice, setComputedPrice] = useState<any>({});
   const [paymentDetail, setPaymentDetail] = useState([]);
   const [isActive, setIsActive] = useState(false);
@@ -68,15 +70,18 @@ export function Configurator() {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const fetchPriceUpdate = async () => {
+    setIsLoading(true);
     const predictedPrice = await getPrice(price);
     let predictModelPrice: any = 0;
     if (droppedModel.length === 0) predictModelPrice = 0;
     predictedPrice.component && setComputedPrice((prev: any) => ({ ...prev, Total: prev?.Total + predictedPrice?.subPrice, [predictedPrice?.component]: prev[predictedPrice?.component] + predictedPrice?.subPrice }));
+    setIsLoading(false);
   };
   const [ClickTexture, setClickTexture] = useState(false);
 
   const fetchPriceCreate = async () => {
-    var baseModelPrice: any = await getBaseModelPrice(priceData)
+    setIsLoading(true);
+    var baseModelPrice: any = await getBaseModelPrice(priceData);
     setComputedPrice((prev: any) => ({
       ...prev,
       Total: (prev?.Total || 0) + baseModelPrice?.price || 0,
@@ -85,9 +90,11 @@ export function Configurator() {
       Shelf: (prev?.Shelf || 0) + baseModelPrice?.shelf?.Price || 0,
       Door: (prev?.Door || 0) + baseModelPrice?.door?.Price || 0,
     }));
+    setIsLoading(false);
   };
 
   const fetchPriceDelete = async () => {
+    setIsLoading(true);
     let predictedPrice: any = 0;
     if (seletedModel) {
       if (droppedModel.length === 0) {
@@ -102,7 +109,6 @@ export function Configurator() {
       } else {
         predictedPrice = await delPrice(seletedModel.uuid);
       }
-
       setComputedPrice((prev: any) => ({
         ...prev,
         Total: prev.Total - predictedPrice.model.price,
@@ -112,11 +118,16 @@ export function Configurator() {
         Door: prev.Door - predictedPrice.model.door.Price,
       }));
       setIsDeleted(false);
+      setIsLoading(false);
     }
   };
 
   const fetchPaymentDetail = async (paymentPayload: any) => {
-    return await getPaymentDetail(paymentPayload);
+    setIsLoading(true);
+    const getPayDetail = await getPaymentDetail(paymentPayload);
+    setIsLoading(false);
+    return getPayDetail;
+
   };
 
   function objectToFormData(obj: any) {
@@ -677,7 +688,7 @@ export function Configurator() {
               }
 
               {
-                flagTexture && (
+                (flagTexture || selectedMesh !== null) && (
                   <button onClick={applyToAllBtnClick} className="bottomBarComponentTitleContainer">apply to all {selectedMesh}</button>
                 )
               }

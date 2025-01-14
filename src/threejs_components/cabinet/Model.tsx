@@ -3,7 +3,7 @@ import { useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Physics, RigidBody, CuboidCollider } from "@react-three/rapier"
 import { Ground } from "../ground/Ground";
-import { Mesh, Raycaster, Vector2, MeshStandardMaterial, Color, MeshPhysicalMaterial, } from "three";
+import { Mesh, Raycaster, Vector2, MeshStandardMaterial, Color, MeshPhysicalMaterial, RepeatWrapping, } from "three";
 import { useModelStore } from "../../store/modelSlice";
 import { useBottomBarStore } from "../../store/bottomBarSlice";
 import { useConfiguratorStore } from "../../store/configuratorSlice";
@@ -59,6 +59,8 @@ export function Model(props: any) {
   });
 
   const texture = useTexture({ map: `/texture/${isclickedMaterialCategory}/${materialKind}/${selectedMaterial || 'Metal (1)'}.jpg` });
+  texture.map.wrapS = texture.map.wrapT = RepeatWrapping;
+  texture.map.repeat.set(1, 1);
   // try {
   //   texture = useTexture({ map: `/texture/${isclickedMaterialCategory}/${materialKind}/${selectedMaterial}.jpg` });
   // } catch (error) {

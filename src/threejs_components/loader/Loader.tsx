@@ -16,7 +16,7 @@ export function Loader() {
     // </group>
 
     <div className="scene">
-      <div className="cube-wrapper">
+      {/* <div className="cube-wrapper">
         <div className="cube">
           <div className="cube-faces">
             <div className="cube-face shadow"></div>
@@ -28,10 +28,11 @@ export function Loader() {
             <div className="cube-face front"></div>
           </div>
         </div>
-      </div>
-      <div style={{ position: "absolute", color: "white" }}>
-        Loading...
-      </div>
+      </div> */}
+      <img src="/gif/34-PM-unscreen-1736858072306.gif" />
+      {/* <div style={{ bottom: "30%" }}> */}
+      {/* Loading... */}
+      {/* </div> */}
     </div>
   )
 }

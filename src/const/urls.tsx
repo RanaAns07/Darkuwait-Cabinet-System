@@ -5,5 +5,5 @@ export const URLs = {
     EGGERCATEGORY: "/thumbnails/materialCatetory/IMG-20241213-WA0006.jpg",
     ATLASCATEGORY: "/thumbnails/materialCatetory/IMG-20241213-WA0007.jpg",
     KINDLEMATERIAL: "/thumbnails/materialCatetory/IMG-20241213-WA0005.jpg",
-    OTHERCATEGORY: "/texture/Glass/glass.jpg",
-}
+    OTHERCATEGORY: "/thumbnails/materialCatetory/glass.jpg",
+}   

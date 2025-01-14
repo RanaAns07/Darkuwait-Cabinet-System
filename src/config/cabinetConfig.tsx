@@ -293,5 +293,10 @@ export const COUNTBYCATEGORY = {
     Concret: 6,
     Plain: 3,
     Wooden: 11
+  },
+  Other: {
+    Glass: 1,
+    Plain: 1,
+    Wooden: 1
   }
 }

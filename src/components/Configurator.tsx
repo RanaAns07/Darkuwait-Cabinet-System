@@ -63,7 +63,8 @@ export function Configurator() {
   const [isActive1, setIsActive1] = useState(false);
   const [isActive2, setIsActive2] = useState(false);
   const [flagTexture, setFlagTexture] = useState(false);
-  const images = [URLs.EGGERCATEGORY, URLs.ATLASCATEGORY, URLs.KINDLEMATERIAL]; // Your image URLs
+  let images: any;
+  selectedMesh === "Door" ? images = [URLs.EGGERCATEGORY, URLs.ATLASCATEGORY, URLs.KINDLEMATERIAL, URLs.OTHERCATEGORY] : images = [URLs.EGGERCATEGORY, URLs.ATLASCATEGORY, URLs.KINDLEMATERIAL]// Your image URLs
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const fetchPriceUpdate = async () => {
@@ -187,6 +188,11 @@ export function Configurator() {
         setIsclickedMaterialCategory(`Kindle`);
         setMaterialKind("Concret");
         setSelectedMaterial("Concret (1)")
+      }
+      if (newIndex === 3) {
+        setIsclickedMaterialCategory(`Other`);
+        setMaterialKind("Glass");
+        setSelectedMaterial("Glass (1)")
       }
       return newIndex;
     });
@@ -581,7 +587,7 @@ export function Configurator() {
                       })}
                     </div>
                   </>
-                ) : (
+                ) : isclickedMaterialCategory === "Kindle" ? (
                   <>
                     <span className="bottomBarComponentTitleContainer">
                       <span
@@ -610,6 +616,49 @@ export function Configurator() {
                         return (
                           <img
                             src={`/texture/Kindle/${materialKind}/${materialKind} (${index + 1}).jpg`}
+                            className={"buttonColor"}
+                            onClick={() => {
+                              setPrice({ ...price, material: isclickedMaterialCategory })
+                              setSelectedMaterial(
+                                `${materialKind} (${index + 1})`
+                              );
+                              setIsSelectedMaterial(true);
+                              setFlagTexture(true);
+                            }}
+                          />
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <span className="bottomBarComponentTitleContainer">
+                      <span
+                        className="bottomBarComponentTitle"
+                        onClick={() => { setMaterialKind("Glass"); setSelectedMaterial("Glass (1)"); }}
+                      >
+                        Glass
+                      </span>
+                      <div className="seperateLine"></div>
+                      <span
+                        className="bottomBarComponentTitle"
+                        onClick={() => { setMaterialKind("Plain"); setSelectedMaterial("Plain (1)"); }}
+                      >
+                        Plain
+                      </span>
+                      <div className="seperateLine"></div>
+                      <span
+                        className="bottomBarComponentTitle"
+                        onClick={() => { setMaterialKind("Wooden"); setSelectedMaterial("Wooden (1)"); }}
+                      >
+                        Wooden
+                      </span>
+                    </span>
+                    <div >
+                      {[...Array((COUNTBYCATEGORY.Other as any)[materialKind])].map((item, index) => {
+                        return (
+                          <img
+                            src={`/texture/Other/${materialKind}/${materialKind} (${index + 1}).jpg`}
                             className={"buttonColor"}
                             onClick={() => {
                               setPrice({ ...price, material: isclickedMaterialCategory })

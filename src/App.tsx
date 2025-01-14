@@ -43,7 +43,7 @@ function App() {
       target: 'Canvas',
       placement: 'center',
       title: 'DAR design',
-      content: 'Welcome to here DAR cabinet system configurator!',
+      content: 'Welcome to here DAR cabinet system!',
       disableBeacon: true,
       status: 'warning'
     },
@@ -66,21 +66,21 @@ function App() {
       target: '.left-sidebar-container',
       placement: 'right',
       title: 'LEFT SIDEBAR PART',
-      content: 'You can adjust room size (width, length, height) in here.',
+      content: 'You can adjust cabient measurement (width, length, height) in here.',
       disableBeacon: true,
     },
     {
       target: '.overlay2',
       placement: 'right',
       title: 'TOTAL PRICE SHOW PART',
-      content: 'You can see the total price that be changed by your operation on the work space real',
+      content: 'You can see the total price that can be changed based on your preferences of the selected material and measurement of the cabinet itself',
       disableBeacon: true,
     },
     {
       target: '.payBtn',
       placement: 'right',
       title: 'PAYMENT BUTTON',
-      content: 'You can pay via click this button and bill will be charged.',
+      content: 'You can pay by clicking on this button and an electronic bill will be sent to you.',
       disableBeacon: true,
     },
     // {

@@ -7,8 +7,6 @@ import {
   MdNavigateNext
 } from "react-icons/md";
 import { URLs } from "../const/urls";
-import { CiRuler } from "react-icons/ci";
-import { useNavigate, useParams } from 'react-router-dom';
 import { useBottomBarStore } from "../store/bottomBarSlice";
 import { useConfiguratorStore } from "../store/configuratorSlice";
 import { useTopBarStore } from "../store/topBarSlice";
@@ -21,7 +19,6 @@ import { getPaymentDetail } from "../api/measurementApi";
 import { CABINET_ITEMS, COUNTBYCATEGORY } from "../config/cabinetConfig";
 
 export function Configurator() {
-  const isClickedApplyAll = useConfiguratorStore((select: any) => select.isClickedApplyAll);
   const setIsClickedApplyAll = useConfiguratorStore((select: any) => select.setIsClickedApplyAll);
   const width = useConfiguratorStore((select: any) => select.width);
   const setWidth = useConfiguratorStore((select: any) => select.setWidth);
@@ -127,7 +124,6 @@ export function Configurator() {
     const getPayDetail = await getPaymentDetail(paymentPayload);
     setIsLoading(false);
     return getPayDetail;
-
   };
 
   function objectToFormData(obj: any) {
@@ -220,7 +216,7 @@ export function Configurator() {
   }
 
   useEffect(() => {
-    if (!isSelectedMaterial) return;
+    if (!isSelectedMaterial || !price.component) return;
     fetchPriceUpdate();
     setIsSelectedMaterial(false)
   }, [isSelectedMaterial]);
@@ -688,7 +684,7 @@ export function Configurator() {
               }
 
               {
-                (flagTexture || selectedMesh !== null) && (
+                (flagTexture && selectedMesh !== "null") && (
                   <button onClick={applyToAllBtnClick} className="bottomBarComponentTitleContainer">apply to all {selectedMesh}</button>
                 )
               }
@@ -707,7 +703,7 @@ export function Configurator() {
             }}
           >
             <h4 className="roomDemensionTitle" >
-              ROOM DIMENTION
+              ROOM MEASUREMENTS
             </h4>
             <MdOutlineClose
               onClick={() => setIsClickRoom(false)}
@@ -755,6 +751,8 @@ export function Configurator() {
                 {roomSize.width}
               </span>
             </div>
+            &nbsp;
+            <div className="seperateLine"></div>
             <div className=" d-flex align-items-center p-2">
               <label
                 htmlFor="formPlaintextWidth"
@@ -789,7 +787,8 @@ export function Configurator() {
               >
                 {roomSize.height}
               </span>
-            </div>
+            </div>&nbsp;
+            <div className="seperateLine"></div>
             <div className=" d-flex align-items-center p-2">
               <label
                 htmlFor="formPlaintextWidth"

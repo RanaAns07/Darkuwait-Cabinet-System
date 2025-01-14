@@ -82,6 +82,7 @@ export function Model(props: any) {
         ...texture,
         metalness: 0.8,
         roughness: 0.2,
+        envMapIntensity: 0.1,
       });
       break;
   }

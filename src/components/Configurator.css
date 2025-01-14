@@ -106,13 +106,13 @@
 
 .room-dimention-overlay {
   position: fixed;
-  top: calc(50vh - 100px);
-  left: calc(50vw - 120px);
-  width: 250px;
+  top: calc(100vh - 150px);
+  left: calc(50vw - 18vw);
+  width: 37vw;
   margin: 5px;
   padding: 9px;
-  background-color: rgba(255, 255, 255, 0.8);
-  color: rgb(0, 0, 0);
+  /* background-color: rgba(255, 255, 255, 0.8); */
+  color: #302f2f;
   display: block;
   font-size: 18px;
   box-shadow: inset 0px 0px 3px 1px rgba(155, 152, 152, 0.6);
@@ -245,8 +245,10 @@
 }
 .roomDimensionFont {
   font-size: 16px;
-  color: black;
+  color: #302f2f;
   font-weight: bold;
+  display: flex;
+  justify-content: space-between;
 }
 
 @media (max-width: 1130px) {
@@ -332,7 +334,7 @@
     size: 20px;
   }
   .room-dimention-overlay {
-    width: 250px;
+    /* width: 250px; */
     font-size: 16px;
   }
   .roomDimensionFont {
@@ -384,7 +386,7 @@
     height: 20px;
   }
   .room-dimention-overlay {
-    width: 200px;
+    /* width: 200px; */
     font-size: 16px;
   }
   .roomDemensionTitle {

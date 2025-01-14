@@ -52,12 +52,12 @@ const ConfigPanel = () => {
         <Sidebar />
       </div>
 
-      <div className={" roomSizeBtn "} >
+      {!isClickRoom && (<div className={" roomSizeBtn "} >
         <CiRuler
           size={50}
           onClick={() => setIsClickRoom(!isClickRoom)}
         />
-      </div>
+      </div>)}
     </>
   );
 };

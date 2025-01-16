@@ -5,7 +5,7 @@ import Scene from "./threejs_components";
 import { Canvas, useThree } from "@react-three/fiber";
 import { Environment, Preload, useGLTF, useProgress, useTexture } from "@react-three/drei";
 import { EffectComposer, N8AO, Outline, Selection, TiltShift2, ToneMapping } from "@react-three/postprocessing";
-import { CABINET_ITEMS, COUNTBYCATEGORY } from "./config/cabinetConfig";
+import { cabinetConfig, COUNTBYCATEGORY } from "./config/cabinetConfig";
 import Joyride from "react-joyride";
 import { Loader } from "./threejs_components/loader/Loader";
 import { Loadpin } from "./threejs_components/loader/Loadpin";
@@ -39,6 +39,8 @@ function App() {
   //     }
   //   }
   // }
+
+  cabinetConfig();
 
   const [runTour, setRunTour] = useState(true);
   const [isInitialLoading, setIsInitialLoading] = useState(true);

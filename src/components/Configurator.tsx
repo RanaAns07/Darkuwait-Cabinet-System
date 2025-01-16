@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 import { getBaseModelPrice, getPrice, delPrice } from "../api/priceApi";
 import "./Configurator.css";
 import { getPaymentDetail } from "../api/measurementApi";
-import { CABINET_ITEMS, COUNTBYCATEGORY } from "../config/cabinetConfig";
+import { COUNTBYCATEGORY } from "../config/cabinetConfig";
 import { letters } from "../config/letters";
 export function Configurator() {
   const setIsClickedApplyAll = useConfiguratorStore((select: any) => select.setIsClickedApplyAll);
@@ -39,6 +39,7 @@ export function Configurator() {
   const isCreated: any = useIndexStore((select: any) => select.isCreated);
   const setIsCreated: any = useIndexStore((select: any) => select.setIsCreated);
   const selectedLan: string = useIndexStore((select: any) => select.selectedLan);
+  const CABINET_ITEMS = useIndexStore((select: any) => select.CABINET_ITEMS);
   const selectedMesh: any = useBottomBarStore((select: any) => select.selectedMesh);
   const setIsDeleted = useTopBarStore((select: any) => select.setIsDeleted);
   const setIsSelectedMaterial = useBottomBarStore((select: any) => select.setIsSelectedMaterial);

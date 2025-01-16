@@ -5,11 +5,12 @@ export interface IndexSlice {
   isOrbitState: boolean;
   isLoading: boolean;
   selectedLan: string;
+  CABINET_ITEMS: [];
   setIsCreated: (isCreated: boolean) => void;
   setIsOrbitState: (isOrbitState: boolean) => void;
   setIsLoading: (isLoading: boolean) => void;
-  setSelectedLan: (selectedLetters: string) => void;
-
+  setSelectedLan: (selectedLan: string) => void;
+  setCABINET_ITEMS: (CABINET_ITEMS: []) => void;
 }
 
 export const useIndexStore = create<IndexSlice>((set) => ({
@@ -17,8 +18,10 @@ export const useIndexStore = create<IndexSlice>((set) => ({
   isOrbitState: false,
   isLoading: false,
   selectedLan: "English",
+  CABINET_ITEMS: [],
   setIsCreated: (isCreated: boolean) => set({ isCreated }),
   setIsOrbitState: (isOrbitState: boolean) => set({ isOrbitState }),
   setIsLoading: (isLoading: boolean) => set({ isLoading }),
   setSelectedLan: (selectedLan: string) => set({ selectedLan }),
+  setCABINET_ITEMS: (CABINET_ITEMS: []) => set({ CABINET_ITEMS }),
 }));

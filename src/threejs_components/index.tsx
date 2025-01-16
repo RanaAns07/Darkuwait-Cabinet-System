@@ -9,7 +9,6 @@ import { useSideBarStore } from "../store/SideBarSlice";
 import { useBottomBarStore } from "../store/bottomBarSlice";
 import { useConfiguratorStore } from "../store/configuratorSlice";
 import { useIndexStore } from "../store/indexSlice";
-import { CABINET_ITEMS } from "../config/cabinetConfig";
 import { v4 as uuidv4 } from "uuid"
 import { Vector3 } from "three";
 import { ModelLoader } from "./../threejs_components/loader/ModelLoader"
@@ -19,6 +18,7 @@ const Scene = () => {
   const raycaster = useRef(new THREE.Raycaster());
   const mouse = useRef(new THREE.Vector2());
   const setDroppedModel = useModelStore((select: any) => select.setDroppedModel);
+  const CABINET_ITEMS = useIndexStore((select: any) => select.CABINET_ITEMS);
   const droppedModel = useModelStore((select: any) => select.droppedModel);
   const setWidth = useConfiguratorStore((select: any) => select.setWidth);
   const setHeight = useConfiguratorStore((select: any) => select.setHeight);

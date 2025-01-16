@@ -8,15 +8,16 @@ import { useModelStore } from "../../store/modelSlice";
 import { useBottomBarStore } from "../../store/bottomBarSlice";
 import { useConfiguratorStore } from "../../store/configuratorSlice";
 import { URLs } from "../../const/urls";
-import { CABINET_ITEMS } from "../../config/cabinetConfig";
 import { Movable } from "./Movable";
 import { isMobile, isTablet, isDesktop, isBrowser } from 'react-device-detect';
 import { ModelLoader } from "../loader/ModelLoader";
+import { useIndexStore } from "../../store/indexSlice";
 export function Model(props: any) {
   const [mesh, setMesh] = useState<Mesh | null>(null);
   const [selectedID, setSelectedID] = useState(null)
   const [selectedModelID, setSelectedModelID] = useState(null)
   const droppedModel = useModelStore((select: any) => select.droppedModel);
+  const CABINET_ITEMS = useIndexStore((select: any) => select.CABINET_ITEMS);
   const setSelectedMesh = useBottomBarStore((select: any) => select.setSelectedMesh);
   const selectedMesh = useBottomBarStore((select: any) => select.selectedMesh);
   let price: any = useConfiguratorStore((select: any) => select.price);

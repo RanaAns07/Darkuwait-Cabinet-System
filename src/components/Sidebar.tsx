@@ -1,4 +1,3 @@
-import { CABINET_ITEMS } from "../config/cabinetConfig";
 import { useGLTF } from "@react-three/drei";
 import { useSideBarStore } from "../store/SideBarSlice";
 import "./Sidebar.css";
@@ -6,7 +5,10 @@ import { letters } from "../config/letters";
 import { useIndexStore } from "../store/indexSlice";
 function Sidebar() {
   const selectedLan: string = useIndexStore((select: any) => select.selectedLan);
+  const CABINET_ITEMS = useIndexStore((select: any) => select.CABINET_ITEMS);
   const RenderButtons: any = () => {
+    console.log("CABIENETS:", CABINET_ITEMS);
+
     const setDraggedModel = useSideBarStore((select: any) => select.setDraggedModel);
     function handleMouseDonwn(event: any, id: string) {
       useGLTF.preload(CABINET_ITEMS.filter((item: any) => item.id === id).modelUrl);

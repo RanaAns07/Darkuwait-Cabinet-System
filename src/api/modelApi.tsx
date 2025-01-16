@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { GET_ALL_DESIGN_MODELS } from '../apiURL/endpoints';
 
 
 export const getModelList = async () => {
@@ -17,3 +18,18 @@ export const putStagedModels = async (modelInfo: []) => {
     console.error('Fetch error:', error);
   }
 }
+
+export const getAllDesignModels = async () => {
+  try {
+    const response = await axios.get(GET_ALL_DESIGN_MODELS, {
+      headers: {
+        "Access-Control-Allow-Origin": "*",
+        'Access-Control-Allow-Credentials': 'true',
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Fetch error:', error);
+  }
+}
+

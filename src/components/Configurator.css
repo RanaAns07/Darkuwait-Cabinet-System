@@ -38,7 +38,7 @@
   padding: 9px;
   background-color: rgba(255, 255, 255, 0.8);
   color: rgb(0, 0, 0);
-  box-shadow: inset 0px 0px 2px 2px rgba(155, 152, 152, 0.6);
+  box-shadow: inset 0px 0px 2px 1px rgba(155, 152, 152, 0.6);
   text-shadow: 1px 1px 2px #ffffff;
   justify-content: center;
   align-items: center;
@@ -65,7 +65,7 @@
   -webkit-appearance: none;
   width: 100%;
   height: 25px;
-  background: #ffffff;
+  background: #c4c4c5;
   outline: none;
   border-radius: 15px;
   overflow: hidden;
@@ -99,7 +99,7 @@
   background-color: rgba(255, 255, 255, 0.8);
   color: rgb(0, 0, 0);
   display: block;
-  box-shadow: inset 0px 0px 2px 2px rgba(155, 152, 152, 0.6);
+  box-shadow: inset 0px 0px 2px 1px rgba(97, 97, 97, 0.6);
   text-shadow: 1px 1px 2px #ffffff;
   border-radius: 20px;
 }
@@ -115,7 +115,7 @@
   color: #302f2f;
   display: block;
   font-size: 18px;
-  box-shadow: inset 0px 0px 3px 1px rgba(155, 152, 152, 0.6);
+  box-shadow: inset 0px 0px 2px 1px rgba(155, 152, 152, 0.6);
   text-shadow: 1px 1px 2px #ffffff;
   border-radius: 20px;
   z-index: 110;
@@ -149,13 +149,15 @@
   color: #302f2f;
 }
 .titleStyle {
-  flex: 0 0 70%;
   font-size: 18px;
   color: #302f2f;
 }
 .valueStyle {
-  flex: 0 0 20%;
   font-size: 20px;
+}
+.arabicStyle {
+  display: flex;
+  flex-direction: row-reverse;
 }
 .modelSizeDimention {
   flex: 0 0 40%;
@@ -291,7 +293,6 @@
     font-size: 14px;
   }
   .valueStyle {
-    flex: 0 0 20%;
     font-size: 15px;
   }
   .range-slider {
@@ -405,7 +406,6 @@
     font-size: 11px;
   }
   .valueStyle {
-    flex: 0 0 20%;
     font-size: 10px;
   }
   .logoImg {

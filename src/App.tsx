@@ -15,11 +15,11 @@ function App() {
   const isLoading = useIndexStore((select) => select.isLoading);
   const setIsLoading = useIndexStore((select) => select.setIsLoading);
 
-  for (let i = 0; i < CABINET_ITEMS.length; i++) {
-    console.log(CABINET_ITEMS[i].modelUrl);
-    useGLTF.preload(CABINET_ITEMS[i].modelUrl);
-    // useTexture.preload(CABINET_ITEMS[i].thumbnailSrc);
-  }
+  // for (let i = 0; i < CABINET_ITEMS.length; i++) {
+  // console.log(CABINET_ITEMS[i].modelUrl);
+  // useGLTF.preload(CABINET_ITEMS[i].modelUrl);
+  // useTexture.preload(CABINET_ITEMS[i].thumbnailSrc);
+  // }
 
   // const preloadTextures = (category: string, subCategory: string, count: number) => {
   //   for (let i = 1; i <= count; i++) {
@@ -191,7 +191,6 @@ function App() {
     </>
   );
 }
-
 
 function Effects() {
   const { size } = useThree()

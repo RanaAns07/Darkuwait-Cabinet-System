@@ -17,7 +17,7 @@ import { getBaseModelPrice, getPrice, delPrice } from "../api/priceApi";
 import "./Configurator.css";
 import { getPaymentDetail } from "../api/measurementApi";
 import { CABINET_ITEMS, COUNTBYCATEGORY } from "../config/cabinetConfig";
-
+import { letters } from "../config/letters";
 export function Configurator() {
   const setIsClickedApplyAll = useConfiguratorStore((select: any) => select.setIsClickedApplyAll);
   const width = useConfiguratorStore((select: any) => select.width);
@@ -38,6 +38,7 @@ export function Configurator() {
   const isDeleted: any = useTopBarStore((select: any) => select.isDeleted);
   const isCreated: any = useIndexStore((select: any) => select.isCreated);
   const setIsCreated: any = useIndexStore((select: any) => select.setIsCreated);
+  const selectedLan: string = useIndexStore((select: any) => select.selectedLan);
   const selectedMesh: any = useBottomBarStore((select: any) => select.selectedMesh);
   const setIsDeleted = useTopBarStore((select: any) => select.setIsDeleted);
   const setIsSelectedMaterial = useBottomBarStore((select: any) => select.setIsSelectedMaterial);
@@ -167,8 +168,8 @@ export function Configurator() {
 
   const handleComponent = (component: string) => {
     let temp: string = component;
-    const count = CABINET_ITEMS.find((ele: any) => ele.id == selectedMesh.id)?.childObjInfo[temp]
-    setPrice({ name: selectedMesh.id, uuid: selectedMesh.uuid, component: temp, count: count });
+    const count = CABINET_ITEMS.find((ele: any) => ele.id == seletedModel.id)?.childObjInfo[temp]
+    setPrice({ name: seletedModel.id, uuid: seletedModel.uuid, component: temp, count: count });
     setSelectedMesh(temp);
     setClickedComponent(temp);
 
@@ -234,7 +235,7 @@ export function Configurator() {
     <>
       <div className="overlay2">
         <Form>
-          <div className=" d-flex align-items-center pl-6">
+          <div className={`d-flex align-items-center pl-6 ${selectedLan !== "English" ? "arabicStyle" : ""}`}>
             <img
               className="m-0 p-0 logoImg"
               src="./image/logo/logo.png"
@@ -242,17 +243,17 @@ export function Configurator() {
             <label
               htmlFor="formPlaintextWidth"
               className="m-6 titleStyle"
-              style={{ flex: "0 0 50%", fontWeight: "500" }}
+              style={{ fontWeight: "500" }}
             >
-              Total Price:
+              {selectedLan === "English" ? `${letters[selectedLan].Total_Price}:` : `:${letters[selectedLan].Total_Price}`}
             </label>
-            <div className="valueStyle">
-              {computedPrice?.Total || 0}KD
+            <div className={`valueStyle ${selectedLan !== "English" ? "arabicStyle" : ""}`}>
+              <span>{computedPrice?.Total || 0}</span> <span>{letters[selectedLan].KD}</span>
             </div>
           </div>
           <hr className="priceMatterHrTag" />
-          <div className="payBtn" onClick={() => { handlePayBtn() }}>
-            <span>Finalize Design & Payment &nbsp;&nbsp;</span>
+          <div className={`payBtn ${selectedLan === "English" ? "" : "arabicStyle"}`} onClick={() => { handlePayBtn() }}>
+            <span>{letters[selectedLan].Finalize_Design_Payment} &nbsp;&nbsp;</span>
             <img src="/image/icon/payment1.png" className="paymentImgBtn" />
           </div>
         </Form>
@@ -261,7 +262,7 @@ export function Configurator() {
         <div className="priceDetail">
           <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center" }}>
             <h4 className="headerFont" id="priceSection">
-              EACH PRICE MATTERS
+              {letters[selectedLan].EACH_PRICE_MATTERS}
             </h4>
             {isActive ? (<MdKeyboardDoubleArrowLeft
               className="left-sidebar-toggle-icon"
@@ -275,49 +276,49 @@ export function Configurator() {
             <>
               <hr className="priceMatterHrTag" />
               <Form className="containFont">
-                <div className=" d-flex align-items-center p-2">
+                <div className={`d-flex align-items-center p-2 justify-content-between ${selectedLan !== "English" ? "arabicStyle" : ""}`}>
                   <label
                     htmlFor="formPlaintextWidth"
                     className="m-6 titleStyle"
                   >
-                    Frame Price:
+                    {selectedLan === "English" ? `${letters[selectedLan].Frame_Price}:` : `:${letters[selectedLan].Frame_Price}`}
                   </label>
-                  <div className="valueStyle">
-                    {computedPrice?.Frame || 0}KD
+                  <div className={`valueStyle ${selectedLan !== "English" ? "arabicStyle" : ""}`}>
+                    <span>{computedPrice?.Frame || 0}</span> <span>{letters[selectedLan].KD}</span>
                   </div>
                 </div>
-                <div className=" d-flex align-items-center p-2">
+                <div className={`d-flex align-items-center p-2 justify-content-between ${selectedLan !== "English" ? "arabicStyle" : ""}`}>
                   <label
                     htmlFor="formPlaintextWidth"
                     className="m-6 titleStyle"
                   >
-                    Drawer Price:
+                    {selectedLan === "English" ? `${letters[selectedLan].Drawer_Price}:` : `:${letters[selectedLan].Drawer_Price}`}
                   </label>
-                  <div className="valueStyle">
-                    {computedPrice?.Drawer || 0}KD
+                  <div className={`valueStyle ${selectedLan !== "English" ? "arabicStyle" : ""}`}>
+                    <span>{computedPrice?.Drawer || 0}</span> <span>{letters[selectedLan].KD}</span>
                   </div>
                 </div>
 
-                <div className=" d-flex align-items-center p-2">
+                <div className={`d-flex align-items-center p-2 justify-content-between ${selectedLan !== "English" ? "arabicStyle" : ""}`}>
                   <label
                     htmlFor="formPlaintextWidth"
                     className="m-6 titleStyle"
                   >
-                    Interior Price:
+                    {selectedLan === "English" ? `${letters[selectedLan].Interior_Price}:` : `:${letters[selectedLan].Interior_Price}`}
                   </label>
-                  <div className="valueStyle">
-                    {computedPrice?.Shelf || 0}KD
+                  <div className={`valueStyle ${selectedLan !== "English" ? "arabicStyle" : ""}`}>
+                    <span>{computedPrice?.Shelf || 0}</span> <span>{letters[selectedLan].KD}</span>
                   </div>
                 </div>
-                <div className=" d-flex align-items-center p-2">
+                <div className={`d-flex align-items-center p-2 justify-content-between ${selectedLan !== "English" ? "arabicStyle" : ""}`}>
                   <label
                     htmlFor="formPlaintextWidth"
                     className="m-6 titleStyle"
                   >
-                    Door Price:
+                    {selectedLan === "English" ? `${letters[selectedLan].Door_Price}:` : `:${letters[selectedLan].Door_Price}`}
                   </label>
-                  <div className="valueStyle">
-                    {computedPrice?.Door || 0}KD
+                  <div className={`valueStyle ${selectedLan !== "English" ? "arabicStyle" : ""}`}>
+                    <span>{computedPrice?.Door || 0}</span> <span>{letters[selectedLan].KD}</span>
                   </div>
                 </div>
               </Form>
@@ -327,7 +328,7 @@ export function Configurator() {
         <div className="overlay1">
           <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center" }}>
             <h4 className="headerFont" id="sizeSection">
-              EACH SIZE MATTERS
+              {letters[selectedLan].EACH_SIZE_MATTERS}
             </h4>
             {isActive1 ? (<MdKeyboardDoubleArrowLeft
               className="left-sidebar-toggle-icon"
@@ -347,7 +348,7 @@ export function Configurator() {
                     className="me-2"
                     style={{ flex: "0 0 25%" }}
                   >
-                    Width
+                    {letters[selectedLan].Width}
                   </label>
                   <div className="modelSizeDimention" >
                     <input
@@ -373,7 +374,7 @@ export function Configurator() {
                     className="me-2"
                     style={{ flex: "0 0 25%" }}
                   >
-                    Height
+                    {letters[selectedLan].Height}
                   </label>
                   <div className="modelSizeDimention" >
                     <input
@@ -400,7 +401,7 @@ export function Configurator() {
                     className="me-2"
                     style={{ flex: "0 0 25%" }}
                   >
-                    Depth
+                    {letters[selectedLan].Depth}
                   </label>
                   <div className="modelSizeDimention" >
                     <input
@@ -424,10 +425,10 @@ export function Configurator() {
             </>)}
         </div>
 
-        <div className="overlay1" style={{ display: "flex", flexDirection: "column" }} id="colorSection">
+        <div className="overlay1" id="colorSection">
           <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center" }}>
             <h4 className="headerFont" style={{ letterSpacing: "-1px " }} >
-              EACH COLOR MATTERS
+              {letters[selectedLan].EACH_COLOR_MATTERS}
             </h4>
             {isDoubleClickedModel ? (<MdKeyboardDoubleArrowLeft
               className="left-sidebar-toggle-icon"
@@ -451,21 +452,21 @@ export function Configurator() {
                     className={`bottomBarComponentTitle ${selectedMesh === "Frame" ? "tapActive" : ""}`}
                     onClick={() => handleComponent("Frame")}
                   >
-                    Frame
+                    {letters[selectedLan].Frame}
                   </span>
                   <div className="seperateLine"></div>
                   <span
                     className={`bottomBarComponentTitle ${selectedMesh === "Shelf" ? "tapActive" : ""}`}
                     onClick={() => handleComponent("Shelf")}
                   >
-                    Interior
+                    {letters[selectedLan].Interior}
                   </span>
                   <div className="seperateLine"></div>
                   <span
                     className={`bottomBarComponentTitle ${selectedMesh === "Door" ? "tapActive" : ""}`}
                     onClick={() => handleComponent("Door")}
                   >
-                    Door
+                    {letters[selectedLan].Door}
                   </span>
                 </span>
               </div>
@@ -514,21 +515,21 @@ export function Configurator() {
                         className={`bottomBarComponentTitle ${materialKind === "Metal" ? "tapActive" : ""}`}
                         onClick={() => { setMaterialKind("Metal"); setSelectedMaterial("Metal (1)"); }}
                       >
-                        Metal
+                        {letters[selectedLan].Metal}
                       </span>
                       <div className="seperateLine"></div>
                       <span
                         className={`bottomBarComponentTitle ${materialKind === "Plain" ? "tapActive" : ""}`}
                         onClick={() => { setMaterialKind("Plain"); setSelectedMaterial("Plain (1)"); }}
                       >
-                        Plain
+                        {letters[selectedLan].Plain}
                       </span>
                       <div className="seperateLine"></div>
                       <span
                         className={`bottomBarComponentTitle ${materialKind === "Wooden" ? "tapActive" : ""}`}
                         onClick={() => { setMaterialKind("Wooden"); setSelectedMaterial("Wooden (1)"); }}
                       >
-                        Wooden
+                        {letters[selectedLan].Wooden}
                       </span>
                     </span>
                     <div >
@@ -555,24 +556,24 @@ export function Configurator() {
                   <>
                     <span className="bottomBarComponentTitleContainer">
                       <span
-                        className="bottomBarComponentTitle"
+                        className={`bottomBarComponentTitle ${materialKind === "Lenin" ? "tapActive" : ""}`}
                         onClick={() => { setMaterialKind("Lenin"); setSelectedMaterial("Lenin (1)"); }}
                       >
-                        Lenin
+                        {letters[selectedLan].Lenin}
                       </span>
                       <div className="seperateLine"></div>
                       <span
-                        className="bottomBarComponentTitle"
+                        className={`bottomBarComponentTitle ${materialKind === "Plain" ? "tapActive" : ""}`}
                         onClick={() => { setMaterialKind("Plain"); setSelectedMaterial("Plain (1)"); }}
                       >
-                        Plain
+                        {letters[selectedLan].Plain}
                       </span>
                       <div className="seperateLine"></div>
                       <span
-                        className="bottomBarComponentTitle"
+                        className={`bottomBarComponentTitle ${materialKind === "Wooden" ? "tapActive" : ""}`}
                         onClick={() => { setMaterialKind("Wooden"); setSelectedMaterial("Wooden (1)"); }}
                       >
-                        Wooden
+                        {letters[selectedLan].Wooden}
                       </span>
                     </span>
                     <div >
@@ -598,24 +599,24 @@ export function Configurator() {
                   <>
                     <span className="bottomBarComponentTitleContainer">
                       <span
-                        className="bottomBarComponentTitle"
+                        className={`bottomBarComponentTitle ${materialKind === "Concret" ? "tapActive" : ""}`}
                         onClick={() => { setMaterialKind("Concret"); setSelectedMaterial("Concret (1)"); }}
                       >
-                        Concret
+                        {letters[selectedLan].Concret}
                       </span>
                       <div className="seperateLine"></div>
                       <span
-                        className="bottomBarComponentTitle"
+                        className={`bottomBarComponentTitle ${materialKind === "Plain" ? "tapActive" : ""}`}
                         onClick={() => { setMaterialKind("Plain"); setSelectedMaterial("Plain (1)"); }}
                       >
-                        Plain
+                        {letters[selectedLan].Plain}
                       </span>
                       <div className="seperateLine"></div>
                       <span
-                        className="bottomBarComponentTitle"
+                        className={`bottomBarComponentTitle ${materialKind === "Wooden" ? "tapActive" : ""}`}
                         onClick={() => { setMaterialKind("Wooden"); setSelectedMaterial("Wooden (1)"); }}
                       >
-                        Wooden
+                        {letters[selectedLan].Wooden}
                       </span>
                     </span>
                     <div >
@@ -641,24 +642,24 @@ export function Configurator() {
                   <>
                     <span className="bottomBarComponentTitleContainer">
                       <span
-                        className="bottomBarComponentTitle"
+                        className={`bottomBarComponentTitle ${materialKind === "Glass" ? "tapActive" : ""}`}
                         onClick={() => { setMaterialKind("Glass"); setSelectedMaterial("Glass (1)"); }}
                       >
-                        Glass
+                        {letters[selectedLan].Glass}
                       </span>
                       <div className="seperateLine"></div>
                       <span
-                        className="bottomBarComponentTitle"
+                        className={`bottomBarComponentTitle ${materialKind === "Plain" ? "tapActive" : ""}`}
                         onClick={() => { setMaterialKind("Plain"); setSelectedMaterial("Plain (1)"); }}
                       >
-                        Plain
+                        {letters[selectedLan].Plain}
                       </span>
                       <div className="seperateLine"></div>
                       <span
-                        className="bottomBarComponentTitle"
+                        className={`bottomBarComponentTitle ${materialKind === "Wooden" ? "tapActive" : ""}`}
                         onClick={() => { setMaterialKind("Wooden"); setSelectedMaterial("Wooden (1)"); }}
                       >
-                        Wooden
+                        {letters[selectedLan].Wooden}
                       </span>
                     </span>
                     <div >
@@ -685,10 +686,9 @@ export function Configurator() {
 
               {
                 (flagTexture && selectedMesh !== "null") && (
-                  <button onClick={applyToAllBtnClick} className="bottomBarComponentTitleContainer">apply to all {selectedMesh}</button>
+                  <button onClick={applyToAllBtnClick} className="bottomBarComponentTitleContainer">{letters[selectedLan].Apply_to_all} {selectedMesh}</button>
                 )
               }
-
             </>)}
         </div>
       </div>
@@ -703,7 +703,7 @@ export function Configurator() {
             }}
           >
             <h4 className="roomDemensionTitle" >
-              ROOM MEASUREMENTS
+              {letters[selectedLan].ROOM_MEASUREMENT}
             </h4>
             <MdOutlineClose
               onClick={() => setIsClickRoom(false)}
@@ -722,7 +722,7 @@ export function Configurator() {
                 className="me-2"
                 style={{ flex: "0 0 25%" }}
               >
-                Width
+                {letters[selectedLan].Width}
               </label>
               <div style={{ flex: "0 0 40%" }}>
                 <input
@@ -759,7 +759,7 @@ export function Configurator() {
                 className="me-2"
                 style={{ flex: "0 0 25%" }}
               >
-                Height
+                {letters[selectedLan].Height}
               </label>
               <div style={{ flex: "0 0 40%" }}>
                 <input
@@ -795,7 +795,7 @@ export function Configurator() {
                 className="me-2"
                 style={{ flex: "0 0 25%" }}
               >
-                Length
+                {letters[selectedLan].Length}
               </label>
               <div style={{ flex: "0 0 40%" }}>
                 <input

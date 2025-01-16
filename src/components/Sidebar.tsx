@@ -2,18 +2,21 @@ import { CABINET_ITEMS } from "../config/cabinetConfig";
 import { useGLTF } from "@react-three/drei";
 import { useSideBarStore } from "../store/SideBarSlice";
 import "./Sidebar.css";
+import { letters } from "../config/letters";
+import { useIndexStore } from "../store/indexSlice";
 function Sidebar() {
+  const selectedLan: string = useIndexStore((select: any) => select.selectedLan);
   const RenderButtons: any = () => {
     const setDraggedModel = useSideBarStore((select: any) => select.setDraggedModel);
     function handleMouseDonwn(event: any, id: string) {
-      useGLTF.preload(`models/cabinets/${id}.glb`);
+      useGLTF.preload(CABINET_ITEMS.filter((item: any) => item.id === id).modelUrl);
       setDraggedModel(id);
     }
     return CABINET_ITEMS.map((item: any, index: any) => (
       <div className="cabinetItem  pt-4" key={index}>
         <div className="cabinetItemBody">
           <img
-            src={`thumbnails/cabinets/${item.id}.png`}
+            src={item.thumbnailSrc}
             width="90%"
             onMouseDown={(event) => handleMouseDonwn(event, item.id)}
             onTouchStart={(event) => handleMouseDonwn(event, item.id)}
@@ -21,14 +24,14 @@ function Sidebar() {
           />
         </div>
         <span className="descriptionTitle">
-          Description
+          {letters[selectedLan].Description}
         </span>
-        <div className="cabinetDescription">
-          <div>
-            <b>{item.childObjInfo.Shelf}</b>Shelve/
+        <div className={`cabinetDescription ${selectedLan === "English" ? "" : "arabicStyle"}`}>
+          <div className={selectedLan === "English" ? "" : "arabicStyle"}>
+            {selectedLan === "Arabic" && '/'}<b>{item.childObjInfo.Shelf}</b><span>{letters[selectedLan].Shelve}</span>{selectedLan === "English" && '/'}
           </div>
-          <div>
-            <b>{item.childObjInfo.Hanger}</b>Hanger
+          <div className={selectedLan === "English" ? "" : "arabicStyle"}>
+            <b>{item.childObjInfo.Hanger}</b><span>{letters[selectedLan].Hanger}</span>
           </div>
         </div>
       </div>
@@ -36,7 +39,7 @@ function Sidebar() {
   };
   return (
     <>
-      <span className="sidebarRHeader ">EACH MODEL MATTERS</span>
+      <span className="sidebarRHeader ">{letters[selectedLan].EACH_MODEL_MATTERS}</span>
       {/* <div
         style={{
           boxShadow: "inset 0px 0px 2px 2px rgba(155, 152, 152, 0.6)",

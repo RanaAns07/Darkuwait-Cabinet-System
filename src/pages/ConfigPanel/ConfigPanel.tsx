@@ -7,6 +7,7 @@ import Topbar from "../../components/Topbar";
 import "./ConfigPanel.css";
 import { CiRuler } from "react-icons/ci";
 import { useConfiguratorStore } from "../../store/configuratorSlice";
+import { useIndexStore } from "../../store/indexSlice";
 
 const ConfigPanel = () => {
   const [toggleBtn, setToggleBtn] = useState(false);
@@ -16,7 +17,8 @@ const ConfigPanel = () => {
   const isDoubleClickedModel = useModelStore((select: any) => select.isDoubleClickedModel);
   const setIsClickRoom = useConfiguratorStore((select: any) => select.setIsClickRoom);
   const isClickRoom = useConfiguratorStore((select: any) => select.isClickRoom);
-
+  const setSelectedLan = useIndexStore(select => select.setSelectedLan)
+  const selectedLan = useIndexStore(select => select.selectedLan)
   useEffect(() => {
     function handleResize() {
       setIsMobile(window.innerWidth < 680);
@@ -47,7 +49,9 @@ const ConfigPanel = () => {
       <div className="left-sidebar-container">
         <Configurator />
       </div>
-
+      <div className="transBtn" onClick={() => setSelectedLan(selectedLan === "English" ? "Arabic" : "English")}>
+        <img src="/image/icon/translation.png" width={"100%"} />
+      </div>
       <div className={toggleBtn ? "sidebarR active" : "sidebarR"}>
         <Sidebar />
       </div>

@@ -65,15 +65,15 @@ const Scene = () => {
         material: cabinetDataByName.materialInfo.Frame
       },
       shelf: {
-        count: cabinetDataByName.childObjInfo.Shelf,
+        count: Number(cabinetDataByName.childObjInfo.Shelf),
         material: cabinetDataByName.materialInfo.Shelf
       },
       door: {
-        count: cabinetDataByName.childObjInfo.Door,
+        count: Number(cabinetDataByName.childObjInfo.Door),
         material: cabinetDataByName.materialInfo.Door
       },
       drawer: {
-        count: cabinetDataByName.childObjInfo.Drawer,
+        count: Number(cabinetDataByName.childObjInfo.Drawer),
         material: cabinetDataByName.materialInfo.Drawer
       }
     });
@@ -241,36 +241,37 @@ const Scene = () => {
           e.target.object.position.copy(newPosition);
         }}
       />
-      <PerspectiveCamera makeDefault fov={50} position={[0, 2, -7]} />
+      <PerspectiveCamera makeDefault fov={50} position={[0, 1, -7]} />
       <directionalLight
-        color={"white"}
+        color={"rgb(255, 255, 231)"}
         intensity={1}
         position={[-5, 2, -4]}
-        shadow-radius={18}
+        // shadow-radius={18}
         isDirectionalLight
       />
       <directionalLight
-        color={"white"}
+        color={"rgb(255, 255, 231)"}
         intensity={1}
         position={[5, 2, 4]}
-        shadow-radius={18}
+        // shadow-radius={18}
         isDirectionalLight
       />
       <directionalLight
-        color={"white"}
+        color={"rgb(255, 255, 231)"}
         intensity={1}
         position={[-5, 2, 4]}
-        shadow-radius={18}
+        // shadow-radius={18}
         isDirectionalLight
       />
       <directionalLight
-        color={"white"}
+        color={"rgb(255, 255, 231)"}
         intensity={1}
         position={[5, 2, -4]}
-        shadow-radius={18}
+        // shadow-radius={18}
         isDirectionalLight
       />
-      <ambientLight intensity={0.4} />
+      <ambientLight intensity={1} />
+      <hemisphereLight intensity={1} />
       {/* <EffectComposer enableNormalPass> */}
       {/* <Bloom luminanceThreshold={1} mipmapBlur luminanceSmoothing={0.025} levels={6} intensity={2} /> */}
       {/* <DepthOfField target={new Vector3(0, 0, 13)} focalLength={0.3} bokehScale={15} height={700} /> */}

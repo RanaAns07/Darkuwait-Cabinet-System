@@ -80,9 +80,12 @@ export function Model(props: any) {
     default:
       appliedMatrial = new MeshStandardMaterial({
         ...texture,
-        metalness: 0.8,
-        roughness: 0.2,
-        envMapIntensity: 0.1,
+        metalness: 0.1,
+        roughness: 0.1,
+        // opacity: 1,
+        // envMapIntensity: 1,
+        // emissive: 1,
+        // displacementBias: 0.1,
       });
       break;
   }
@@ -121,7 +124,7 @@ export function Model(props: any) {
         return;
       }
       const name = targetObject.parent.parent.parent.parent.item.id;
-      const count = CABINET_ITEMS.find((ele: any) => ele.id == name).childObjInfo[targetObject.name]
+      const count = Number(CABINET_ITEMS.find((ele: any) => ele.id == name).childObjInfo[targetObject.name])
       price = { name: name, uuid: targetObject.parent.parent.parent.parent.item.uuid, component: targetObject.name, count: count }
       setPrice(price);
       setIsDoubleClickedModel(true);

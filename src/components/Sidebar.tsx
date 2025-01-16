@@ -33,7 +33,7 @@ function Sidebar() {
             {selectedLan === "Arabic" && '/'}<b>{item.childObjInfo.Shelf}</b><span>{letters[selectedLan].Shelve}</span>{selectedLan === "English" && '/'}
           </div>
           <div className={selectedLan === "English" ? "" : "arabicStyle"}>
-            <b>{item.childObjInfo.Hanger}</b><span>{letters[selectedLan].Hanger}</span>
+            <b>{item.childObjInfo.Door}</b><span>{letters[selectedLan].Door}</span>
           </div>
         </div>
       </div>

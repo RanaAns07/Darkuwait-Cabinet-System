@@ -2,39 +2,43 @@ import React, { Suspense, useContext, useEffect, useLayoutEffect, useMemo, useSt
 import "bootstrap/dist/css/bootstrap.min.css";
 import ConfigPanel from "./pages/ConfigPanel/ConfigPanel";
 import Scene from "./threejs_components";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { Environment, Preload, useGLTF, useProgress, useTexture } from "@react-three/drei";
-import { Selection } from "@react-three/postprocessing";
+import { EffectComposer, N8AO, Outline, Selection, TiltShift2, ToneMapping } from "@react-three/postprocessing";
 import { CABINET_ITEMS, COUNTBYCATEGORY } from "./config/cabinetConfig";
 import Joyride from "react-joyride";
 import { Loader } from "./threejs_components/loader/Loader";
 import { Loadpin } from "./threejs_components/loader/Loadpin";
 import { useIndexStore } from "./store/indexSlice";
+// import { LiveChat, LiveChatButton } from 'providesupport-live-chat-window-react';
 function App() {
   const isLoading = useIndexStore((select) => select.isLoading);
   const setIsLoading = useIndexStore((select) => select.setIsLoading);
-  CABINET_ITEMS.forEach((prev: any) => {
-    useGLTF.preload(`/models/cabinets/${prev.id}.glb`);
-  })
 
-  const preloadTextures = (category: string, subCategory: string, count: number) => {
-    for (let i = 1; i <= count; i++) {
-      useTexture.preload(`/texture/${category}/${subCategory}/${subCategory} (${i}).jpg`);
-    }
-  };
+  for (let i = 0; i < CABINET_ITEMS.length; i++) {
+    console.log(CABINET_ITEMS[i].modelUrl);
+    useGLTF.preload(CABINET_ITEMS[i].modelUrl);
+    // useTexture.preload(CABINET_ITEMS[i].thumbnailSrc);
+  }
+
+  // const preloadTextures = (category: string, subCategory: string, count: number) => {
+  //   for (let i = 1; i <= count; i++) {
+  //     useTexture.preload(`/texture/${category}/${subCategory}/${subCategory} (${i}).jpg`);
+  //   }
+  // };
 
   // Iterate over COUNTBYCATEGORY to preload all textures
-  for (const category in COUNTBYCATEGORY) {
-    if (COUNTBYCATEGORY.hasOwnProperty(category)) {
-      const subCategories = (COUNTBYCATEGORY as any)[category];
-      for (const subCategory in subCategories) {
-        if (subCategories.hasOwnProperty(subCategory)) {
-          const count = subCategories[subCategory];
-          preloadTextures(category, subCategory, count);
-        }
-      }
-    }
-  }
+  // for (const category in COUNTBYCATEGORY) {
+  //   if (COUNTBYCATEGORY.hasOwnProperty(category)) {
+  //     const subCategories = (COUNTBYCATEGORY as any)[category];
+  //     for (const subCategory in subCategories) {
+  //       if (subCategories.hasOwnProperty(subCategory)) {
+  //         const count = subCategories[subCategory];
+  //         preloadTextures(category, subCategory, count);
+  //       }
+  //     }
+  //   }
+  // }
 
   const [runTour, setRunTour] = useState(true);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -43,15 +47,15 @@ function App() {
       target: 'Canvas',
       placement: 'center',
       title: 'DAR design',
-      content: 'Welcome to here DAR cabinet system!',
+      content: 'Welcome to DAR Design platform!',
       disableBeacon: true,
       status: 'warning'
     },
     {
       target: '.keybind',
       placement: 'left',
-      title: 'RIGHT SIDEBAR TOOGEL BUTTON',
-      content: 'This is toogle button to drag cabinet model.',
+      title: 'CABINETS DESIGNS',
+      content: 'This is the where you can drag and drop the cabinets model.',
       disableBeacon: true,
     },
 
@@ -108,8 +112,8 @@ function App() {
   }
 
   function CanvasLoader() {
-    const { progress } = useProgress()
-    console.log(progress);
+    const { progress, total, loaded, item, } = useProgress()
+    console.log(item, ' current ', loaded, ' loaded of ', total, 'progress: ', progress);
     if (parseFloat(progress.toFixed(0)) >= 100) {
       setIsInitialLoading(false)
     }
@@ -118,6 +122,8 @@ function App() {
 
   return (
     <>
+      {/* <LiveChat company="DAR" /> */}
+      {/* <LiveChatButton style={{ border: '3px solid orange', borderRadius: '40px', boxShadow: '1px 2px 9px grey' }} /> */}
       <LoadingScreen isInitialLoading={isInitialLoading} />
       <ComponentLoading isLoading={isLoading} />
 
@@ -161,8 +167,8 @@ function App() {
       }
       <ConfigPanel />
       <Canvas
-        shadows
-        flat
+        // shadows
+        // flat
         dpr={[1, 1.5]}
       >
         <Preload all />
@@ -175,6 +181,7 @@ function App() {
             environmentIntensity={0.5}
           />
           <Selection>
+            {/* <Effects /> */}
             {/* <Bvh> */}
             <Scene />
             {/* </Bvh> */}
@@ -184,4 +191,17 @@ function App() {
     </>
   );
 }
+
+
+function Effects() {
+  const { size } = useThree()
+  return (
+    <EffectComposer stencilBuffer enableNormalPass={false} autoClear={false} multisampling={4}>
+      <N8AO halfRes aoSamples={5} aoRadius={0.4} distanceFalloff={0.75} intensity={0.8} />
+      <TiltShift2 samples={3} blur={0.01} />
+      {/* <ToneMapping /> */}
+    </EffectComposer>
+  )
+}
+
 export default App;

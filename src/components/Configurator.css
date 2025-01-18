@@ -164,7 +164,6 @@
 }
 .valueSection {
   border-radius: 10px;
-  flex: 0 0 20%;
   background-color: white;
   margin-left: 10px;
   display: flex;

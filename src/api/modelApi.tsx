@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { GET_ALL_DESIGN_MODELS } from '../apiURL/endpoints';
 
-
 export const getModelList = async () => {
   try {
     const response = await axios.get('http://dar-cabinet/api/models');
@@ -9,7 +8,6 @@ export const getModelList = async () => {
     console.error('Fetch error:', error);
   }
 }
-
 
 export const putStagedModels = async (modelInfo: []) => {
   try {

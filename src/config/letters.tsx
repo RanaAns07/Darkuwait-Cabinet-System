@@ -28,15 +28,19 @@ export const letters: any = {
         Shelve: "Shelve",
         Hanger: "Hanger",
         ROOM_MEASUREMENT: "ROOM MEASUREMENT",
-        KD: "KD"
+        KD: "KD",
+        Next: "Next",
+        Back: "Back",
+        Skip: "Skip",
+        Last: "Last"
     },
     Arabic: {
         Total_Price: "السعر الاجمالي",
         Finalize_Design_Payment: "الانتهاء من التصميم والدفع",
-        EACH_PRICE_MATTERS: "كل سعر له أهمية",
+        EACH_PRICE_MATTERS: "كل سعر مهم",
+        EACH_COLOR_MATTERS: "كل لون مهم",
         EACH_SIZE_MATTERS: "كل حجم مهم",
-        EACH_COLOR_MATTERS: "كل لون له أهمية",
-        EACH_MODEL_MATTERS: "كل لون له أهمية",
+        EACH_MODEL_MATTERS: "كل نموذج مهم",
         Frame_Price: "سعر الإطار",
         Drawer_Price: "سعر الدرج",
         Interior_Price: "سعر الداخلي",
@@ -44,9 +48,9 @@ export const letters: any = {
         Width: "عرض",
         Height: "ارتفاع",
         Depth: "عمق",
-        Length: "طول",
+        Length: "عمق",
         Frame: "إطار",
-        Interior: "الداخلية",
+        Interior: "أرفف",
         Door: "باب",
         Concret: "الخرسانة",
         Plain: "سهل",
@@ -58,7 +62,11 @@ export const letters: any = {
         Description: "وصف",
         Shelve: "الرف",
         Hanger: "شماعة",
-        ROOM_MEASUREMENT: "قياس الغرفة",
-        KD: "د.ك"
+        ROOM_MEASUREMENT: "قياسات الغرفة",
+        KD: "د.ك",
+        Next: "التالي",
+        Back: "خلف",
+        Skip: "يتخطى",
+        Last: "آخر"
     }
 }

@@ -254,7 +254,7 @@ export function Configurator() {
           </div>
           <hr className="priceMatterHrTag" />
           <div className={`payBtn ${selectedLan === "English" ? "" : "arabicStyle"}`} onClick={() => { handlePayBtn() }}>
-            <span>{letters[selectedLan].Finalize_Design_Payment} &nbsp;&nbsp;</span>
+            <span className="flex">{letters[selectedLan].Finalize_Design_Payment} </span>
             <img src="/image/icon/payment1.png" className="paymentImgBtn" />
           </div>
         </Form>
@@ -343,11 +343,10 @@ export function Configurator() {
             <>
               <hr className="priceMatterHrTag" />
               <Form className="containFont">
-                <div className="d-flex align-items-center p-2">
+                <div className={`d-flex align-items-center p-2 justify-content-between ${selectedLan !== "English" ? "flex-row-reverse" : ""}`}>
                   <label
                     htmlFor="formPlaintextWidth"
                     className="me-2"
-                    style={{ flex: "0 0 25%" }}
                   >
                     {letters[selectedLan].Width}
                   </label>
@@ -369,7 +368,7 @@ export function Configurator() {
                     {Math.floor(width * 100 + 0.5)}
                   </span>
                 </div>
-                <div className=" d-flex align-items-center p-2">
+                <div className={`d-flex align-items-center p-2 justify-content-between ${selectedLan !== "English" ? "flex-row-reverse" : ""}`}>
                   <label
                     htmlFor="formPlaintextWidth"
                     className="me-2"
@@ -396,7 +395,7 @@ export function Configurator() {
                   </span>
                 </div>
 
-                <div className=" d-flex align-items-center p-2">
+                <div className={`d-flex align-items-center p-2 justify-content-between ${selectedLan !== "English" ? "flex-row-reverse" : ""}`}>
                   <label
                     htmlFor="formPlaintextWidth"
                     className="me-2"

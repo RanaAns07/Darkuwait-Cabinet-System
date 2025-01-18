@@ -1,10 +1,20 @@
+import { useGLTF, useTexture } from "@react-three/drei";
 import { getAllDesignModels } from "../api/modelApi"
 import { useIndexStore } from "../store/indexSlice";
 
 
 export const cabinetConfig = async () => {
   const setCABINET_ITEMS = useIndexStore((select: any) => select.setCABINET_ITEMS);
-  setCABINET_ITEMS(await getAllDesignModels());
+  const designModels = await getAllDesignModels()
+
+  designModels.map((item: any) => {
+    const img = new Image();
+    img.src = item.thumbnailSrc;
+    useGLTF.preload(item.modelUrl);
+  })
+
+  console.log("designModels", designModels);
+  await setCABINET_ITEMS(designModels);
 }
 // export const CABINET_ITEMS: any = async () => await getAllDesignModels();
 // // [

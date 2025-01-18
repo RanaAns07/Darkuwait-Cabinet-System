@@ -49,9 +49,11 @@ const ConfigPanel = () => {
       <div className="left-sidebar-container">
         <Configurator />
       </div>
+      {/* 
       <div className="transBtn" onClick={() => setSelectedLan(selectedLan === "English" ? "Arabic" : "English")}>
         <img src="/image/icon/translation.png" width={"100%"} />
-      </div>
+      </div> */}
+
       <div className={toggleBtn ? "sidebarR active" : "sidebarR"}>
         <Sidebar />
       </div>

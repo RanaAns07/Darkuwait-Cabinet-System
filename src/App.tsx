@@ -10,11 +10,15 @@ import Joyride from "react-joyride";
 import { Loader } from "./threejs_components/loader/Loader";
 import { Loadpin } from "./threejs_components/loader/Loadpin";
 import { useIndexStore } from "./store/indexSlice";
+import { letters } from "./config/letters";
 // import { LiveChat, LiveChatButton } from 'providesupport-live-chat-window-react';
 function App() {
   const isLoading = useIndexStore((select) => select.isLoading);
   const setIsLoading = useIndexStore((select) => select.setIsLoading);
-
+  const setSelectedLan = useIndexStore((select) => select.setSelectedLan);
+  const selectedLan = useIndexStore((select) => select.selectedLan);
+  // const CABINET_ITEMS = useIndexStore((select) => select.CABINET_ITEMS);
+  cabinetConfig();
   // for (let i = 0; i < CABINET_ITEMS.length; i++) {
   // console.log(CABINET_ITEMS[i].modelUrl);
   // useGLTF.preload(CABINET_ITEMS[i].modelUrl);
@@ -39,11 +43,9 @@ function App() {
   //     }
   //   }
   // }
-
-  cabinetConfig();
-
   const [runTour, setRunTour] = useState(true);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [isSelectedLan, setIsSelectedLan] = useState(false);
   const steps: any = [
     {
       target: 'Canvas',
@@ -60,7 +62,6 @@ function App() {
       content: 'This is the where you can drag and drop the cabinets model.',
       disableBeacon: true,
     },
-
     {
       target: '.roomSizeBtn',
       placement: 'top',
@@ -97,6 +98,58 @@ function App() {
     //   disableBeacon: true,
     // },
   ];
+  const stepsArabic: any = [
+    {
+      target: 'Canvas',
+      placement: 'center',
+      title: 'تصميم دار',
+      content: 'مرحباً بكم في منصة تصميم DAR!',
+      disableBeacon: true,
+      status: 'warning'
+    },
+    {
+      target: '.keybind',
+      placement: 'left',
+      title: 'تصاميم الخزائن',
+      content: 'هذا هو المكان الذي يمكنك فيه سحب وإفلات نموذج الخزانات.',
+      disableBeacon: true,
+    },
+    {
+      target: '.roomSizeBtn',
+      placement: 'top',
+      title: 'زر تعديل حجم الغرفة',
+      content: 'يمكنك تعديل حجم الغرفة (العرض، الطول، الارتفاع) هنا.',
+      disableBeacon: true,
+    },
+    {
+      target: '.left-sidebar-container',
+      placement: 'right',
+      title: 'الجزء الأيسر من الشريط الجانبي',
+      content: 'يمكنك تعديل قياس الخزانة (العرض، الطول، الارتفاع) هنا.',
+      disableBeacon: true,
+    },
+    {
+      target: '.overlay2',
+      placement: 'right',
+      title: 'السعر الإجمالي إظهار الجزء',
+      content: 'يمكنك رؤية السعر الإجمالي الذي يمكن تغييره بناءً على تفضيلاتك للمادة المحددة وقياس الخزانة نفسها.',
+      disableBeacon: true,
+    },
+    {
+      target: '.payBtn',
+      placement: 'right',
+      title: 'زر الدفع',
+      content: 'يمكنك الدفع بالضغط على هذا الزر وسيتم إرسال فاتورة إلكترونية إليك.',
+      disableBeacon: true,
+    },
+    // {
+    //   target: '.priceDetail',
+    //   placement: 'right',
+    //   title: 'DETAILED PRICE SHOW TOOGLE',
+    //   content: 'You can see the total price that be changed by your operation on the work space real',
+    //   disableBeacon: true,
+    // },
+  ];
 
   function LoadingScreen({ isInitialLoading }: any) {
     return (
@@ -115,24 +168,51 @@ function App() {
 
   function CanvasLoader() {
     const { progress, total, loaded, item, } = useProgress()
-    console.log(item, ' current ', loaded, ' loaded of ', total, 'progress: ', progress);
+    // console.log(item, ' current ', loaded, ' loaded of ', total, 'progress: ', progress);
     if (parseFloat(progress.toFixed(0)) >= 100) {
       setIsInitialLoading(false)
     }
     return null
   }
 
+  function hadleClickLanBtn(arg0: string): void {
+    setSelectedLan(arg0);
+    setIsSelectedLan(true)
+  }
+
   return (
     <>
-      {/* <LiveChat company="DAR" /> */}
-      {/* <LiveChatButton style={{ border: '3px solid orange', borderRadius: '40px', boxShadow: '1px 2px 9px grey' }} /> */}
-      <LoadingScreen isInitialLoading={isInitialLoading} />
-      <ComponentLoading isLoading={isLoading} />
+      {
+        (
+          isInitialLoading === false && isSelectedLan === false) && (
+          <div className="initailModalContainer">
+            <div className="initailModal">
+              <span className="initalModalTitle">SELECT YOUR LANGUAGE</span>
+              <div className="initialModalBody">
+                <div className={"flagContainer"}>
+                  <img src="/image/icon/kuwait.png" className="flagStyle" onClick={() => hadleClickLanBtn("Arabic")} />
+                  <span className="languageTitle">ARABIC</span>
+                </div>
+                <div className={"flagContainer"}>
+                  <img src="/image/icon/united-kingdom.png" className="flagStyle" onClick={() => hadleClickLanBtn("English")} />
+                  <span className="languageTitle">ENGLISH</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )
+      }
 
       {
-        true && (
+        isSelectedLan && (
           <Joyride
-            steps={steps}
+            steps={selectedLan === "English" ? steps : stepsArabic}
+            locale={{
+              nextLabelWithProgress: letters[selectedLan].Next,
+              back: letters[selectedLan].Back,
+              skip: letters[selectedLan].Skip,
+              last: letters[selectedLan].Skip
+            }}
             run={runTour}
             showProgress={true}
             disableOverlayClose
@@ -141,6 +221,9 @@ function App() {
             disableScrollParentFix
             spotlightClicks={false}
             styles={{
+              tooltip: {
+                zIndex: 150,
+              },
               options: {
                 zIndex: 120,
                 arrowColor: "#5caeab",
@@ -155,7 +238,7 @@ function App() {
               spotlight: {
                 borderRadius: "20px",
                 padding: "10px",
-                zIndex: 1000,
+                zIndex: 800,
                 fontSize: "1.2em",
               },
             }}
@@ -167,14 +250,19 @@ function App() {
             }}
           />)
       }
+      {/* <LiveChat company="DAR" /> */}
+      {/* <LiveChatButton style={{ border: '3px solid orange', borderRadius: '40px', boxShadow: '1px 2px 9px grey' }} /> */}
+      <LoadingScreen isInitialLoading={isInitialLoading} />
+      <ComponentLoading isLoading={isLoading} />
       <ConfigPanel />
       <Canvas
-        // shadows
-        // flat
+        shadows
+        flat
         dpr={[1, 1.5]}
       >
-        <Preload all />
+        {/* <Preload all /> */}
         <Suspense fallback={<CanvasLoader />}>
+          <Preload all />
           <Environment
             files="./hdr/evening_road_01_puresky_4k.hdr"
             blur={0}

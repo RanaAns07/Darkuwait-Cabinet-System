@@ -276,7 +276,7 @@ const Scene = () => {
       {/* <Bloom luminanceThreshold={1} mipmapBlur luminanceSmoothing={0.025} levels={6} intensity={2} /> */}
       {/* <DepthOfField target={new Vector3(0, 0, 13)} focalLength={0.3} bokehScale={15} height={700} /> */}
       {/* </EffectComposer> */}
-      <Model orbitControlState={orbitControlState} setInfo={setInfo} />
+      <Model orbitControlState={orbitControlState} />
     </>
   );
 };

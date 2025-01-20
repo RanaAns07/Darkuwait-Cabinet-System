@@ -1,6 +1,5 @@
 import { useLoader } from "@react-three/fiber";
 import * as THREE from 'three'
-import { useConfiguratorStore } from "../../store/configuratorSlice";
 export function Ground() {
   // const texture = useLoader(THREE.TextureLoader, './texture/Floor/E040.jpg')//-
   // texture.wrapS = THREE.RepeatWrapping; // Repeat horizontally//-
@@ -18,7 +17,6 @@ export function Ground() {
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     texture.repeat.set(4, 4);
   });
-  const roomSize: any = useConfiguratorStore((select: any) => select.roomSize);
 
   return (
     <mesh rotation-x={-Math.PI * 0.5} castShadow receiveShadow position={[0, 0.01, -4]}>

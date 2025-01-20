@@ -57,7 +57,6 @@ export function Configurator() {
   const setSelectedMesh = useBottomBarStore((select: any) => select.setSelectedMesh);
   const setIsclickedMaterialCategory = useBottomBarStore((select: any) => select.setIsclickedMaterialCategory);
   const setIsLoading = useIndexStore((select: any) => select.setIsLoading);
-  const isLoading = useIndexStore((select: any) => select.isLoading);
   const [computedPrice, setComputedPrice] = useState<any>({});
   const [paymentDetail, setPaymentDetail] = useState([]);
   const [isActive, setIsActive] = useState(false);
@@ -80,6 +79,7 @@ export function Configurator() {
 
   const fetchPriceCreate = async () => {
     setIsLoading(true);
+    console.log("price computing start");
     var baseModelPrice: any = await getBaseModelPrice(priceData);
     setComputedPrice((prev: any) => ({
       ...prev,
@@ -89,6 +89,7 @@ export function Configurator() {
       Shelf: (prev?.Shelf || 0) + baseModelPrice?.shelf?.Price || 0,
       Door: (prev?.Door || 0) + baseModelPrice?.door?.Price || 0,
     }));
+    console.log("price computing end");
     setIsLoading(false);
   };
 

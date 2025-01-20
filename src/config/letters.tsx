@@ -65,8 +65,8 @@ export const letters: any = {
         ROOM_MEASUREMENT: "قياسات الغرفة",
         KD: "د.ك",
         Next: "التالي",
-        Back: "خلف",
-        Skip: "يتخطى",
-        Last: "آخر"
+        Back: "الرجوع",
+        Skip: "تخطي",
+        Last: "الأخيرة"
     }
 }

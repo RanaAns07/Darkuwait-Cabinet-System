@@ -228,7 +228,7 @@ export function Model(props: any) {
           </RigidBody>
         </group>
         {droppedModel.map((item: any, index: any) => {
-          const cabnetWdth = CABINET_ITEMS.find((ele: any) => ele.id === item.id).width;
+          const cabinet = CABINET_ITEMS.find((ele: any) => ele.id === item.id);
           return (
             <>
               <Movable
@@ -253,7 +253,7 @@ export function Model(props: any) {
                 <group name={"placedModel"} >
                   {/* <Suspense fallback={<ModelLoader />}> */}
                   <Gltf
-                    src={`/models/cabinets/${item.id}.glb`}
+                    src={cabinet.modelUrl}
                     onPointerEnter={handleRaycastPointerHover}
                     onPointerLeave={handleRaycastPointerOut}
                     onPointerDown={handleLongTouchStart}
@@ -261,10 +261,9 @@ export function Model(props: any) {
                     onDoubleClick={handleRaycastPointer}
                   />
                   {
-
                     showCuboidCollider[index] &&
                     (<CuboidCollider
-                      args={[0.55 * cabnetWdth, 1.3, 0.6]}
+                      args={[0.55 * cabinet.width, 1.3, 0.6]}
                       position={[0, 1.3, 0]}
                     />)
                   }

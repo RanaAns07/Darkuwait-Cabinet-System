@@ -244,34 +244,33 @@ const Scene = () => {
       <PerspectiveCamera makeDefault fov={50} position={[0, 1, -7]} />
       <directionalLight
         color={"rgb(255, 255, 231)"}
-        intensity={1}
+        intensity={0.5}
         position={[-5, 2, -4]}
         // shadow-radius={18}
         isDirectionalLight
       />
       <directionalLight
         color={"rgb(255, 255, 231)"}
-        intensity={1}
+        intensity={0.5}
         position={[5, 2, 4]}
         // shadow-radius={18}
         isDirectionalLight
       />
       <directionalLight
         color={"rgb(255, 255, 231)"}
-        intensity={1}
+        intensity={0.5}
         position={[-5, 2, 4]}
         // shadow-radius={18}
         isDirectionalLight
       />
       <directionalLight
         color={"rgb(255, 255, 231)"}
-        intensity={1}
+        intensity={0.5}
         position={[5, 2, -4]}
         // shadow-radius={18}
         isDirectionalLight
       />
-      <ambientLight intensity={1} />
-      <hemisphereLight intensity={1} />
+      <ambientLight intensity={0.2} />
       {/* <EffectComposer enableNormalPass> */}
       {/* <Bloom luminanceThreshold={1} mipmapBlur luminanceSmoothing={0.025} levels={6} intensity={2} /> */}
       {/* <DepthOfField target={new Vector3(0, 0, 13)} focalLength={0.3} bokehScale={15} height={700} /> */}

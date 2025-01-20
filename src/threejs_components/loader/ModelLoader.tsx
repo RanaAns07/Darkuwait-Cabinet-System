@@ -1,19 +1,26 @@
-import { Html } from "@react-three/drei"
+import { Html, useProgress } from "@react-three/drei"
 import { useFrame } from '@react-three/fiber'
 import { useRef } from "react"
 import { useThree, } from "@react-three/fiber"
+import { useIndexStore } from "../../store/indexSlice"
 // import "./style.css"
 export function ModelLoader() {
-  const camera = useThree(state => state.camera)
-  const meshRef = useRef<THREE.Group>(null!)
-  useFrame(() => { meshRef.current.lookAt(camera.position) })
+  const setIsLoading = useIndexStore(select => select.setIsLoading);
+  const { progress, total, loaded, item } = useProgress()
+  setIsLoading(true);
+  if (parseFloat(progress.toFixed(0)) >= 100) {
+    setIsLoading(false);
+  }
+  // const camera = useThree(state => state.camera)
+  // const meshRef = useRef<THREE.Group>(null!)
+  // useFrame(() => { meshRef.current.lookAt(camera.position) })
 
-  return (
-    <group position={[0, 1, 0]} ref={meshRef} >
-      <Html transform castShadow>
-        <div className="custom-loader"></div>
-      </Html>
-    </group>
+  return (null
+    // <group position={[0, 1, 0]} ref={meshRef} >
+    //   <Html transform castShadow>
+    //     <div className="custom-loader"></div>
+    //   </Html>
+    // </group>
 
     // <div className="scene">
     //   <div className="cube-wrapper">

@@ -2,21 +2,30 @@ import { useGLTF, useTexture } from "@react-three/drei";
 import { getAllDesignModels } from "../api/modelApi"
 import { useIndexStore } from "../store/indexSlice";
 
-
 export const cabinetConfig = async () => {
-  const setCABINET_ITEMS = useIndexStore((select: any) => select.setCABINET_ITEMS);
-  const designModels = await getAllDesignModels()
+  const setIsLoading = useIndexStore(select => select.setIsLoading);
+  // setIsLoading(true);
+  console.log("model loading start");
+  const designModels = await getAllDesignModels();
+  console.log("fecthing success!", designModels);
+  designModels.forEach((element: any) => {
+    useGLTF.preload(element.modelUrl);
+    console.log(element.modelUrl, "is loaded!");
 
-  designModels.map((item: any) => {
-    const img = new Image();
-    img.src = item.thumbnailSrc;
-    useGLTF.preload(item.modelUrl);
-  })
-
-  console.log("designModels", designModels);
-  await setCABINET_ITEMS(designModels);
+    new Image().onload = element.thumbnailSrc;
+    new Image().src = element.thumbnailSrc;
+    // new Promise((resolve, reject) => {
+    //   const img = new Image();
+    //   img.onload = () => resolve(element.thumbnailSrc);
+    //   img.onerror = () => reject();
+    //   img.src = element.thumbnailSrc;
+    // })
+  });
+  console.log("model loading end");
+  // setIsLoading(false);
+  return designModels;
 }
-// export const CABINET_ITEMS: any = async () => await getAllDesignModels();
+// export const CABINET_ITEMS: any = getAllDesignModels();
 // // [
 // //   {
 // //     id: 'cabinet1',

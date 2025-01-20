@@ -19,12 +19,15 @@ export const putStagedModels = async (modelInfo: []) => {
 
 export const getAllDesignModels = async () => {
   try {
-    const response = await axios.get(GET_ALL_DESIGN_MODELS, {
-      headers: {
-        "Access-Control-Allow-Origin": "*",
-        'Access-Control-Allow-Credentials': 'true',
-      }
-    });
+    const response = await axios.get(GET_ALL_DESIGN_MODELS);
+    // fetch(response.data[0].thumbnailSrc)
+    //   .then(response => {
+    //     console.log('Response status:', response.status)
+    //     console.log('Content type:', response.headers.get('content-type'))
+    //     console.log('Response:', response)
+    //   })
+    //   .catch(error => console.error('Fetch error:', error))
+
     return response.data;
   } catch (error) {
     console.error('Fetch error:', error);

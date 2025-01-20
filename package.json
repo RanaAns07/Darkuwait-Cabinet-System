@@ -22,6 +22,7 @@
     "latest": "^0.2.0",
     "react": "^18.2.0",
     "react-bootstrap": "^2.10.6",
+    "react-chatbotify": "^2.0.0-beta.26",
     "react-device-detect": "^2.2.3",
     "react-dnd": "^16.0.1",
     "react-dnd-html5-backend": "^16.0.1",

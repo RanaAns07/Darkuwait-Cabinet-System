@@ -9,7 +9,7 @@ function Sidebar() {
   const RenderButtons: any = () => {
     const setDraggedModel = useSideBarStore((select: any) => select.setDraggedModel);
     function handleMouseDonwn(event: any, id: string) {
-      useGLTF.preload(CABINET_ITEMS.filter((item: any) => item.id === id).modelUrl);
+      // useGLTF.preload(CABINET_ITEMS.filter((item: any) => item.id === id).modelUrl);
       setDraggedModel(id);
     }
     return CABINET_ITEMS.map((item: any, index: any) => (

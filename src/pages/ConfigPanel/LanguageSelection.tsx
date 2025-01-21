@@ -1,13 +1,13 @@
 import { useIndexStore } from "../../store/indexSlice";
 import "./LanguageSelection.css";
-const LanguageSelection = (isSelectedLan: any, setIsSelectedLan: any) => {
+const LanguageSelection = ({ isSelectedLan, setIsSelectedLan }: any) => {
   const setSelectedLan = useIndexStore((select) => select.setSelectedLan);
   function hadleClickLanBtn(arg0: string): void {
     setSelectedLan(arg0);
     setIsSelectedLan(true)
   }
   return (
-    (isSelectedLan === false) && (
+    isSelectedLan === false && (
       <div className="initailModalContainer">
         <div className="initailModal">
           <span className="initalModalTitle">SELECT YOUR LANGUAGE</span>

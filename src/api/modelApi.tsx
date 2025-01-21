@@ -19,7 +19,7 @@ export const putStagedModels = async (modelInfo: []) => {
 
 export const getAllDesignModels = async () => {
   try {
-    const response = await axios.get(GET_ALL_DESIGN_MODELS);
+    const response = await axios.get(GET_ALL_DESIGN_MODELS, { timeout: 200000 });
     // fetch(response.data[0].thumbnailSrc)
     //   .then(response => {
     //     console.log('Response status:', response.status)

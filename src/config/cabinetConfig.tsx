@@ -1,29 +1,24 @@
 import { useGLTF, useTexture } from "@react-three/drei";
 import { getAllDesignModels } from "../api/modelApi"
 import { useIndexStore } from "../store/indexSlice";
+import { getMaterialList } from "../api/materialApi";
+let material_items: any;
 
-export const cabinetConfig = async () => {
-  const setIsLoading = useIndexStore(select => select.setIsLoading);
-  // setIsLoading(true);
-  console.log("model loading start");
+export const cabinetConfig = async (setIsInitialLoading: any) => {
+  const setCABINET_ITEMS = useIndexStore((select: any) => select.setCABINET_ITEMS);
+  setIsInitialLoading(true);
   const designModels = await getAllDesignModels();
-  console.log("fecthing success!", designModels);
-  designModels.forEach((element: any) => {
-    useGLTF.preload(element.modelUrl);
-    console.log(element.modelUrl, "is loaded!");
-
-    new Image().onload = element.thumbnailSrc;
-    new Image().src = element.thumbnailSrc;
-    // new Promise((resolve, reject) => {
-    //   const img = new Image();
-    //   img.onload = () => resolve(element.thumbnailSrc);
-    //   img.onerror = () => reject();
-    //   img.src = element.thumbnailSrc;
-    // })
-  });
-  console.log("model loading end");
-  // setIsLoading(false);
+  setCABINET_ITEMS(designModels);
+  setIsInitialLoading(false);
   return designModels;
+}
+
+export const materialConfig = async () => {
+  // const setMATERIAL_ITEMS = useIndexStore((select: any) => select.setMATERIAL_ITEMS);
+  const materialList = await getMaterialList();
+  // await setMATERIAL_ITEMS(materialList);
+  material_items = materialList;
+  return materialList;
 }
 // export const CABINET_ITEMS: any = getAllDesignModels();
 // // [
@@ -305,25 +300,35 @@ export const cabinetConfig = async () => {
 // //   }
 // // ];
 
-export const COUNTBYCATEGORY = {
-  Egger: {
-    Metal: 3,
-    Plain: 3,
-    Wooden: 4
-  },
-  Atlas: {
-    Lenin: 5,
-    Plain: 4,
-    Wooden: 4
-  },
-  Kindle: {
-    Concret: 6,
-    Plain: 3,
-    Wooden: 6
-  },
-  Other: {
-    Glass: 1,
-    Plain: 1,
-    Wooden: 1
-  }
-}
+// export const COUNTBYCATEGORY = {
+//   Egger: {
+//     Metal: 3,
+//     Plain: 3,
+//     Wooden: 4
+//   },
+//   Atlas: {
+//     Lenin: 5,
+//     Plain: 4,
+//     Wooden: 4
+//   },
+//   Kindle: {
+//     Concret: 6,
+//     Plain: 3,
+//     Wooden: 6
+//   },
+//   Other: {
+//     Glass: 1,
+//     Plain: 1,
+//     Wooden: 1
+//   }
+// }
+
+
+export const COUNTBYCATEGORY = (CABINET_ITEMS: any) => {
+  return CABINET_ITEMS?.reduce((acc: any, { name, textures }: any) => {
+    return ({
+      ...acc,
+      [name.split(' ').pop() as string]: (acc[name.split(' ').pop() as string] || 0) + textures.filter((t: any) => t.isVisible).length
+    })
+  }, {});
+};

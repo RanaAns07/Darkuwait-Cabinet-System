@@ -18,6 +18,7 @@ export function Model(props: any) {
   const [selectedModelID, setSelectedModelID] = useState(null)
   const droppedModel = useModelStore((select: any) => select.droppedModel);
   const CABINET_ITEMS = useIndexStore((select: any) => select.CABINET_ITEMS);
+  const MATERIAL_ITEMS = useIndexStore((select: any) => select.MATERIAL_ITEMS);
   const setSelectedMesh = useBottomBarStore((select: any) => select.setSelectedMesh);
   const selectedMesh = useBottomBarStore((select: any) => select.selectedMesh);
   let price: any = useConfiguratorStore((select: any) => select.price);
@@ -38,6 +39,7 @@ export function Model(props: any) {
   const clickOutline = useModelStore((select: any) => select.clickOutline);
   const isClickedApplyAll = useConfiguratorStore((select: any) => select.isClickedApplyAll);
   const setIsClickedApplyAll = useConfiguratorStore((select: any) => select.setIsClickedApplyAll);
+  const setIsclickedMaterialCategory = useBottomBarStore((select: any) => select.setIsclickedMaterialCategory);
   const room = useGLTF(URLs.ROOM_MODEL);
 
   const glassMaterial = new MeshPhysicalMaterial({
@@ -58,8 +60,7 @@ export function Model(props: any) {
     reflectivity: 0.2,
     thickness: 13,
   });
-
-  const texture = useTexture({ map: `/texture/${isclickedMaterialCategory}/${materialKind}/${selectedMaterial || 'Metal (1)'}.jpg` });
+  const texture = useTexture({ map: selectedMaterial ? selectedMaterial : MATERIAL_ITEMS[0].textures[0].textureSrc });
   texture.map.wrapS = texture.map.wrapT = RepeatWrapping;
   texture.map.repeat.set(1, 1);
   // try {
@@ -129,6 +130,7 @@ export function Model(props: any) {
       price = { name: name, uuid: targetObject.parent.parent.parent.parent.item.uuid, component: targetObject.name, count: count }
       setPrice(price);
       setIsDoubleClickedModel(true);
+      setIsclickedMaterialCategory("Lux");
       setSelectedMesh(targetObject.name);
       setMesh(targetObject);
     } else {

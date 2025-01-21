@@ -3,7 +3,7 @@ import { letters } from "../../config/letters";
 import { useIndexStore } from "../../store/indexSlice";
 import Joyride from "react-joyride";
 import "./LanguageSelection.css";
-const Tour = (isSelectedLan: any, setIsSelectedLan: any) => {
+const Tour = ({ isSelectedLan, setIsSelectedLan }: any) => {
   const [runTour, setRunTour] = useState(true);
   const setSelectedLan = useIndexStore((select) => select.setSelectedLan);
   const selectedLan = useIndexStore((select) => select.selectedLan);

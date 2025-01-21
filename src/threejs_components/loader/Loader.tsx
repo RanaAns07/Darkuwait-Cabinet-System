@@ -3,11 +3,10 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from "react"
 import { useThree, } from "@react-three/fiber"
 import "./style.css"
-export function Loader() {
+export function Loader({ isInitialLoading }: any) {
   //   const camera = useThree(state => state.camera)
   //   const meshRef = useRef<THREE.Group>(null!)
   //   useFrame(() => { meshRef.current.lookAt(camera.position) })
-
   return (
     // <group position={[0, 1, 0]} ref={meshRef} >
     //   <Html transform castShadow>
@@ -15,6 +14,7 @@ export function Loader() {
     //   </Html>
     // </group>
 
+    isInitialLoading &&
     <div className="scene">
       {/* <div className="cube-wrapper">
         <div className="cube">

@@ -61,29 +61,31 @@ function Root({ isInitialLoading }: any) {
 
 
   return (
-    CABINET_ITEMS?.length > 0 &&
     <>
-      <Loader isInitialLoading={isInitialLoading} />
-      <Loadpin />
-      <LanguageSelection isSelectedLan={isSelectedLan} setIsSelectedLan={setIsSelectedLan} />
-      <Tour isSelectedLan={isSelectedLan} setIsSelectionLan={setIsSelectedLan} />
-      <ConfigPanel />
-      <div style={{ position: "absolute", right: "0%", bottom: "0%" }}>
-        <ChatBot />
-      </div>
-      <Canvas shadows flat dpr={[1, 1.5]}>
-        <Preload all />
-        <Environment
-          files="./hdr/evening_road_01_puresky_4k.hdr"
-          blur={0}
-          background
-          backgroundIntensity={0.5}
-          environmentIntensity={0.5}
-        />
-        <Selection>
-          <Scene />
-        </Selection>
-      </Canvas>
+      {CABINET_ITEMS?.length > 0 &&
+        <>
+          <Loader isInitialLoading={isInitialLoading} />
+          <Loadpin />
+          <LanguageSelection isSelectedLan={isSelectedLan} setIsSelectedLan={setIsSelectedLan} />
+          <Tour isSelectedLan={isSelectedLan} setIsSelectionLan={setIsSelectedLan} />
+          <ConfigPanel />
+          <div style={{ position: "absolute", right: "0%", bottom: "0%" }}>
+            <ChatBot />
+          </div>
+          <Canvas shadows flat dpr={[1, 1.5]}>
+            <Preload all />
+            <Environment
+              files="./hdr/evening_road_01_puresky_4k.hdr"
+              blur={0}
+              background
+              backgroundIntensity={0.5}
+              environmentIntensity={0.5}
+            />
+            <Selection>
+              <Scene />
+            </Selection>
+          </Canvas>
+        </>}
     </>
   );
 }

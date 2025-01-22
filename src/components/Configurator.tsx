@@ -151,9 +151,7 @@ export function Configurator() {
   const handlePayBtn = async () => {
     // const userid = new URLSearchParams(new URL("https://cabinet/?userid=67675971e996851410b166c7").search).get('userid');
     const userid = new URLSearchParams(new URL(location.href).search).get('userid');
-    console.log("userId", placedModels);
     const missedObject = placedModels.map((item: any) => ({ id: item.id, missedComponents: ['Frame', 'Shelf', 'Door', 'Drawer'].filter(comp => item.components[comp] === 0) }));
-    console.log("missedObject", missedObject);
 
     const isAllMaterialSelect = placedModels.every(
       (item: any) => Object.values(item?.components).every((value: any) => value > 0)
@@ -163,8 +161,6 @@ export function Configurator() {
       const message = `You need to set materials for the following components:\n${missedObject.map((item: any) =>
         item.missedComponents.join(' and ') + ` in ${item.id} model`
       ).join('\n')}`;
-      console.log("message: ", message);
-
       toast(message);
       return;
     }
@@ -196,6 +192,7 @@ export function Configurator() {
   };
 
   const handleNavigation = (direction: number) => {
+    console.log("placedModels when click arrow", placedModels);
     setCurrentIndex((prevIndex) => {
       // setIsclickedMaterialCategory("Egger");
       // setPrice({ ...price, material: "Egger" });
@@ -204,23 +201,23 @@ export function Configurator() {
       const newIndex = (prevIndex + direction + images.length) % images.length;
       if (newIndex === 0) {
         setIsclickedMaterialCategory(`Base`);
-        setMaterialKind("Lenin");
+        // setMaterialKind("Lenin");
         setSelectedMaterial(MATERIAL_ITEMS[1].textures[0].textureSrc)
       }
       if (newIndex === 1) {
         setIsclickedMaterialCategory(`Lux`);
-        setMaterialKind("Concret");
+        // setMaterialKind("Concret");
         setSelectedMaterial(MATERIAL_ITEMS[2].textures[0].textureSrc)
       }
       if (newIndex === 2) {
         setIsclickedMaterialCategory(`Plus`);
-        setMaterialKind("Metal");
+        // setMaterialKind("Metal");
         setSelectedMaterial(MATERIAL_ITEMS[0].textures[0].textureSrc)
       }
       if (newIndex === 3) {
         setIsclickedMaterialCategory(`Other`);
-        setMaterialKind("Glass");
-        setSelectedMaterial(MATERIAL_ITEMS?.[3].textures[0].textureSrc)
+        // setMaterialKind("Glass");
+        setSelectedMaterial(MATERIAL_ITEMS?.[3]?.textures?.[0]?.textureSrc)
       }
       return newIndex;
     });
@@ -564,7 +561,6 @@ export function Configurator() {
                             src={src}
                             className={"buttonColor"}
                             onClick={() => {
-                              console.log("in base");
                               setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
                               placedModels.map((item: any, index: number) => {
                                 if (item.uuid === price.uuid)
@@ -614,6 +610,8 @@ export function Configurator() {
                             className={"buttonColor"}
                             onClick={() => {
                               setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
+                              console.log("placedModels:", placedModels);
+
                               placedModels.map((item: any, index: number) => {
                                 if (item.uuid === price.uuid)
                                   item.components[`${price.component}`] = 1;

@@ -3,7 +3,7 @@ import { useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Physics, RigidBody, CuboidCollider } from "@react-three/rapier"
 import { Ground } from "../ground/Ground";
-import { Mesh, Raycaster, Vector2, MeshStandardMaterial, Color, MeshPhysicalMaterial, RepeatWrapping, } from "three";
+import { Mesh, Raycaster, Vector2, MeshStandardMaterial, Color, MeshPhysicalMaterial, RepeatWrapping, ShaderMaterial, } from "three";
 import { useModelStore } from "../../store/modelSlice";
 import { useBottomBarStore } from "../../store/bottomBarSlice";
 import { useConfiguratorStore } from "../../store/configuratorSlice";
@@ -80,14 +80,35 @@ export function Model(props: any) {
       appliedMatrial = metalMaterial;
       break;
     default:
+      // appliedMatrial = new ShaderMaterial({
+      //   uniforms: {
+      //     texture: { value: texture }, // Your texture
+      //     contrast: { value: 2.0 }, // Increase this value for higher contrast
+      //   },
+      //   vertexShader: `
+      //   varying vec2 vUv;
+      //   void main() {
+      //     vUv = uv;
+      //     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      //   }
+      // `,
+      //   fragmentShader: `
+      //   uniform sampler2D texture;
+      //   uniform float contrast;
+      //   varying vec2 vUv;
+      //   void main() {
+      //     vec4 texColor = texture2D(texture, vUv);
+      //     texColor.rgb = (texColor.rgb - 0.5) * contrast + 0.5; // Apply contrast adjustment
+      //     gl_FragColor = texColor;
+      //   }
+      // `
+      // })
+
       appliedMatrial = new MeshStandardMaterial({
         ...texture,
         metalness: 0.1,
-        roughness: 0.1,
-        // opacity: 1,
-        // envMapIntensity: 1,
-        // emissive: 1,
-        // displacementBias: 0.1,
+        roughness: 1,
+        flatShading: true
       });
       break;
   }

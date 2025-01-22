@@ -194,13 +194,29 @@ h2 {
   body {
     transform-origin: top left;
     transform: rotate(90deg) translateY(-100%);
-    width: 100vw !important;
+    width: 100vh !important;
     height: 100vw !important;
     margin: 0;
   }
-  canvas {
-    position: relative;
+  #root {
     width: 100%;
     height: 100%;
+  }
+  canvas {
+    position: relative;
+    width: 100vh !important;
+    height: 100vw !important;
+  }
+  .scene {
+    width: 100%;
+    height: 100%;
+  }
+  .initailModalContainer {
+    width: 100%;
+    height: 100%;
+  }
+  .initailModal {
+    height: 20vh;
+    width: 40vh;
   }
 }

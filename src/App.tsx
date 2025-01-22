@@ -41,6 +41,7 @@ function App() {
   useEffect(() => {
     cabinetConfig();
   }, [])
+
   return (
     <>
       <Root isInitialLoading={isInitialLoading} />

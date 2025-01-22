@@ -1,4 +1,4 @@
-.initailModalContainer {
+/* .initailModalContainer {
   position: absolute;
   z-index: 999 !important;
   background-color: rgba(61, 61, 61, 0.8);
@@ -54,6 +54,96 @@
 }
 
 @media (max-width: 768px) {
+  .initalModalTitle {
+    font-size: 16px;
+  }
+  .languageTitle {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 375px) {
+  .initalModalTitle {
+    font-size: 12px;
+  }
+  .languageTitle {
+    font-size: 8px;
+  }
+} */
+
+.initailModalContainer {
+  position: absolute;
+  z-index: 999 !important;
+  background-color: rgba(61, 61, 61, 0.8);
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.initailModal {
+  width: 50vw;
+  height: 20vw;
+  background: linear-gradient(145deg, #6acdcb, #92e6e1);
+  box-shadow: 10px 10px 20px rgba(0, 0, 0, 0.25),
+    -10px -10px 20px rgba(255, 255, 255, 0.2);
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.initailModal:hover {
+  transform: translateY(-5px);
+  box-shadow: 15px 15px 25px rgba(0, 0, 0, 0.25),
+    -15px -15px 25px rgba(255, 255, 255, 0.3);
+}
+
+.initalModalTitle {
+  font-size: 200%;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: #fff;
+}
+
+.initialModalBody {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: space-evenly;
+}
+
+.flagContainer {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.flagStyle {
+  cursor: pointer;
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 10%; /* Add a little rounding to the flags */
+  transition: transform 0.2s ease;
+}
+
+.flagStyle:hover {
+  transform: scale(1.1);
+  filter: brightness(1.2); /* Brighten the flag image on hover */
+}
+
+.languageTitle {
+  font-size: 150%;
+  color: #fff;
+  margin-top: 10px;
+}
+
+@media (max-width: 1370px) {
   .initalModalTitle {
     font-size: 16px;
   }

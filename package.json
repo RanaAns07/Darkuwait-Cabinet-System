@@ -19,6 +19,7 @@
     "bootstrap": "^5.3.3",
     "gsap": "^3.12.5",
     "intro.js": "^7.2.0",
+    "jest": "26.4.0",
     "latest": "^0.2.0",
     "react": "^18.2.0",
     "react-bootstrap": "^2.10.6",
@@ -30,7 +31,9 @@
     "react-icons": "^5.4.0",
     "react-joyride": "2.9.3",
     "react-router-dom": "^7.1.1",
+    "react-screen-orientation": "^0.0.4",
     "react-scripts": "^4.0.0",
+    "react-toastify": "^11.0.3",
     "three": "^0.171.0",
     "uuid": "^11.0.3",
     "zustand": "^4.5.5"

@@ -31,6 +31,8 @@ const Scene = () => {
   const clickOutline: any = useModelStore((select: any) => select.clickOutline);
   const setPriceData: any = useConfiguratorStore((select: any) => select.setPriceData);
   const setIsCreated: any = useIndexStore((select: any) => select.setIsCreated);
+  const setPlacedModels: any = useIndexStore((select: any) => select.setPlacedModels);
+  const placedModels: any = useIndexStore((select: any) => select.placedModels);
   const [orbitControlState, setOrbitControlState] = useState(false);
   const [info, setInfo] = useState({});
   const isOrbitState: any = useIndexStore((select: any) => select.isOrbitState);
@@ -143,7 +145,7 @@ const Scene = () => {
       setDepth(60);
       const info: any = setCorrectPosRot(intersects);
       if (info !== null) {
-        const droppedModelSize: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel);
+        const droppedModelInfo: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel);
         const flagWall = chooseWall(intersects);
         switch (flagWall) {
           case 0:
@@ -172,6 +174,26 @@ const Scene = () => {
             break;
         }
         setShowCuboidCollider([...showCuboidCollider, true]);
+        setPlacedModels([...placedModels, {
+          uuid: uuid,
+          id: droppedModelInfo.id,
+          // components: {
+          //   Frame: droppedModelInfo.childObjInfo.Frame === 0 ? undefined : 0,
+          //   Shelf: droppedModelInfo.childObjInfo.Shelf === 0 ? undefined : 0,
+          //   Drawer: droppedModelInfo.childObjInfo.Drawer === 0 ? undefined : 0,
+          //   Door: droppedModelInfo.childObjInfo.Door === 0 ? undefined : 0,
+          // },
+          components: Object.fromEntries(Object.entries(droppedModelInfo.childObjInfo)
+            .filter(([key, value]: any) => ['Frame', 'Shelf', 'Drawer', 'Door'].includes(key) && value > 0)
+            .map(([key]) => [key, 0])) // Set the value to 0 for included components
+
+
+        }])
+        console.log(Object.fromEntries(Object.entries(droppedModelInfo.childObjInfo)
+          .filter(([key, value]: any) => ['Frame', 'Shelf', 'Drawer', 'Door'].includes(key) && value > 0)
+          .map(([key]) => [key, 0])));
+
+        const output = placedModels.map((c: any) => ({ id: c.id, components: Object.fromEntries(Object.entries(c.childObjInfo).filter(([k, v]: any) => ['Frame', 'Drawer', 'Door', 'Shelf'].includes(k) && v > 0).map(([k, v]) => [k, 0])) }));
         setDraggedModel("");
         return;
       } else {

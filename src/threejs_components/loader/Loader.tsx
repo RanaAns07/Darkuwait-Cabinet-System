@@ -29,7 +29,7 @@ export function Loader({ isInitialLoading }: any) {
           </div>
         </div>
       </div> */}
-      <img src="/gif/34-PM-unscreen-1736858072306.gif" />
+      <img src="/gif/initialLoading.gif" />
       {/* <div style={{ bottom: "30%" }}> */}
       {/* Loading... */}
       {/* </div> */}

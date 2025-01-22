@@ -7,12 +7,14 @@ export interface IndexSlice {
   selectedLan: string;
   CABINET_ITEMS: [];
   MATERIAL_ITEMS: [];
+  placedModels: [];
   setIsCreated: (isCreated: boolean) => void;
   setIsOrbitState: (isOrbitState: boolean) => void;
   setIsLoading: (isLoading: boolean) => void;
   setSelectedLan: (selectedLan: string) => void;
   setCABINET_ITEMS: (CABINET_ITEMS: []) => void;
   setMATERIAL_ITEMS: (MATERIAL_ITEMS: []) => void;
+  setPlacedModels: (placedModels: []) => void;
 
 }
 
@@ -23,10 +25,12 @@ export const useIndexStore = create<IndexSlice>((set) => ({
   selectedLan: "English",
   CABINET_ITEMS: [],
   MATERIAL_ITEMS: [],
+  placedModels: [],
   setIsCreated: (isCreated: boolean) => set({ isCreated }),
   setIsOrbitState: (isOrbitState: boolean) => set({ isOrbitState }),
   setIsLoading: (isLoading: boolean) => set({ isLoading }),
   setSelectedLan: (selectedLan: string) => set({ selectedLan }),
   setCABINET_ITEMS: (CABINET_ITEMS: []) => set({ CABINET_ITEMS }),
   setMATERIAL_ITEMS: (MATERIAL_ITEMS: []) => set({ MATERIAL_ITEMS }),
+  setPlacedModels: (placedModels: []) => set({ placedModels }),
 }));

@@ -18,6 +18,7 @@ import "./Configurator.css";
 import { getPaymentDetail } from "../api/measurementApi";
 import { COUNTBYCATEGORY } from "../config/cabinetConfig";
 import { letters } from "../config/letters";
+import { ToastContainer, toast } from 'react-toastify';
 export function Configurator() {
   const setIsClickedApplyAll = useConfiguratorStore((select: any) => select.setIsClickedApplyAll);
   const width = useConfiguratorStore((select: any) => select.width);
@@ -40,6 +41,7 @@ export function Configurator() {
   const setIsCreated: any = useIndexStore((select: any) => select.setIsCreated);
   const selectedLan: string = useIndexStore((select: any) => select.selectedLan);
   const CABINET_ITEMS = useIndexStore((select: any) => select.CABINET_ITEMS);
+  const placeModels = useIndexStore((select: any) => select.placeModels);
   const selectedMesh: any = useBottomBarStore((select: any) => select.selectedMesh);
   const setIsDeleted = useTopBarStore((select: any) => select.setIsDeleted);
   const setIsSelectedMaterial = useBottomBarStore((select: any) => select.setIsSelectedMaterial);
@@ -57,6 +59,8 @@ export function Configurator() {
   const setSelectedMesh = useBottomBarStore((select: any) => select.setSelectedMesh);
   const setIsclickedMaterialCategory = useBottomBarStore((select: any) => select.setIsclickedMaterialCategory);
   const setIsLoading = useIndexStore((select: any) => select.setIsLoading);
+  const setPlacedModels = useIndexStore((select: any) => select.setPlacedModels);
+  const placedModels = useIndexStore((select: any) => select.placedModels);
   const MATERIAL_ITEMS = useIndexStore((select: any) => select.MATERIAL_ITEMS);
   const [computedPrice, setComputedPrice] = useState<any>({});
   const [paymentDetail, setPaymentDetail] = useState([]);
@@ -147,8 +151,23 @@ export function Configurator() {
   const handlePayBtn = async () => {
     // const userid = new URLSearchParams(new URL("https://cabinet/?userid=67675971e996851410b166c7").search).get('userid');
     const userid = new URLSearchParams(new URL(location.href).search).get('userid');
-    if (userid === null)
+    console.log("userId", placedModels);
+    const missedObject = placedModels.map((item: any) => ({ id: item.id, missedComponents: ['Frame', 'Shelf', 'Door', 'Drawer'].filter(comp => item.components[comp] === 0) }));
+    console.log("missedObject", missedObject);
+
+    const isAllMaterialSelect = placedModels.every(
+      (item: any) => Object.values(item?.components).every((value: any) => value > 0)
+    );
+    if (!isAllMaterialSelect) {
+      // toast(letters[selectedLan].Notification);
+      const message = `You need to set materials for the following components:\n${missedObject.map((item: any) =>
+        item.missedComponents.join(' and ') + ` in ${item.id} model`
+      ).join('\n')}`;
+      console.log("message: ", message);
+
+      toast(message);
       return;
+    }
     const lineItems = droppedModel.map((item: any) => ({
       id: item.uuid,
       description: item.id
@@ -234,6 +253,7 @@ export function Configurator() {
 
   return (
     <>
+      <ToastContainer />
       <div className="overlay2">
         <Form>
           <div className={`d-flex align-items-center pl-6 ${selectedLan !== "English" ? "arabicStyle" : ""}`}>
@@ -545,8 +565,12 @@ export function Configurator() {
                             className={"buttonColor"}
                             onClick={() => {
                               console.log("in base");
-
                               setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
+                              placedModels.map((item: any, index: number) => {
+                                if (item.uuid === price.uuid)
+                                  item.components[`${price.component}`] = 1;
+                              })
+                              setPlacedModels(placedModels);
                               setSelectedMaterial(src);
                               setIsSelectedMaterial(true);
                               setFlagTexture(true);
@@ -590,6 +614,11 @@ export function Configurator() {
                             className={"buttonColor"}
                             onClick={() => {
                               setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
+                              placedModels.map((item: any, index: number) => {
+                                if (item.uuid === price.uuid)
+                                  item.components[`${price.component}`] = 1;
+                              })
+                              setPlacedModels(placedModels);
                               setSelectedMaterial(src);
                               setIsSelectedMaterial(true);
                               setFlagTexture(true);
@@ -632,6 +661,10 @@ export function Configurator() {
                             className={"buttonColor"}
                             onClick={() => {
                               setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
+                              setPlacedModels(placedModels.map((item: any, index: number) => {
+                                if (item.uuid === price.uuid)
+                                  item.components[`${price.component}`] = 1;
+                              }));
                               setSelectedMaterial(src);
                               setIsSelectedMaterial(true);
                               setFlagTexture(true);

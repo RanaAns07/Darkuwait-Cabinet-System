@@ -32,7 +32,8 @@ export const letters: any = {
         Next: "Next",
         Back: "Back",
         Skip: "Skip",
-        Last: "Last"
+        Last: "Last",
+        Notification: "You should set material before click pay button!"
     },
     Arabic: {
         Total_Price: "السعر الاجمالي",
@@ -67,6 +68,7 @@ export const letters: any = {
         Next: "التالي",
         Back: "الرجوع",
         Skip: "تخطي",
-        Last: "الأخيرة"
+        Last: "الأخيرة",
+        Notification: "يجب عليك تعيين المواد قبل النقر على زر الدفع!"
     }
 }

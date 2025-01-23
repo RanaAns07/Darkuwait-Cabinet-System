@@ -8,6 +8,30 @@ import { isMobile, isTablet, isDesktop, isBrowser } from 'react-device-detect';
 import { useIndexStore } from "./store/indexSlice";
 import { getAllDesignModels } from "./api/modelApi";
 function App() {
+  window.addEventListener("load", () => {
+    var doc: any = window.document;
+    var docEl: any = doc.documentElement;
+    var requestFullScreen =
+      docEl.requestFullscreen ||
+      docEl.mozRequestFullScreen ||
+      docEl.webkitRequestFullScreen ||
+      docEl.msRequestFullscreen;
+    var cancelFullScreen =
+      doc.exitFullscreen ||
+      doc.mozCancelFullScreen ||
+      doc.webkitExitFullscreen ||
+      doc.msExitFullscreen;
+    if (
+      !doc.fullscreenElement &&
+      !doc.mozFullScreenElement &&
+      !doc.webkitFullscreenElement &&
+      !doc.msFullscreenElement
+    ) {
+      requestFullScreen.call(docEl);
+    } else {
+      cancelFullScreen.call(doc);
+    }
+  })
   console.log("-------------------------------");
   const setCABINET_ITEMS = useIndexStore((select: any) => select.setCABINET_ITEMS);
   const setMATERIAL_ITEMS = useIndexStore((select: any) => select.setMATERIAL_ITEMS);

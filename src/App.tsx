@@ -8,7 +8,8 @@ import { isMobile, isTablet, isDesktop, isBrowser } from 'react-device-detect';
 import { useIndexStore } from "./store/indexSlice";
 import { getAllDesignModels } from "./api/modelApi";
 function App() {
-  window.addEventListener("load", () => {
+  const [isClickedFullScreenBtn, setIsClickedFullScreenBtn] = useState(false);
+  useEffect(() => {
     var doc: any = window.document;
     var docEl: any = doc.documentElement;
     var requestFullScreen =
@@ -21,17 +22,22 @@ function App() {
       doc.mozCancelFullScreen ||
       doc.webkitExitFullscreen ||
       doc.msExitFullscreen;
-    if (
-      !doc.fullscreenElement &&
-      !doc.mozFullScreenElement &&
-      !doc.webkitFullscreenElement &&
-      !doc.msFullscreenElement
+    if (isClickedFullScreenBtn === true
+      // !doc.fullscreenElement &&
+      // !doc.mozFullScreenElement &&
+      // !doc.webkitFullscreenElement &&
+      // !doc.msFullscreenElement
     ) {
+      console.log("true");
+
       requestFullScreen.call(docEl);
     } else {
+      console.log("false");
+
       cancelFullScreen.call(doc);
     }
-  })
+  }, [isClickedFullScreenBtn])
+
   console.log("-------------------------------");
   const setCABINET_ITEMS = useIndexStore((select: any) => select.setCABINET_ITEMS);
   const setMATERIAL_ITEMS = useIndexStore((select: any) => select.setMATERIAL_ITEMS);
@@ -66,8 +72,13 @@ function App() {
     cabinetConfig();
   }, [])
 
+  const handleFullScreenBtn = () => {
+    setIsClickedFullScreenBtn(!isClickedFullScreenBtn);
+  }
+
   return (
     <>
+      <div id="fullscreenIcon" onClick={() => handleFullScreenBtn()}>&#x26F6;</div>
       <Root isInitialLoading={isInitialLoading} />
     </>
   )

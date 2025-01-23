@@ -28,13 +28,12 @@ export function Model(props: any) {
   const setPrice = useConfiguratorStore((select: any) => select.setPrice);
   const setIsDoubleClickedModel = useModelStore((select: any) => select.setIsDoubleClickedModel);
   const selectedMaterial: any = useBottomBarStore((select: any) => select.selectedMaterial);
-  const materialKind: any = useBottomBarStore((select: any) => select.materialKind);
+  const setSelectedMaterial: any = useBottomBarStore((select: any) => select.setSelectedMaterial);
   const width = useConfiguratorStore((select: any) => select.width);
   const height = useConfiguratorStore((select: any) => select.height);
   const depth = useConfiguratorStore((select: any) => select.depth);
   const roomSize: any = useConfiguratorStore((select: any) => select.roomSize);
   const clickedComponent: any = useModelStore((select: any) => select.clickedComponent);
-  const isclickedMaterialCategory = useBottomBarStore((select: any) => select.isclickedMaterialCategory);
   const setClickOutline = useModelStore((select: any) => select.setClickOutline);
   const clickOutline = useModelStore((select: any) => select.clickOutline);
   const isClickedApplyAll = useConfiguratorStore((select: any) => select.isClickedApplyAll);
@@ -127,6 +126,7 @@ export function Model(props: any) {
   useEffect(() => {
     mesh ? (mesh.material = appliedMatrial) : null;
     setMesh(mesh);
+    // setSelectedMaterial("");
   }, [selectedMaterial]);
   const { scene, camera } = useThree();
   const raycaster = useRef(new Raycaster());
@@ -237,7 +237,7 @@ export function Model(props: any) {
   return (
     <>
       {/* <Preload all /> */}
-      <Physics timeStep="vary">
+      <Physics timeStep="vary" >
         <group
           scale={[
             roomSize.width / 600,

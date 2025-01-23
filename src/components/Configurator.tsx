@@ -41,7 +41,6 @@ export function Configurator() {
   const setIsCreated: any = useIndexStore((select: any) => select.setIsCreated);
   const selectedLan: string = useIndexStore((select: any) => select.selectedLan);
   const CABINET_ITEMS = useIndexStore((select: any) => select.CABINET_ITEMS);
-  const placeModels = useIndexStore((select: any) => select.placeModels);
   const selectedMesh: any = useBottomBarStore((select: any) => select.selectedMesh);
   const setIsDeleted = useTopBarStore((select: any) => select.setIsDeleted);
   const setIsSelectedMaterial = useBottomBarStore((select: any) => select.setIsSelectedMaterial);
@@ -49,9 +48,6 @@ export function Configurator() {
   const materialKind = useBottomBarStore((select: any) => select.materialKind);
   const setIsDoubleClickedModel = useModelStore((select: any) => select.setIsDoubleClickedModel);
   const isDoubleClickedModel = useModelStore((select: any) => select.isDoubleClickedModel);
-  const setClickedModel = useModelStore((select: any) => select.setClickedModel);
-  const clickedModel = useModelStore((select: any) => select.clickedModel);
-  const selectedMaterial: any = useBottomBarStore((select: any) => select.selectedMaterial);
   const setSelectedMaterial = useBottomBarStore((select: any) => select.setSelectedMaterial);
   const isclickedMaterialCategory = useBottomBarStore((select: any) => select.isclickedMaterialCategory);
   const isSelectedMaterial = useBottomBarStore((select: any) => select.isSelectedMaterial);
@@ -63,10 +59,8 @@ export function Configurator() {
   const placedModels = useIndexStore((select: any) => select.placedModels);
   const MATERIAL_ITEMS = useIndexStore((select: any) => select.MATERIAL_ITEMS);
   const [computedPrice, setComputedPrice] = useState<any>({});
-  const [paymentDetail, setPaymentDetail] = useState([]);
   const [isActive, setIsActive] = useState(false);
   const [isActive1, setIsActive1] = useState(false);
-  const [isActive2, setIsActive2] = useState(false);
   const [flagTexture, setFlagTexture] = useState(false);
   let images: any;
   selectedMesh === "Door" ? images = [URLs.BASECATEGORY, URLs.LUXCATEGORY, URLs.PLUSCATEGORY, URLs.OTHERCATEGORY] : images = [URLs.BASECATEGORY, URLs.LUXCATEGORY, URLs.PLUSCATEGORY]// Your image URLs
@@ -466,6 +460,7 @@ export function Configurator() {
                   onClick={() => {
                     setIsDoubleClickedModel(true);
                     setIsclickedMaterialCategory("Lux");
+                    setCurrentIndex(1);
                     setMaterialKind(`Metal`);
                     setSelectedMaterial(MATERIAL_ITEMS[0].textures[0].textureSrc);
                     // setPrice({ ...price, material: `Egger` });
@@ -570,12 +565,14 @@ export function Configurator() {
                             src={src}
                             className={"buttonColor"}
                             onClick={() => {
-                              setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
+                              console.log("placedModels", placedModels);
+
                               placedModels.map((item: any, index: number) => {
                                 if (item.uuid === price.uuid)
                                   item.components[`${price.component}`] = 1;
                               })
                               setPlacedModels(placedModels);
+                              setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
                               setSelectedMaterial(src);
                               setIsSelectedMaterial(true);
                               setFlagTexture(true);
@@ -618,14 +615,14 @@ export function Configurator() {
                             src={src}
                             className={"buttonColor"}
                             onClick={() => {
-                              setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
                               console.log("placedModels:", placedModels);
-
                               placedModels.map((item: any, index: number) => {
                                 if (item.uuid === price.uuid)
                                   item.components[`${price.component}`] = 1;
                               })
                               setPlacedModels(placedModels);
+                              setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
+
                               setSelectedMaterial(src);
                               setIsSelectedMaterial(true);
                               setFlagTexture(true);
@@ -667,11 +664,13 @@ export function Configurator() {
                             src={src}
                             className={"buttonColor"}
                             onClick={() => {
-                              setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
-                              setPlacedModels(placedModels.map((item: any, index: number) => {
+                              console.log("placedModels", placedModels);
+                              placedModels.map((item: any, index: number) => {
                                 if (item.uuid === price.uuid)
                                   item.components[`${price.component}`] = 1;
-                              }));
+                              })
+                              setPlacedModels(placedModels);
+                              setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
                               setSelectedMaterial(src);
                               setIsSelectedMaterial(true);
                               setFlagTexture(true);

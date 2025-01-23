@@ -2,6 +2,7 @@ import { useModelStore } from "../store/modelSlice";
 import { useBottomBarStore } from "../store/bottomBarSlice";
 import { useTopBarStore } from "../store/topBarSlice";
 import { URLs } from "../const/urls";
+import { useThree } from "@react-three/fiber";
 function Topbar() {
   let droppedModel = useModelStore((select: any) => select.droppedModel);
   const setDroppedModel = useModelStore((select: any) => select.setDroppedModel);
@@ -11,12 +12,13 @@ function Topbar() {
   const setClickedModel = useModelStore((select: any) => select.setClickedModel);
   const setShowCuboidCollider = useModelStore((select: any) => select.setShowCuboidCollider);
   const showCuboidCollider = useModelStore((select: any) => select.showCuboidCollider);
+  // const { scene } = useThree();
   const handleClickDelBtn = () => {
-
     // setShowCuboidCollider(false);
     // droppedModel.findIndex((obj: any) => obj.position === selectedMesh.position) - 1;
     // showCuboidCollider.splice(droppedModel.findIndex((obj: any) => obj.position === selectedMesh.position), 1)
     // setShowCuboidCollider(showCuboidCollider);
+    // scene.remove(scene.children[10].children[0].children[0].children[0].children[1]);
     droppedModel = droppedModel.filter((model: any) => model.position !== seletedModel.position);
     setClickedModel(null);
     const formattedArray = Array(droppedModel.length).fill(false);

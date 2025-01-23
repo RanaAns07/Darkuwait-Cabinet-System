@@ -225,8 +225,17 @@ export function Configurator() {
 
   const applyToAllBtnClick = async () => {
     setIsClickedApplyAll(true);
+    setPlacedModels(placedModels.map((item: any) => (
+      {
+        ...item,
+        components: {
+          ...item.components,
+          [selectedMesh]: 1,
+        },
+      }
+    )))
     for (let i = 0; i < droppedModel.length; i++) {
-      const count = CABINET_ITEMS.find((ele: any) => ele.id == droppedModel[i].id)?.childObjInfo[selectedMesh] || 0;
+      const count = Number(CABINET_ITEMS.find((ele: any) => ele.id == droppedModel[i].id)?.childObjInfo[selectedMesh]) || 0;
       const payload = { name: droppedModel[i].id, uuid: droppedModel[i].uuid, component: selectedMesh, count: count, material: isclickedMaterialCategory };
       const predictedPrice = await getPrice(payload);
       predictedPrice.component && setComputedPrice((prev: any) => ({ ...prev, Total: prev?.Total + predictedPrice?.subPrice, [predictedPrice?.component]: prev[predictedPrice?.component] + predictedPrice?.subPrice }));

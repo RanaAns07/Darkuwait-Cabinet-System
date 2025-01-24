@@ -230,7 +230,7 @@ export function Configurator() {
     )))
     for (let i = 0; i < droppedModel.length; i++) {
       const count = Number(CABINET_ITEMS.find((ele: any) => ele.id == droppedModel[i].id)?.childObjInfo[selectedMesh]) || 0;
-      const payload = { name: droppedModel[i].id, uuid: droppedModel[i].uuid, component: selectedMesh, count: count, material: isclickedMaterialCategory };
+      const payload = { name: droppedModel[i].id, uuid: droppedModel[i].uuid, component: selectedMesh, count: count, material: isclickedMaterialCategory === "Lux" ? "Cleaf" : isclickedMaterialCategory === "Plus" ? "Egger" : "Atlas" };
       const predictedPrice = await getPrice(payload);
       predictedPrice.component && setComputedPrice((prev: any) => ({ ...prev, Total: prev?.Total + predictedPrice?.subPrice, [predictedPrice?.component]: prev[predictedPrice?.component] + predictedPrice?.subPrice }));
     }

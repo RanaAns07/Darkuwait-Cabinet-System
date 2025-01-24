@@ -153,7 +153,6 @@ function Root({ isInitialLoading }: any) {
   const themes = [
     { id: "tranquil_teal", version: "0.1.0" }
   ]
-
   return (
     <>
       {CABINET_ITEMS?.length > 0 &&

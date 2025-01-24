@@ -12,6 +12,7 @@ import { Movable } from "./Movable";
 import { isMobile, isTablet, isDesktop, isBrowser } from 'react-device-detect';
 import { ModelLoader } from "../loader/ModelLoader";
 import { useIndexStore } from "../../store/indexSlice";
+import { toast } from "react-toastify";
 export function Model(props: any) {
   const [mesh, setMesh] = useState<Mesh | null>(null);
   const [selectedID, setSelectedID] = useState(null)
@@ -34,6 +35,7 @@ export function Model(props: any) {
   const depth = useConfiguratorStore((select: any) => select.depth);
   const roomSize: any = useConfiguratorStore((select: any) => select.roomSize);
   const clickedComponent: any = useModelStore((select: any) => select.clickedComponent);
+  const setClickedComponent: any = useModelStore((select: any) => select.setClickedComponent);
   const setClickOutline = useModelStore((select: any) => select.setClickOutline);
   const clickOutline = useModelStore((select: any) => select.clickOutline);
   const isClickedApplyAll = useConfiguratorStore((select: any) => select.isClickedApplyAll);
@@ -206,11 +208,14 @@ export function Model(props: any) {
       const meshTemp = clickedModel.children[0].children[0].children.find(
         (mesh: any) => mesh.name === clickedComponent
       );
-      meshTemp.material = meshTemp.material.clone();
-      meshTemp.material.color = new Color("red");
-      tempClickedModel = clickedComponent;
-      setMesh(meshTemp);
+      if (meshTemp) {
+        meshTemp.material = meshTemp?.material?.clone();
+        meshTemp.material.color = new Color("red");
+        tempClickedModel = clickedComponent;
+        setMesh(meshTemp);
+      } else { toast(`There is no ${clickedComponent} in selected model.`) }
     }
+    // setClickedComponent("")
   }, [clickedComponent]);
 
   const [touchTimeout, setTouchTimeout] = useState(0);

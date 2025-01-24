@@ -178,10 +178,10 @@ export function Configurator() {
 
   const handleComponent = (component: string) => {
     let temp: string = component;
-    const count = Number(CABINET_ITEMS.find((ele: any) => ele.id == seletedModel.id)?.childObjInfo[temp]);
-    setPrice({ name: seletedModel.id, uuid: seletedModel.uuid, component: temp, count: count });
-    setSelectedMesh(temp);
+    const count = Number(CABINET_ITEMS.find((ele: any) => ele.id == seletedModel.id)?.childObjInfo?.[temp]);
     setClickedComponent(temp);
+    setSelectedMesh(temp);
+    setPrice({ name: seletedModel.id, uuid: seletedModel.uuid, component: temp, count: count });
 
   };
 
@@ -219,15 +219,18 @@ export function Configurator() {
 
   const applyToAllBtnClick = async () => {
     setIsClickedApplyAll(true);
-    setPlacedModels(placedModels.map((item: any) => (
-      {
+    setPlacedModels(placedModels
+      .filter((item: any) => item.components.hasOwnProperty(selectedMesh))
+      .map((item: any) => ({
         ...item,
         components: {
           ...item.components,
-          [selectedMesh]: 1,
-        },
-      }
-    )))
+          [selectedMesh]: 1
+        }
+      })))
+
+
+
     for (let i = 0; i < droppedModel.length; i++) {
       const count = Number(CABINET_ITEMS.find((ele: any) => ele.id == droppedModel[i].id)?.childObjInfo[selectedMesh]) || 0;
       const payload = { name: droppedModel[i].id, uuid: droppedModel[i].uuid, component: selectedMesh, count: count, material: isclickedMaterialCategory === "Lux" ? "Cleaf" : isclickedMaterialCategory === "Plus" ? "Egger" : "Atlas" };
@@ -453,11 +456,14 @@ export function Configurator() {
             {isDoubleClickedModel ?
               (<MdKeyboardDoubleArrowLeft
                 className="left-sidebar-toggle-icon"
-                onClick={() => setIsDoubleClickedModel(false)}
+                onClick={() => {
+                  setIsDoubleClickedModel(false);
+                }}
               />) : (
                 <MdKeyboardDoubleArrowRight
                   className="left-sidebar-toggle-icon"
                   onClick={() => {
+                    setSelectedMesh("")
                     setIsDoubleClickedModel(true);
                     setIsclickedMaterialCategory("Lux");
                     setCurrentIndex(1);
@@ -483,7 +489,14 @@ export function Configurator() {
                     className={`bottomBarComponentTitle ${selectedMesh === "Shelf" ? "tapActive" : ""}`}
                     onClick={() => handleComponent("Shelf")}
                   >
-                    {letters[selectedLan].Interior}
+                    {letters[selectedLan].Shelf}
+                  </span>
+                  <div className="seperateLine"></div>
+                  <span
+                    className={`bottomBarComponentTitle ${selectedMesh === "Drawer" ? "tapActive" : ""}`}
+                    onClick={() => handleComponent("Drawer")}
+                  >
+                    {letters[selectedLan].Drawer}
                   </span>
                   <div className="seperateLine"></div>
                   <span

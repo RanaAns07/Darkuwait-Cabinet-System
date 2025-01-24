@@ -60,7 +60,7 @@ const ConfigPanel = () => {
 
       {!isClickRoom && (<div className={" roomSizeBtn "} >
         <CiRuler
-          size={50}
+          size={40}
           onClick={() => setIsClickRoom(!isClickRoom)}
         />
       </div>)}

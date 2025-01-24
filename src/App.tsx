@@ -29,11 +29,9 @@ function App() {
       // !doc.msFullscreenElement
     ) {
       console.log("true");
-
       requestFullScreen.call(docEl);
     } else {
       console.log("false");
-
       cancelFullScreen.call(doc);
     }
   }, [isClickedFullScreenBtn])

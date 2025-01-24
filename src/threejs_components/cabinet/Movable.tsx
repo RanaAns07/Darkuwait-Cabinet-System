@@ -46,23 +46,25 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     setSelectedID(selectedID ? null : id)
   }
   let tempClickedModel: any = null;
-  useEffect(() => {
-    if (props.clickedModel !== null && !props.clickedModel?.children?.length) {
-      props.clickedModel?.children?.[0]?.children?.[0]?.children?.map(
-        (item: any, index: any) => {
-          item.material = item.material.clone();
-          item.material.color = new THREE.Color("white");
-        }
-      );
-      const meshTemp = props.clickedModel?.children?.[0]?.children?.[0]?.children.find(
-        (mesh: any) => mesh.name === clickedComponent
-      );
-      meshTemp.material = meshTemp.material.clone();
-      meshTemp.material.color = new THREE.Color("red");
-      tempClickedModel = clickedComponent;
-      props.setMesh(meshTemp);
-    }
-  }, [clickedComponent]);
+  // useEffect(() => {
+  //   if (props.clickedModel !== null && !props.clickedModel?.children?.length) {
+  //     props.clickedModel?.children?.[0]?.children?.[0]?.children?.map(
+  //       (item: any, index: any) => {
+  //         item.material = item.material.clone();
+  //         item.material.color = new THREE.Color("white");
+  //       }
+  //     );
+  //     const meshTemp = props.clickedModel?.children?.[0]?.children?.[0]?.children.find(
+  //       (mesh: any) => mesh.name === clickedComponent
+  //     );
+  //     if (meshTemp) {
+  //       meshTemp.material = meshTemp.material.clone();
+  //       meshTemp.material.color = new THREE.Color("red");
+  //       tempClickedModel = clickedComponent;
+  //       props.setMesh(meshTemp);
+  //     }
+  //   }
+  // }, [clickedComponent]);
   const handleRotateBtnClick = (degree: any) => {
     const currentRot = (2 * Math.acos(obj.current?.rotation().w) * (180 / Math.PI) + degree) % 360;
     const newQuaternion = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(currentRot));

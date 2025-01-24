@@ -242,7 +242,7 @@ export function Model(props: any) {
   return (
     <>
       {/* <Preload all /> */}
-      <Physics timeStep="vary" >
+      <Physics timeStep="vary"  >
         <group
           scale={[
             roomSize.width / 600,
@@ -260,6 +260,7 @@ export function Model(props: any) {
           return (
             <>
               <Movable
+                key={item.uuid}
                 item={item}
                 rotation={item.rotation}
                 position={item.position}
@@ -278,7 +279,7 @@ export function Model(props: any) {
                 clickedModel={clickedModel}
                 setClickedModel={setClickedModel}
               >
-                <group name={"placedModel"} >
+                <group name={"placedModel"} key={item.uuid}>
                   {/* <Suspense fallback={<ModelLoader />}> */}
                   <Gltf
                     src={cabinet.modelUrl}
@@ -289,8 +290,9 @@ export function Model(props: any) {
                     onDoubleClick={handleRaycastPointer}
                   />
                   {
-                    showCuboidCollider[index] &&
+
                     (<CuboidCollider
+                      key={item.uuid}
                       args={[0.55 * cabinet.width, 1.3, 0.6]}
                       position={[0, 1.3, 0]}
                     />)

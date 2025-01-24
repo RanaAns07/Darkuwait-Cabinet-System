@@ -102,6 +102,7 @@ export function Configurator() {
           Shelf: 0,
           Door: 0,
         });
+        setIsLoading(false);
         return;
       } else {
         predictedPrice = await delPrice(seletedModel.uuid);

@@ -4,8 +4,8 @@ import { RigidBody, useFixedJoint } from "@react-three/rapier"
 import { v4 as uuidv4 } from "uuid"
 import * as THREE from "three"
 import { useModelStore } from "../../store/modelSlice";
-import { useIndexStore } from "../../store/indexSlice";
 import { Select } from "@react-three/postprocessing";
+import { useIndexStore } from "../../store/indexSlice";
 export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedModelID, children, ...props }: any) {
   const setIsOrbitState = useIndexStore((select: any) => select.setIsOrbitState);
   const clickedComponent = useModelStore((select: any) => select.clickedComponent);

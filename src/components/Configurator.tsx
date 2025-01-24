@@ -572,7 +572,7 @@ export function Configurator() {
                                   item.components[`${price.component}`] = 1;
                               })
                               setPlacedModels(placedModels);
-                              setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
+                              setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Cleaf" : isclickedMaterialCategory === "Plus" ? "Egger" : "Atlas" })
                               setSelectedMaterial(src);
                               setIsSelectedMaterial(true);
                               setFlagTexture(true);
@@ -621,7 +621,7 @@ export function Configurator() {
                                   item.components[`${price.component}`] = 1;
                               })
                               setPlacedModels(placedModels);
-                              setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
+                              setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Cleaf" : isclickedMaterialCategory === "Plus" ? "Egger" : "Atlas" })
 
                               setSelectedMaterial(src);
                               setIsSelectedMaterial(true);
@@ -670,7 +670,7 @@ export function Configurator() {
                                   item.components[`${price.component}`] = 1;
                               })
                               setPlacedModels(placedModels);
-                              setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Atlas" : isclickedMaterialCategory === "Plus" ? "Egger" : "Kindle" })
+                              setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Cleaf" : isclickedMaterialCategory === "Plus" ? "Egger" : "Atlas" })
                               setSelectedMaterial(src);
                               setIsSelectedMaterial(true);
                               setFlagTexture(true);

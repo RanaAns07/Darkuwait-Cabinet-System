@@ -197,7 +197,7 @@ export function Model(props: any) {
   let tempClickedModel: any = null;
 
   useEffect(() => {
-
+    if (!clickedComponent) return
     if (clickedModel !== null && clickedModel.children) {
       clickedModel?.children[0]?.children[0]?.children.map(
         (item: any, index: any) => {
@@ -215,7 +215,7 @@ export function Model(props: any) {
         setMesh(meshTemp);
       } else { toast(`There is no ${clickedComponent} in selected model.`) }
     }
-    // setClickedComponent("")
+    setClickedComponent("")
   }, [clickedComponent]);
 
   const [touchTimeout, setTouchTimeout] = useState(0);

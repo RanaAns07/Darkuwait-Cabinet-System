@@ -102,6 +102,7 @@ export function Configurator() {
           Shelf: 0,
           Door: 0,
         });
+        setIsDeleted(false);
         setIsLoading(false);
         return;
       } else {
@@ -251,6 +252,7 @@ export function Configurator() {
     setIsCreated(false);
   }, [isCreated]);
   useEffect(() => {
+    console.log("IsDeleted?", isDeleted);
     if (!isDeleted) return
     fetchPriceDelete();
   }, [isDeleted]);

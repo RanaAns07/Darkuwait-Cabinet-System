@@ -126,9 +126,10 @@ export function Model(props: any) {
     }
   }, [isClickedApplyAll])
   useEffect(() => {
+    if (!selectedMaterial) return;
     mesh ? (mesh.material = appliedMatrial) : null;
     setMesh(mesh);
-    // setSelectedMaterial("");
+    setSelectedMaterial("");
   }, [selectedMaterial]);
   const { scene, camera } = useThree();
   const raycaster = useRef(new Raycaster());

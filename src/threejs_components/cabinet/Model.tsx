@@ -108,7 +108,7 @@ export function Model(props: any) {
       appliedMatrial = new MeshStandardMaterial({
         ...texture,
         metalness: 0.1,
-        roughness: 1,
+        roughness: 0.4,
         flatShading: true
       });
       break;
@@ -260,6 +260,7 @@ export function Model(props: any) {
           const cabinet = CABINET_ITEMS.find((ele: any) => ele.id === item.id);
           return (
             <>
+
               <Movable
                 key={item.uuid}
                 item={item}
@@ -282,7 +283,7 @@ export function Model(props: any) {
               >
                 <group name={"placedModel"} key={item.uuid}>
                   {/* <Suspense fallback={<ModelLoader />}> */}
-                  <Gltf
+                  <Gltf castShadow receiveShadow
                     src={cabinet.modelUrl}
                     onPointerEnter={handleRaycastPointerHover}
                     onPointerLeave={handleRaycastPointerOut}

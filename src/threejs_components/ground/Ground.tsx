@@ -27,7 +27,9 @@ export function Ground() {
         // roughnessMap={roughnessMap}
         aoMap={aoMap}
         envMapIntensity={0.5}
-        metalness={0.1}
+        metalness={0.5}
+        roughness={0.4}
+
       />
     </mesh>
   );

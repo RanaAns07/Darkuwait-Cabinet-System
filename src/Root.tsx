@@ -165,7 +165,7 @@ function Root({ isInitialLoading }: any) {
           <div style={{ position: "absolute", right: "0%", bottom: "0%" }}>
             <ChatBot flow={flow} themes={themes} settings={settings} styles={styles} />
           </div>
-          <Canvas shadows flat dpr={[1, 1.5]}>
+          <Canvas shadows linear flat dpr={[1, 1.5]}>
             <Preload all />
             <Environment
               files="./hdr/evening_road_01_puresky_4k.hdr"

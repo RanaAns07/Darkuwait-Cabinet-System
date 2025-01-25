@@ -158,25 +158,25 @@ const Scene = () => {
         switch (flagWall) {
           case 0:
             if (RaycastToPoint([info.position - 0.5, 1, -1]).length === 1 && RaycastToPoint([info.position + 0.5, 1, -1]).length === 1) {
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0.1, -1], rotation: info.rotation, uuid: uuid }]);
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0, -1], rotation: info.rotation, uuid: uuid }]);
               adjustPrice(uuid);
             }
             break;
           case 1:
             if (RaycastToPoint([info.position - 0.5, 1, -1 * roomSize.length * 7.8 / 600 + 0.5]).length === 1 && RaycastToPoint([info.position + 0.5, 1, -1 * roomSize.length * 7.8 / 600 + 0.5]).length === 1) {
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0.1, -1 * roomSize.length * 7.6 / 600 + 0.5], rotation: info.rotation, uuid: uuid }])
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0, -1 * roomSize.length * 7.6 / 600 + 0.5], rotation: info.rotation, uuid: uuid }])
               adjustPrice(uuid);
             }
             break;
           case 2:
             if (RaycastToPoint([roomSize.width * 7.8 / 600 / 2 - 0.7, 1, info.position - 0.5]).length === 1 && RaycastToPoint([roomSize.width * 7.8 / 600 / 2 - 0.7, 1, info.position + 0.5]).length === 1) {
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [roomSize.width * 7.8 / 600 / 2 - 0.7, 0.1, info.position], rotation: info.rotation, uuid: uuid }])
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [roomSize.width * 7.8 / 600 / 2 - 0.7, 0, info.position], rotation: info.rotation, uuid: uuid }])
               adjustPrice(uuid);
             }
             break;
           default:
             if (RaycastToPoint([-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 1, info.position - 0.5]).length === 1 && RaycastToPoint([-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 1, info.position + 0.5]).length === 1) {
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 0.1, info.position], rotation: info.rotation, uuid: uuid }])
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 0, info.position], rotation: info.rotation, uuid: uuid }])
               adjustPrice(uuid);
             }
             break;
@@ -256,13 +256,15 @@ const Scene = () => {
       />
       <PerspectiveCamera makeDefault fov={50} position={[0, 1, -7]} />
       <directionalLight
-        color={"rgb(255, 255, 231)"}
-        intensity={0.5}
-        position={[-5, 2, -4]}
+        color={"rgb(255, 255, 255)"}
+        intensity={1.8}
+        position={[3, 2, -9]}
+        castShadow
         // shadow-radius={18}
         isDirectionalLight
       />
-      <directionalLight
+      {/* <pointLight castShadow position={[0, 2, -4]} intensity={22} color={"rgb(255, 255, 255)"} /> */}
+      {/* <directionalLight
         color={"rgb(255, 255, 231)"}
         intensity={0.5}
         position={[5, 2, 4]}
@@ -282,8 +284,8 @@ const Scene = () => {
         position={[5, 2, -4]}
         // shadow-radius={18}
         isDirectionalLight
-      />
-      <ambientLight intensity={0.2} />
+      /> */}
+      <ambientLight intensity={1} />
       {/* <EffectComposer enableNormalPass> */}
       {/* <Bloom luminanceThreshold={1} mipmapBlur luminanceSmoothing={0.025} levels={6} intensity={2} /> */}
       {/* <DepthOfField target={new Vector3(0, 0, 13)} focalLength={0.3} bokehScale={15} height={700} />

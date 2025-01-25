@@ -97,7 +97,7 @@ function App() {
   }, [])
 
   const handleFullScreenBtn = () => {
-    if (isClickedFullScreenBtn === null) { setIsClickedFullScreenBtn(false); return; }
+    if (isClickedFullScreenBtn === null) { setIsClickedFullScreenBtn(true); return; }
     setIsClickedFullScreenBtn(!isClickedFullScreenBtn);
 
   }

@@ -180,7 +180,8 @@ export function Configurator() {
 
   const handleComponent = (component: string) => {
     let temp: string = component;
-    const count = Number(CABINET_ITEMS.find((ele: any) => ele.id == seletedModel.id)?.childObjInfo?.[temp]);
+    const count = Number(CABINET_ITEMS.find((ele: any) => ele.id == seletedModel?.id)?.childObjInfo?.[temp]);
+    if (!count) return;
     setClickedComponent(temp);
     setSelectedMesh(temp);
     setPrice({ name: seletedModel.id, uuid: seletedModel.uuid, component: temp, count: count });
@@ -220,6 +221,8 @@ export function Configurator() {
   };
 
   const applyToAllBtnClick = async () => {
+    // console.log("selectedMaterial in applyto all button: ", selectedMaterial);
+
     setIsClickedApplyAll(true);
     setPlacedModels(placedModels
       .filter((item: any) => item.components.hasOwnProperty(selectedMesh))
@@ -231,8 +234,6 @@ export function Configurator() {
         }
       })))
 
-
-
     for (let i = 0; i < droppedModel.length; i++) {
       const count = Number(CABINET_ITEMS.find((ele: any) => ele.id == droppedModel[i].id)?.childObjInfo[selectedMesh]) || 0;
       const payload = { name: droppedModel[i].id, uuid: droppedModel[i].uuid, component: selectedMesh, count: count, material: isclickedMaterialCategory === "Lux" ? "Cleaf" : isclickedMaterialCategory === "Plus" ? "Egger" : "Atlas" };
@@ -242,12 +243,14 @@ export function Configurator() {
   }
 
   useEffect(() => {
-    if (!isSelectedMaterial || !price.component) return;
+    console.log("isSelectedMaterial", isSelectedMaterial);
+
+    if (!isSelectedMaterial || !price.component) { setIsSelectedMaterial(false); return; }
+    setIsSelectedMaterial(false);
     fetchPriceUpdate();
-    setIsSelectedMaterial(false)
   }, [isSelectedMaterial]);
   useEffect(() => {
-    if (!isCreated) return
+    if (!isCreated) { setIsCreated(false); return; }
     fetchPriceCreate();
     setIsCreated(false);
   }, [isCreated]);
@@ -581,15 +584,13 @@ export function Configurator() {
                             src={src}
                             className={"buttonColor"}
                             onClick={() => {
-                              console.log("placedModels", placedModels);
-
+                              setSelectedMaterial(src);
                               placedModels.map((item: any, index: number) => {
                                 if (item.uuid === price.uuid)
                                   item.components[`${price.component}`] = 1;
                               })
                               setPlacedModels(placedModels);
                               setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Cleaf" : isclickedMaterialCategory === "Plus" ? "Egger" : "Atlas" })
-                              setSelectedMaterial(src);
                               setIsSelectedMaterial(true);
                               setFlagTexture(true);
                             }}
@@ -631,7 +632,7 @@ export function Configurator() {
                             src={src}
                             className={"buttonColor"}
                             onClick={() => {
-                              console.log("placedModels:", placedModels);
+                              setSelectedMaterial(src);
                               placedModels.map((item: any, index: number) => {
                                 if (item.uuid === price.uuid)
                                   item.components[`${price.component}`] = 1;
@@ -639,7 +640,6 @@ export function Configurator() {
                               setPlacedModels(placedModels);
                               setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Cleaf" : isclickedMaterialCategory === "Plus" ? "Egger" : "Atlas" })
 
-                              setSelectedMaterial(src);
                               setIsSelectedMaterial(true);
                               setFlagTexture(true);
                             }}
@@ -680,14 +680,13 @@ export function Configurator() {
                             src={src}
                             className={"buttonColor"}
                             onClick={() => {
-                              console.log("placedModels", placedModels);
+                              setSelectedMaterial(src);
                               placedModels.map((item: any, index: number) => {
                                 if (item.uuid === price.uuid)
                                   item.components[`${price.component}`] = 1;
                               })
                               setPlacedModels(placedModels);
                               setPrice({ ...price, material: isclickedMaterialCategory === "Lux" ? "Cleaf" : isclickedMaterialCategory === "Plus" ? "Egger" : "Atlas" })
-                              setSelectedMaterial(src);
                               setIsSelectedMaterial(true);
                               setFlagTexture(true);
                             }}

@@ -114,6 +114,8 @@ export function Model(props: any) {
       break;
   }
   useEffect(() => {
+    console.log("selectedMaterial", selectedMaterial);
+
     if (isClickedApplyAll === true) {
       const avaModels = clickedModel?.parent?.parent?.parent?.children;
       for (let i = 5; i < avaModels.length; i++) {
@@ -129,7 +131,7 @@ export function Model(props: any) {
     if (!selectedMaterial) return;
     mesh ? (mesh.material = appliedMatrial) : null;
     setMesh(mesh);
-    setSelectedMaterial("");
+    // setSelectedMaterial("");
   }, [selectedMaterial]);
   const { scene, camera } = useThree();
   const raycaster = useRef(new Raycaster());

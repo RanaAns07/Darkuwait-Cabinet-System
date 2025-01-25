@@ -8,20 +8,46 @@ import { isMobile, isTablet, isDesktop, isBrowser } from 'react-device-detect';
 import { useIndexStore } from "./store/indexSlice";
 import { getAllDesignModels } from "./api/modelApi";
 function App() {
-  const [isClickedFullScreenBtn, setIsClickedFullScreenBtn] = useState(false);
+  const [isClickedFullScreenBtn, setIsClickedFullScreenBtn]: any = useState(null);
+
+  // window.addEventListener("load", () => {
+  //   var doc: any = window.document;
+  //   var docEl: any = doc.documentElement;
+  //   var requestFullScreen =
+  //     docEl.requestFullscreen ||
+  //     docEl.mozRequestFullScreen ||
+  //     docEl.webkitRequestFullScreen ||
+  //     docEl.msRequestFullscreen;
+  //   var cancelFullScreen =
+  //     doc.exitFullscreen ||
+  //     doc.mozCancelFullScreen ||
+  //     doc.webkitExitFullscreen ||
+  //     doc.msExitFullscreen;
+  //   if (
+  //     !doc.fullscreenElement &&
+  //     !doc.mozFullScreenElement &&
+  //     !doc.webkitFullscreenElement &&
+  //     !doc.msFullscreenElement
+  //   ) {
+  //     requestFullScreen.call(docEl);
+  //   } else {
+  //     cancelFullScreen.call(doc);
+  //   }
+  // })
+
+  var doc: any = window.document;
+  var docEl: any = doc.documentElement;
+  var requestFullScreen =
+    docEl.requestFullscreen ||
+    docEl.mozRequestFullScreen ||
+    docEl.webkitRequestFullScreen ||
+    docEl.msRequestFullscreen;
+  var cancelFullScreen =
+    doc.exitFullscreen ||
+    doc.mozCancelFullScreen ||
+    doc.webkitExitFullscreen ||
+    doc.msExitFullscreen;
   useEffect(() => {
-    var doc: any = window.document;
-    var docEl: any = doc.documentElement;
-    var requestFullScreen =
-      docEl.requestFullscreen ||
-      docEl.mozRequestFullScreen ||
-      docEl.webkitRequestFullScreen ||
-      docEl.msRequestFullscreen;
-    var cancelFullScreen =
-      doc.exitFullscreen ||
-      doc.mozCancelFullScreen ||
-      doc.webkitExitFullscreen ||
-      doc.msExitFullscreen;
     if (isClickedFullScreenBtn === true
       // !doc.fullscreenElement &&
       // !doc.mozFullScreenElement &&
@@ -30,7 +56,7 @@ function App() {
     ) {
       console.log("true");
       requestFullScreen.call(docEl);
-    } else {
+    } else if (isClickedFullScreenBtn === false) {
       console.log("false");
       cancelFullScreen.call(doc);
     }
@@ -71,7 +97,9 @@ function App() {
   }, [])
 
   const handleFullScreenBtn = () => {
+    if (isClickedFullScreenBtn === null) { setIsClickedFullScreenBtn(false); return; }
     setIsClickedFullScreenBtn(!isClickedFullScreenBtn);
+
   }
 
   return (

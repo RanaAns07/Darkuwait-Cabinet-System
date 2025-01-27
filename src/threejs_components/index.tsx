@@ -193,7 +193,7 @@ const Scene = () => {
     }
   };
   const handleDragOver = (event: any) => {
-    event.preventDefault();
+    // event.preventDefault();
     if (event.type === "touchmove") {
       event.stopImmediatePropagation();
     } else event.preventDefault();

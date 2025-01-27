@@ -63,42 +63,42 @@ function App() {
   // }, [isClickedFullScreenBtn])
 
 
-  const toggleFullscreen = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-      } else {
-        await document.exitFullscreen();
-      }
-    } catch (err) {
-      console.error('Fullscreen error:', err);
-    }
-  };
-
-
-  // const toggleFullscreen = () => {
-  //   if (!document.fullscreenElement) {
-  //     if (document.documentElement.requestFullscreen) {
-  //       document.documentElement.requestFullscreen();
-  //     } else if ((document.documentElement as any).mozRequestFullScreen) {//+
-  //       (document.documentElement as any).mozRequestFullScreen();//+
-  //     } else if ((document.documentElement as any).webkitRequestFullscreen) {//+
-  //       (document.documentElement as any).webkitRequestFullscreen();//+
-  //     } else if ((document.documentElement as any).msRequestFullscreen) {//+
-  //       (document.documentElement as any).msRequestFullscreen();//+
+  // const toggleFullscreen = async () => {
+  //   try {
+  //     if (!document.fullscreenElement) {
+  //       await document.documentElement.requestFullscreen();
+  //     } else {
+  //       await document.exitFullscreen();
   //     }
-  //   } else {
-  //     if (document.exitFullscreen) {
-  //       document.exitFullscreen();
-  //     } else if ((document as any).mozCancelFullScreen) {//+
-  //       (document as any).mozCancelFullScreen();//+
-  //     } else if ((document as any).webkitExitFullscreen) {//+
-  //       (document as any).webkitExitFullscreen();//+
-  //     } else if ((document as any).msExitFullscreen) {//+
-  //       (document as any).msExitFullscreen();//+
-  //     }
+  //   } catch (err) {
+  //     console.error('Fullscreen error:', err);
   //   }
   // };
+
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      } else if ((document.documentElement as any).mozRequestFullScreen) {//+
+        (document.documentElement as any).mozRequestFullScreen();//+
+      } else if ((document.documentElement as any).webkitRequestFullscreen) {//+
+        (document.documentElement as any).webkitRequestFullscreen();//+
+      } else if ((document.documentElement as any).msRequestFullscreen) {//+
+        (document.documentElement as any).msRequestFullscreen();//+
+      }
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if ((document as any).mozCancelFullScreen) {//+
+        (document as any).mozCancelFullScreen();//+
+      } else if ((document as any).webkitExitFullscreen) {//+
+        (document as any).webkitExitFullscreen();//+
+      } else if ((document as any).msExitFullscreen) {//+
+        (document as any).msExitFullscreen();//+
+      }
+    }
+  };
   console.log("-------------------------------");
   const setCABINET_ITEMS = useIndexStore((select: any) => select.setCABINET_ITEMS);
   const setMATERIAL_ITEMS = useIndexStore((select: any) => select.setMATERIAL_ITEMS);

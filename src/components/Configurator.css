@@ -253,9 +253,9 @@
 }
 
 @media (max-width: 1130px) {
-  .left-sidebar-container-body {
+  /* .left-sidebar-container-body {
     max-height: 100vh;
-  }
+  } */
   .headerFont {
     font-size: 12px;
   }

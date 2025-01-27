@@ -62,6 +62,10 @@ export function Model(props: any) {
     thickness: 13,
   });
   const texture = useTexture({ map: selectedMaterial ? selectedMaterial : MATERIAL_ITEMS[0].textures[0].textureSrc });
+  // texture.map.matrixAutoUpdate = true;
+  // texture.map.needsUpdate = true;
+  // texture.map.anisotropy = 16;
+  // texture.map.rotation = Math.PI;
   texture.map.wrapS = texture.map.wrapT = RepeatWrapping;
   texture.map.repeat.set(1, 1);
   // try {

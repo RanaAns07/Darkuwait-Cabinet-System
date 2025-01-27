@@ -2,6 +2,9 @@
     "short_name": "DAR App",
     "name": "DAR system ++",
     "start_url": "/index.html",
-    "display": "fullscreen",
-    "orientation": "landscape"
+    "display": "standalone",
+    "orientation": "landscape",
+    "theme_color": "#000000",
+    "background_color": "#000000"
   }
+  

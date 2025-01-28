@@ -6,7 +6,7 @@ import { materialConfig } from "./config/cabinetConfig";
 import Root from "./Root";
 import { isMobile, isTablet, isDesktop, isBrowser } from 'react-device-detect';
 import { useIndexStore } from "./store/indexSlice";
-import { getAllDesignModels } from "./api/modelApi";
+import { getAllDesignModels } from "./api/modelApi"
 function App() {
   // const [isClickedFullScreenBtn, setIsClickedFullScreenBtn]: any = useState(null);
 
@@ -87,42 +87,45 @@ function App() {
   //   }
   // };
 
-
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
-    // Listen for fullscreenchange event
-    const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
-    };
+    // Check if already installed
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+      setIsInstalled(true);
+    }
 
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    // Listen for the beforeinstallprompt event
+    window.addEventListener('beforeinstallprompt', (e: any) => {
+      // Prevent Chrome 67 and earlier from automatically showing the prompt
+      e.preventDefault();
+      // Stash the event so it can be triggered later
+      setDeferredPrompt(e);
+    });
 
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
-    };
+    // Listen for successful install
+    window.addEventListener('appinstalled', () => {
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+    });
   }, []);
 
-  const enterFullscreen = async () => {
-    try {
-      const elem: any = document.documentElement;
-
-      if (elem.requestFullscreen) {
-        await elem.requestFullscreen();
-      } else if (elem.webkitRequestFullscreen) { // iOS Safari
-        await elem.webkitRequestFullscreen();
+  const handleFullscreenToggle = async () => {
+    if (!isInstalled && deferredPrompt) {
+      // Show install prompt
+      try {
+        // Show the prompt
+        const result = await (deferredPrompt as any).prompt();
+        console.log('Install prompt result:', result);
+        // Reset the deferred prompt variable
+        setDeferredPrompt(null);
+      } catch (error) {
+        console.error('Error showing install prompt:', error);
+        alert('To use fullscreen, please add this app to your home screen');
       }
-
-      // Hide browser UI
-      if (document.documentElement.style.setProperty) {
-        document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`);
-      }
-
-      setIsFullscreen(true);
-    } catch (err) {
-      console.error('Fullscreen failed:', err);
+    } else if (!isInstalled) {
+      alert('To use fullscreen, please add this app to your home screen');
     }
   };
 
@@ -169,7 +172,7 @@ function App() {
 
   return (
     <>
-      <div id="fullscreenIcon" onClick={enterFullscreen}>&#x26F6;</div>
+      <div id="fullscreenIcon" onClick={handleFullscreenToggle}>&#x26F6;</div>
       <Root isInitialLoading={isInitialLoading} />
     </>
   )

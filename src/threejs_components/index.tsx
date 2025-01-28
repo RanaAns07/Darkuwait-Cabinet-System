@@ -259,7 +259,7 @@ const Scene = () => {
         color={"rgb(255, 255, 255)"}
         intensity={1.8}
         position={[3, 2, -9]}
-        castShadow
+        // castShadow
         // shadow-radius={18}
         isDirectionalLight
       />

@@ -289,7 +289,7 @@ export function Model(props: any) {
               >
                 <group name={"placedModel"} key={item.uuid}>
                   {/* <Suspense fallback={<ModelLoader />}> */}
-                  <Gltf castShadow receiveShadow
+                  <Gltf
                     src={cabinet.modelUrl}
                     onPointerEnter={handleRaycastPointerHover}
                     onPointerLeave={handleRaycastPointerOut}

@@ -63,42 +63,69 @@ function App() {
   // }, [isClickedFullScreenBtn])
 
 
-  // const toggleFullscreen = async () => {
-  //   try {
-  //     if (!document.fullscreenElement) {
-  //       await document.documentElement.requestFullscreen();
-  //     } else {
-  //       await document.exitFullscreen();
+  // const toggleFullscreen = () => {
+  //   if (!document.fullscreenElement) {
+  //     if (document.documentElement.requestFullscreen) {
+  //       document.documentElement.requestFullscreen();
+  //     } else if ((document.documentElement as any).mozRequestFullScreen) {
+  //       (document.documentElement as any).mozRequestFullScreen();
+  //     } else if ((document.documentElement as any).webkitRequestFullscreen) {
+  //       (document.documentElement as any).webkitRequestFullscreen();
+  //     } else if ((document.documentElement as any).msRequestFullscreen) {
+  //       (document.documentElement as any).msRequestFullscreen();
   //     }
-  //   } catch (err) {
-  //     console.error('Fullscreen error:', err);
+  //   } else {
+  //     if (document.exitFullscreen) {
+  //       document.exitFullscreen();
+  //     } else if ((document as any).mozCancelFullScreen) {
+  //       (document as any).mozCancelFullScreen();
+  //     } else if ((document as any).webkitExitFullscreen) {
+  //       (document as any).webkitExitFullscreen();
+  //     } else if ((document as any).msExitFullscreen) {
+  //       (document as any).msExitFullscreen();
+  //     }
   //   }
   // };
 
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen();
-      } else if ((document.documentElement as any).mozRequestFullScreen) {
-        (document.documentElement as any).mozRequestFullScreen();
-      } else if ((document.documentElement as any).webkitRequestFullscreen) {
-        (document.documentElement as any).webkitRequestFullscreen();
-      } else if ((document.documentElement as any).msRequestFullscreen) {
-        (document.documentElement as any).msRequestFullscreen();
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    // Listen for fullscreenchange event
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+    };
+  }, []);
+
+  const enterFullscreen = async () => {
+    try {
+      const elem: any = document.documentElement;
+
+      if (elem.requestFullscreen) {
+        await elem.requestFullscreen();
+      } else if (elem.webkitRequestFullscreen) { // iOS Safari
+        await elem.webkitRequestFullscreen();
       }
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-      } else if ((document as any).mozCancelFullScreen) {
-        (document as any).mozCancelFullScreen();
-      } else if ((document as any).webkitExitFullscreen) {
-        (document as any).webkitExitFullscreen();
-      } else if ((document as any).msExitFullscreen) {
-        (document as any).msExitFullscreen();
+
+      // Hide browser UI
+      if (document.documentElement.style.setProperty) {
+        document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`);
       }
+
+      setIsFullscreen(true);
+    } catch (err) {
+      console.error('Fullscreen failed:', err);
     }
   };
+
   console.log("-------------------------------");
   const setCABINET_ITEMS = useIndexStore((select: any) => select.setCABINET_ITEMS);
   const setMATERIAL_ITEMS = useIndexStore((select: any) => select.setMATERIAL_ITEMS);
@@ -142,7 +169,7 @@ function App() {
 
   return (
     <>
-      <div id="fullscreenIcon" onClick={toggleFullscreen}>&#x26F6;</div>
+      <div id="fullscreenIcon" onClick={enterFullscreen}>&#x26F6;</div>
       <Root isInitialLoading={isInitialLoading} />
     </>
   )

@@ -135,31 +135,66 @@ function App() {
   const [isInitialLoading, setIsInitialLoading] = useState(false);
   const cabinetConfig = async () => {
     setIsInitialLoading(true);
+    //   try {
+    //     const designModels = await getAllDesignModels();
+    //     const materialList = await materialConfig();
+    //     const image = new Image();
+    //     await materialList.forEach((element: any) => {
+    //       element.textures.forEach(async (texture: any) => {
+    //         await useTexture.preload(texture.textureSrc);
+    //       });
+    //     });
+    //     await designModels.forEach(async (item: any) => {
+    //       image.src = item.thumbnailSrc;
+    //       await useGLTF.preload(item.modelUrl);
+    //     });
+    //     await setMATERIAL_ITEMS(materialList);
+    //     await setCABINET_ITEMS(designModels);
+    //     await new Promise(resolve => setTimeout(resolve, 1000));
+    //     return designModels;
+    //   } catch (error) {
+    //     console.error("Error in cabinetConfig:", error);
+    //   } finally {
+    //     setIsInitialLoading(false);
+    //   }
+    // };
+
+
     try {
       const designModels = await getAllDesignModels();
       const materialList = await materialConfig();
-      designModels.forEach((item: any) => {
-        useGLTF.preload(item.modelUrl);
-      });
-      materialList.forEach((element: any) => {
-        element.textures.forEach((texture: any) => {
-          useTexture.preload(texture.textureSrc);
-        });
+      const image = new Image();
+
+      // Process textures
+      const texturePromises = materialList.flatMap((element: any) =>
+        element.textures.map(async (texture: any) => {
+          await useTexture.preload(texture.textureSrc);
+        })
+      );
+
+      // Process design models
+      const modelPromises = designModels.map(async (item: any) => {
+        image.src = item.thumbnailSrc;
+        await useGLTF.preload(item.modelUrl);
       });
 
-      await setCABINET_ITEMS(designModels);
+      // Wait for all texture and model promises to resolve
+      await Promise.all([...texturePromises, ...modelPromises]);
+
+      // Set items after all promises have resolved
       await setMATERIAL_ITEMS(materialList);
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await setCABINET_ITEMS(designModels);
 
-      setIsInitialLoading(false);
+      // Optional delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
       return designModels;
-
     } catch (error) {
       console.error("Error in cabinetConfig:", error);
+    } finally {
       setIsInitialLoading(false);
     }
-  };
-
+  }
   useEffect(() => {
     cabinetConfig();
   }, [])
@@ -167,7 +202,6 @@ function App() {
   // const handleFullScreenBtn = () => {
   //   if (isClickedFullScreenBtn === null) { setIsClickedFullScreenBtn(true); return; }
   //   setIsClickedFullScreenBtn(!isClickedFullScreenBtn);
-
   // }
 
   return (

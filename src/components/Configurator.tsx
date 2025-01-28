@@ -58,13 +58,15 @@ export function Configurator() {
   const setPlacedModels = useIndexStore((select: any) => select.setPlacedModels);
   const placedModels = useIndexStore((select: any) => select.placedModels);
   const MATERIAL_ITEMS = useIndexStore((select: any) => select.MATERIAL_ITEMS);
+  const currentIndex = useIndexStore((select: any) => select.currentIndex);
+  const setCurrentIndex = useIndexStore((select: any) => select.setCurrentIndex);
   const [computedPrice, setComputedPrice] = useState<any>({});
   const [isActive, setIsActive] = useState(false);
   const [isActive1, setIsActive1] = useState(false);
   const [flagTexture, setFlagTexture] = useState(false);
   let images: any;
   selectedMesh === "Door" ? images = [URLs.BASECATEGORY, URLs.LUXCATEGORY, URLs.PLUSCATEGORY, URLs.OTHERCATEGORY] : images = [URLs.BASECATEGORY, URLs.LUXCATEGORY, URLs.PLUSCATEGORY]// Your image URLs
-  const [currentIndex, setCurrentIndex] = useState(1);
+
 
   const fetchPriceUpdate = async () => {
     setIsLoading(true);
@@ -74,7 +76,6 @@ export function Configurator() {
     predictedPrice.component && setComputedPrice((prev: any) => ({ ...prev, Total: prev?.Total + predictedPrice?.subPrice, [predictedPrice?.component]: prev[predictedPrice?.component] + predictedPrice?.subPrice }));
     setIsLoading(false);
   };
-  const [ClickTexture, setClickTexture] = useState(false);
 
   const fetchPriceCreate = async () => {
     setIsLoading(true);
@@ -190,34 +191,34 @@ export function Configurator() {
 
   const handleNavigation = (direction: number) => {
     console.log("placedModels when click arrow", placedModels);
-    setCurrentIndex((prevIndex) => {
+    const newIndex = (currentIndex + direction + images.length) % images.length
+    setCurrentIndex(
       // setIsclickedMaterialCategory("Egger");
       // setPrice({ ...price, material: "Egger" });
       // setIsClickMaterialFlag(true);
 
-      const newIndex = (prevIndex + direction + images.length) % images.length;
-      if (newIndex === 0) {
-        setIsclickedMaterialCategory(`Base`);
-        // setMaterialKind("Lenin");
-        setSelectedMaterial(MATERIAL_ITEMS[1].textures[0].textureSrc)
-      }
-      if (newIndex === 1) {
-        setIsclickedMaterialCategory(`Lux`);
-        // setMaterialKind("Concret");
-        setSelectedMaterial(MATERIAL_ITEMS[2].textures[0].textureSrc)
-      }
-      if (newIndex === 2) {
-        setIsclickedMaterialCategory(`Plus`);
-        // setMaterialKind("Metal");
-        setSelectedMaterial(MATERIAL_ITEMS[0].textures[0].textureSrc)
-      }
-      if (newIndex === 3) {
-        setIsclickedMaterialCategory(`Other`);
-        // setMaterialKind("Glass");
-        setSelectedMaterial(MATERIAL_ITEMS?.[3]?.textures?.[0]?.textureSrc)
-      }
-      return newIndex;
-    });
+      newIndex
+    );
+    if (newIndex === 0) {
+      setIsclickedMaterialCategory(`Base`);
+      // setMaterialKind("Lenin");
+      setSelectedMaterial(MATERIAL_ITEMS[1].textures[0].textureSrc)
+    }
+    if (newIndex === 1) {
+      setIsclickedMaterialCategory(`Lux`);
+      // setMaterialKind("Concret");
+      setSelectedMaterial(MATERIAL_ITEMS[2].textures[0].textureSrc)
+    }
+    if (newIndex === 2) {
+      setIsclickedMaterialCategory(`Plus`);
+      // setMaterialKind("Metal");
+      setSelectedMaterial(MATERIAL_ITEMS[0].textures[0].textureSrc)
+    }
+    if (newIndex === 3) {
+      setIsclickedMaterialCategory(`Other`);
+      // setMaterialKind("Glass");
+      setSelectedMaterial(MATERIAL_ITEMS?.[3]?.textures?.[0]?.textureSrc)
+    }
   };
 
   const applyToAllBtnClick = async () => {
@@ -471,8 +472,8 @@ export function Configurator() {
                   onClick={() => {
                     setSelectedMesh("")
                     setIsDoubleClickedModel(true);
-                    setIsclickedMaterialCategory("Lux");
-                    setCurrentIndex(1);
+                    setIsclickedMaterialCategory("Base");
+                    setCurrentIndex(0);
                     setMaterialKind(`Metal`);
                     setSelectedMaterial(MATERIAL_ITEMS[0].textures[0].textureSrc);
                     // setPrice({ ...price, material: `Egger` });

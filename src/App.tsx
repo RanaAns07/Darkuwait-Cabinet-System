@@ -163,7 +163,7 @@ function App() {
     try {
       const designModels = await getAllDesignModels();
       const materialList = await materialConfig();
-      const image = new Image();
+
 
       // Process textures
       const texturePromises = materialList.flatMap((element: any) =>
@@ -174,6 +174,7 @@ function App() {
 
       // Process design models
       const modelPromises = designModels.map(async (item: any) => {
+        const image = new Image();
         image.src = item.thumbnailSrc;
         await useGLTF.preload(item.modelUrl);
       });
@@ -206,7 +207,7 @@ function App() {
 
   return (
     <>
-      <div id="fullscreenIcon" onClick={handleFullscreenToggle}>&#x26F6;</div>
+      {/* <div id="fullscreenIcon" onClick={handleFullscreenToggle}>&#x26F6;</div> */}
       <Root isInitialLoading={isInitialLoading} />
     </>
   )

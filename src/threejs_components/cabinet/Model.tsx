@@ -160,7 +160,7 @@ export function Model(props: any) {
       price = { name: name, uuid: targetObject.parent.parent.parent.parent.item.uuid, component: targetObject.name, count: count }
       setPrice(price);
       setIsDoubleClickedModel(true);
-      setIsclickedMaterialCategory("Lux");
+      setIsclickedMaterialCategory("Base");
       setSelectedMesh(targetObject.name);
       setMesh(targetObject);
     } else {

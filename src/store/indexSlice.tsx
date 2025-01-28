@@ -8,6 +8,7 @@ export interface IndexSlice {
   CABINET_ITEMS: [];
   MATERIAL_ITEMS: [];
   placedModels: [];
+  currentIndex: number;
   setIsCreated: (isCreated: boolean) => void;
   setIsOrbitState: (isOrbitState: boolean) => void;
   setIsLoading: (isLoading: boolean) => void;
@@ -15,6 +16,7 @@ export interface IndexSlice {
   setCABINET_ITEMS: (CABINET_ITEMS: []) => void;
   setMATERIAL_ITEMS: (MATERIAL_ITEMS: []) => void;
   setPlacedModels: (placedModels: []) => void;
+  setCurrentIndex: (currentIndex: number) => void;
 
 }
 
@@ -26,6 +28,7 @@ export const useIndexStore = create<IndexSlice>((set) => ({
   CABINET_ITEMS: [],
   MATERIAL_ITEMS: [],
   placedModels: [],
+  currentIndex: 0,
   setIsCreated: (isCreated: boolean) => set({ isCreated }),
   setIsOrbitState: (isOrbitState: boolean) => set({ isOrbitState }),
   setIsLoading: (isLoading: boolean) => set({ isLoading }),
@@ -33,4 +36,5 @@ export const useIndexStore = create<IndexSlice>((set) => ({
   setCABINET_ITEMS: (CABINET_ITEMS: []) => set({ CABINET_ITEMS }),
   setMATERIAL_ITEMS: (MATERIAL_ITEMS: []) => set({ MATERIAL_ITEMS }),
   setPlacedModels: (placedModels: []) => set({ placedModels }),
+  setCurrentIndex: (currentIndex: number) => set({ currentIndex }),
 }));

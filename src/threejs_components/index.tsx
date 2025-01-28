@@ -182,8 +182,6 @@ const Scene = () => {
             break;
         }
         setShowCuboidCollider([...showCuboidCollider, true]);
-
-
         // const output = placedModels.map((c: any) => ({ id: c.id, components: Object.fromEntries(Object.entries(c.childObjInfo).filter(([k, v]: any) => ['Frame', 'Drawer', 'Door', 'Shelf'].includes(k) && v > 0).map(([k, v]) => [k, 0])) }));
         setDraggedModel("");
         return;

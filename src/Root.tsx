@@ -6,13 +6,12 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { Environment, Preload, useGLTF, useProgress, useTexture } from "@react-three/drei";
 import { EffectComposer, N8AO, Outline, Selection, TiltShift2, ToneMapping } from "@react-three/postprocessing";
 
-import { Loader } from "./threejs_components/loader/Loader";
 import { Loadpin } from "./threejs_components/loader/Loadpin";
 import { useIndexStore } from "./store/indexSlice";
 import ChatBot from "react-chatbotify";
 import LanguageSelection from "./pages/ConfigPanel/LanguageSelection";
 import Tour from "./pages/ConfigPanel/Joyride";
-function Root({ isInitialLoading }: any) {
+function Root() {
   const [isSelectedLan, setIsSelectedLan] = useState(false);
   const CABINET_ITEMS = useIndexStore((select: any) => select.CABINET_ITEMS);
 
@@ -157,7 +156,6 @@ function Root({ isInitialLoading }: any) {
     <>
       {CABINET_ITEMS?.length > 0 &&
         <>
-          <Loader isInitialLoading={isInitialLoading} />
           <Loadpin />
           <LanguageSelection isSelectedLan={isSelectedLan} setIsSelectedLan={setIsSelectedLan} />
           <Tour isSelectedLan={isSelectedLan} setIsSelectionLan={setIsSelectedLan} />

@@ -1,13 +1,17 @@
 import React, { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { Environment, Preload, useGLTF, useProgress, useTexture } from "@react-three/drei";
-import { EffectComposer, N8AO, Outline, Selection, TiltShift2, ToneMapping } from "@react-three/postprocessing";
+// import { EffectComposer, N8AO, Outline, Selection, TiltShift2, ToneMapping } from "@react-three/postprocessing";
 import { materialConfig } from "./config/cabinetConfig";
 import Root from "./Root";
-import { isMobile, isTablet, isDesktop, isBrowser } from 'react-device-detect';
+// import { isMobile, isTablet, isDesktop, isBrowser } from 'react-device-detect';
 import { useIndexStore } from "./store/indexSlice";
 import { getAllDesignModels } from "./api/modelApi"
+import { Loader } from "./threejs_components/loader/Loader";
+
 function App() {
+  console.log("-----------------  App  --------------");
+
   // const [isClickedFullScreenBtn, setIsClickedFullScreenBtn]: any = useState(null);
 
   // window.addEventListener("load", () => {
@@ -111,91 +115,129 @@ function App() {
     });
   }, []);
 
-  const handleFullscreenToggle = async () => {
-    if (!isInstalled && deferredPrompt) {
-      // Show install prompt
-      try {
-        // Show the prompt
-        const result = await (deferredPrompt as any).prompt();
-        console.log('Install prompt result:', result);
-        // Reset the deferred prompt variable
-        setDeferredPrompt(null);
-      } catch (error) {
-        console.error('Error showing install prompt:', error);
-        alert('To use fullscreen, please add this app to your home screen');
-      }
-    } else if (!isInstalled) {
-      alert('To use fullscreen, please add this app to your home screen');
-    }
-  };
+  // const handleFullscreenToggle = async () => {
+  //   if (!isInstalled && deferredPrompt) {
+  //     // Show install prompt
+  //     try {
+  //       // Show the prompt
+  //       const result = await (deferredPrompt as any).prompt();
+  //       console.log('Install prompt result:', result);
+  //       // Reset the deferred prompt variable
+  //       setDeferredPrompt(null);
+  //     } catch (error) {
+  //       console.error('Error showing install prompt:', error);
+  //       alert('To use fullscreen, please add this app to your home screen');
+  //     }
+  //   } else if (!isInstalled) {
+  //     alert('To use fullscreen, please add this app to your home screen');
+  //   }
+  // };
 
-  console.log("-------------------------------");
   const setCABINET_ITEMS = useIndexStore((select: any) => select.setCABINET_ITEMS);
   const setMATERIAL_ITEMS = useIndexStore((select: any) => select.setMATERIAL_ITEMS);
   const [isInitialLoading, setIsInitialLoading] = useState(false);
+
   const cabinetConfig = async () => {
     setIsInitialLoading(true);
-    //   try {
-    //     const designModels = await getAllDesignModels();
-    //     const materialList = await materialConfig();
-    //     const image = new Image();
-    //     await materialList.forEach((element: any) => {
-    //       element.textures.forEach(async (texture: any) => {
-    //         await useTexture.preload(texture.textureSrc);
-    //       });
-    //     });
-    //     await designModels.forEach(async (item: any) => {
-    //       image.src = item.thumbnailSrc;
-    //       await useGLTF.preload(item.modelUrl);
-    //     });
-    //     await setMATERIAL_ITEMS(materialList);
-    //     await setCABINET_ITEMS(designModels);
-    //     await new Promise(resolve => setTimeout(resolve, 1000));
-    //     return designModels;
-    //   } catch (error) {
-    //     console.error("Error in cabinetConfig:", error);
-    //   } finally {
-    //     setIsInitialLoading(false);
-    //   }
-    // };
-
-
+    console.log("get in useeeffect");
     try {
       const designModels = await getAllDesignModels();
       const materialList = await materialConfig();
-
-
-      // Process textures
-      const texturePromises = materialList.flatMap((element: any) =>
-        element.textures.map(async (texture: any) => {
-          await useTexture.preload(texture.textureSrc);
-        })
-      );
-
-      // Process design models
-      const modelPromises = designModels.map(async (item: any) => {
-        const image = new Image();
-        image.src = item.thumbnailSrc;
-        await useGLTF.preload(item.modelUrl);
+      const preloadImage = (src: string) => new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        // Force cache
+        img.crossOrigin = 'anonymous';
+        img.src = src;
       });
-
-      // Wait for all texture and model promises to resolve
-      await Promise.all([...texturePromises, ...modelPromises]);
-
-      // Set items after all promises have resolved
+      for (const item of designModels)
+        await preloadImage(item.thumbnailSrc)
+      for (const item of designModels) {
+        await useGLTF.preload(item.modelUrl);
+      }
+      for (const element of materialList) {
+        for (const texture of element.textures) {
+          await preloadImage(texture.textureSrc)
+        }
+      }
+      for (const element of materialList) {
+        for (const texture of element.textures) {
+          await useTexture.preload(texture.textureSrc);
+        }
+      }
       await setMATERIAL_ITEMS(materialList);
       await setCABINET_ITEMS(designModels);
-
-      // Optional delay
       await new Promise(resolve => setTimeout(resolve, 1000));
-
       return designModels;
     } catch (error) {
       console.error("Error in cabinetConfig:", error);
     } finally {
       setIsInitialLoading(false);
     }
-  }
+  };
+
+
+  // try {
+  //   const designModels = await getAllDesignModels();
+  //   const materialList = await materialConfig();
+
+  //   let loadedCount = 0;
+  //   const totalItems = designModels.length * 2 + // models and thumbnails
+  //     materialList.reduce((acc: any, element: any) => acc + element.textures.length, 0); // textures
+
+  //   const updateProgress = () => {
+  //     loadedCount++;
+  //     const progress = Math.round((loadedCount / totalItems) * 100);
+  //     // You can update your loading progress here
+  //     console.log(`Loading progress: ${progress}%`);
+  //   };
+
+  //   const preloadImage = (src: string) => {
+  //     return new Promise((resolve, reject) => {
+  //       const img = new Image();
+  //       img.onload = () => {
+  //         updateProgress();
+  //         resolve(img);
+  //       };
+  //       img.onerror = () => reject(new Error(`Failed to load image: ${src}`));
+  //       img.src = src;
+  //     });
+  //   };
+
+  //   const texturePromises = materialList.flatMap((element: any) =>
+  //     element.textures.map(async (texture: any) => {
+  //       await useTexture.preload(texture.textureSrc);
+  //       updateProgress();
+  //     })
+  //   );
+
+  //   const modelPromises = designModels.map(async (item: any) => {
+  //     await useGLTF.preload(item.modelUrl);
+  //     updateProgress();
+  //   });
+
+  //   const thumbnailPromises = designModels.map((item: any) =>
+  //     preloadImage(item.thumbnailSrc)
+  //   );
+
+  //   await Promise.all([
+  //     ...texturePromises,
+  //     ...modelPromises,
+  //     ...thumbnailPromises
+  //   ]);
+
+  //   await setMATERIAL_ITEMS(materialList);
+  //   await setCABINET_ITEMS(designModels);
+
+  //   await new Promise(resolve => setTimeout(resolve, 1000));
+  //   return designModels;
+  // } catch (error) {
+  //   console.error("Error in cabinetConfig:", error);
+  // } finally {
+  //   setIsInitialLoading(false);
+  // }
+  // }
   useEffect(() => {
     cabinetConfig();
   }, [])
@@ -207,8 +249,9 @@ function App() {
 
   return (
     <>
+      <Loader isInitialLoading={isInitialLoading} />
       {/* <div id="fullscreenIcon" onClick={handleFullscreenToggle}>&#x26F6;</div> */}
-      <Root isInitialLoading={isInitialLoading} />
+      <Root />
     </>
   )
 }

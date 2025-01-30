@@ -163,7 +163,7 @@ function App() {
       const designModels = await getAllDesignModels();
       const materialList = await materialConfig();
 
-      if (isInitialLoad) {
+      if (true) {
         console.log('Initial load - preloading all resources...');
 
         // Step 1: Preload GLTF models sequentially

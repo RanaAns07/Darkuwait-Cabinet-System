@@ -11,7 +11,8 @@ import { useIndexStore } from "./store/indexSlice";
 import ChatBot from "react-chatbotify";
 import LanguageSelection from "./pages/ConfigPanel/LanguageSelection";
 import Tour from "./pages/ConfigPanel/Joyride";
-function Root() {
+import { Loader } from "./threejs_components/loader/Loader";
+function Root({ isInitialLoading }: any) {
   const [isSelectedLan, setIsSelectedLan] = useState(false);
   const CABINET_ITEMS = useIndexStore((select: any) => select.CABINET_ITEMS);
 
@@ -154,6 +155,7 @@ function Root() {
   ]
   return (
     <>
+      <Loader isInitialLoading={isInitialLoading} />
       {CABINET_ITEMS?.length > 0 &&
         <>
           <Loadpin />

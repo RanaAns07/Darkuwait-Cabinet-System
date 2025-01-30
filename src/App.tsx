@@ -8,7 +8,8 @@ import Root from "./Root";
 import { useIndexStore } from "./store/indexSlice";
 import { getAllDesignModels } from "./api/modelApi"
 import { Loader } from "./threejs_components/loader/Loader";
-
+let flag = false;
+const CACHE_KEY = 'resources-loaded-v1'; // Version your cache
 function App() {
   console.log("-----------------  App  --------------");
 
@@ -137,38 +138,79 @@ function App() {
   const setMATERIAL_ITEMS = useIndexStore((select: any) => select.setMATERIAL_ITEMS);
   const [isInitialLoading, setIsInitialLoading] = useState(false);
 
+  // async function preloadGltf(modelUrl: any) {
+  //   return new Promise<void>((resolve) => {
+  //     console.log("model preloading start");
+  //     useGLTF.preload(modelUrl);
+  //   });
+  // }
+  const preloadImage = (src: string) => new Promise((resolve, reject) => {
+    console.log("image preloading start");
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    // Force cache
+    img.crossOrigin = 'anonymous';
+    img.src = src;
+  });
+
   const cabinetConfig = async () => {
     setIsInitialLoading(true);
-    console.log("get in useeeffect");
     try {
+      console.log("preload start!");
+
+      const isInitialLoad = !localStorage.getItem(CACHE_KEY);
       const designModels = await getAllDesignModels();
       const materialList = await materialConfig();
-      const preloadImage = (src: string) => new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        // Force cache
-        img.crossOrigin = 'anonymous';
-        img.src = src;
-      });
-      for (const item of designModels)
-        await preloadImage(item.thumbnailSrc)
-      for (const item of designModels) {
-        await useGLTF.preload(item.modelUrl);
-      }
-      for (const element of materialList) {
-        for (const texture of element.textures) {
-          await preloadImage(texture.textureSrc)
+
+      if (isInitialLoad) {
+        console.log('Initial load - preloading all resources...');
+
+        // Step 1: Preload GLTF models sequentially
+        for (const item of designModels) {
+          await new Promise<void>((resolve) => {
+            console.log(`Preloading model: ${item.modelUrl}`);
+            useGLTF.preload(item.modelUrl);
+            resolve(); // Resolve after triggering the preload
+          });
         }
-      }
-      for (const element of materialList) {
-        for (const texture of element.textures) {
-          await useTexture.preload(texture.textureSrc);
+
+        // Step 2: Preload images (thumbnails) sequentially
+        for (const item of designModels) {
+          await preloadImage(item.thumbnailSrc);
         }
+
+        // Step 3: Preload textures sequentially (without awaiting here)
+        for (const element of materialList) {
+          for (const texture of element.textures) {
+            await new Promise<void>((resolve) => {
+              console.log(`Preloading texture: ${texture.textureSrc}`);
+              useTexture.preload(texture.textureSrc);
+              resolve(); // Resolve after triggering the preload
+            });
+          }
+        }
+
+        // Step 4: Preload texture images sequentially
+        for (const element of materialList) {
+          for (const texture of element.textures) {
+            await preloadImage(texture.textureSrc);
+          }
+        }
+
+        // After the preload, set the cache in localStorage
+        localStorage.setItem(CACHE_KEY, 'true');
+      } else {
+        console.log('Resources already cached - using browser cache');
       }
+
+      // Set state after all preloading is finished
       await setMATERIAL_ITEMS(materialList);
       await setCABINET_ITEMS(designModels);
+
+      // Optionally wait a bit before finishing
       await new Promise(resolve => setTimeout(resolve, 1000));
+
       return designModels;
     } catch (error) {
       console.error("Error in cabinetConfig:", error);
@@ -176,6 +218,7 @@ function App() {
       setIsInitialLoading(false);
     }
   };
+
 
 
   // try {
@@ -239,7 +282,10 @@ function App() {
   // }
   // }
   useEffect(() => {
-    cabinetConfig();
+    if (flag === false) {
+      flag = true;
+      cabinetConfig();
+    }
   }, [])
 
   // const handleFullScreenBtn = () => {
@@ -249,9 +295,9 @@ function App() {
 
   return (
     <>
-      <Loader isInitialLoading={isInitialLoading} />
+
       {/* <div id="fullscreenIcon" onClick={handleFullscreenToggle}>&#x26F6;</div> */}
-      <Root />
+      <Root isInitialLoading={isInitialLoading} />
     </>
   )
 }

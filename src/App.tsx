@@ -144,6 +144,15 @@ function App() {
   //     useGLTF.preload(modelUrl);
   //   });
   // }
+  const BATCH_SIZE = 3;
+
+  const preloadInBatches = async (items: any[], preloadFunction: Function) => {
+    for (let i = 0; i < items.length; i += BATCH_SIZE) {
+      const batch = items.slice(i, i + BATCH_SIZE);
+      await Promise.all(batch.map(item => preloadFunction(item)));
+    }
+  };
+
   const preloadImage = (src: string) => new Promise((resolve, reject) => {
     console.log("image preloading start");
     const img = new Image();
@@ -154,63 +163,141 @@ function App() {
     img.src = src;
   });
 
+  const preloadGLTF = (url: string) => {
+    return new Promise((resolve, reject) => {
+      try {
+        useGLTF.preload(url);
+        console.log(`Model loaded: ${url}`);
+        resolve(true);
+      } catch (error) {
+        reject(error);
+      }
+    });
+  };
+
+  const preloadTexture = (url: string) => {
+    return new Promise((resolve, reject) => {
+      try {
+        useTexture.preload(url);
+        console.log(`Texture loaded: ${url}`);
+        resolve(true);
+      } catch (error) {
+        reject(error);
+      }
+    });
+  };
+
+  // const cabinetConfig = async () => {
+  //   setIsInitialLoading(true);
+  //   try {
+  //     console.log("preload start!");
+  //     const isInitialLoad = !localStorage.getItem(CACHE_KEY);
+  //     const designModels = await getAllDesignModels();
+  //     const materialList = await materialConfig();
+  //     if (true) {
+  //       console.log('Initial load - preloading all resources...');
+  //       // Step 1: Preload GLTF models sequentially
+  //       // for (const item of designModels) {
+  //       //   // await new Promise<void>((resolve) => {
+  //       //   //   console.log(`Preloading model: ${item.modelUrl}`);
+  //       //   //   useGLTF.preload(item.modelUrl);
+  //       //   //   resolve(); // Resolve after triggering the preload
+  //       //   // });
+  //       //   await preloadGltf(item.modelUrl)
+  //       // }
+  //       await preloadInBatches(designModels, (item: any) => {
+  //         console.log(`Preloading models: ${item.modelUrl}`);
+  //         preloadGLTF(item.modelUrl);
+  //       });
+
+  //       // for (const item of designModels) {
+  //       //   await preloadImage(item.thumbnailSrc);
+  //       // }
+
+  //       await preloadInBatches(designModels, async (item: any) => {
+  //         console.log(`Preloading thumbnails: ${item.thumbnailSrc}`);
+  //         await preloadImage(item.thumbnailSrc);
+  //       });
+
+  //       // Step 3: Preload textures sequentially (without awaiting here)
+  //       // for (const element of materialList) {
+  //       //   for (const texture of element.textures) {
+  //       //     await new Promise<void>((resolve) => {
+  //       //       console.log(`Preloading texture: ${texture.textureSrc}`);
+  //       //       useTexture.preload(texture.textureSrc);
+  //       //       resolve(); // Resolve after triggering the preload
+  //       //     });
+  //       //   }
+  //       // }
+  //       for (const element of materialList) {
+  //         await preloadInBatches(element.textures, (texture: any) => {
+  //           console.log(`Preloading texture: ${texture.textureSrc}`);
+  //           preloadTexture(texture.textureSrc);
+  //         });
+  //       }
+
+  //       for (const element of materialList) {
+  //         // for (const texture of element.textures) {
+  //         //   await preloadImage(texture.textureSrc);
+  //         // }
+  //         await preloadInBatches(element.textures, async (texture: any) => {
+  //           console.log(`Preloading texture thumbnails: ${texture.textureSrc}`);
+  //           await preloadImage(texture.textureSrc);
+  //         });
+  //       }
+  //       localStorage.setItem(CACHE_KEY, 'true');
+  //     } else {
+  //       console.log('Resources already cached - using browser cache');
+  //     }
+
+  //     // Set state after all preloading is finished
+  //     await setMATERIAL_ITEMS(materialList);
+  //     await setCABINET_ITEMS(designModels);
+
+  //     // Optionally wait a bit before finishing
+  //     await new Promise(resolve => setTimeout(resolve, 1000));
+
+  //     return designModels;
+  //   } catch (error) {
+  //     console.error("Error in cabinetConfig:", error);
+  //   } finally {
+  //     setIsInitialLoading(false);
+  //   }
+  // };
+
   const cabinetConfig = async () => {
     setIsInitialLoading(true);
+    console.log("get in useeeffect");
     try {
-      console.log("preload start!");
-
-      const isInitialLoad = !localStorage.getItem(CACHE_KEY);
       const designModels = await getAllDesignModels();
       const materialList = await materialConfig();
-
-      if (true) {
-        console.log('Initial load - preloading all resources...');
-
-        // Step 1: Preload GLTF models sequentially
-        for (const item of designModels) {
-          await new Promise<void>((resolve) => {
-            console.log(`Preloading model: ${item.modelUrl}`);
-            useGLTF.preload(item.modelUrl);
-            resolve(); // Resolve after triggering the preload
-          });
+      const preloadImage = (src: string) => new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        // Force cache
+        img.crossOrigin = 'anonymous';
+        img.src = src;
+      });
+      for (const item of designModels) {
+        await useGLTF.preload(item.modelUrl);
+      }
+      for (const item of designModels)
+        await preloadImage(item.thumbnailSrc)
+      for (const element of materialList) {
+        for (const texture of element.textures) {
+          await useTexture.preload(texture.textureSrc);
         }
-
-        // Step 2: Preload images (thumbnails) sequentially
-        for (const item of designModels) {
-          await preloadImage(item.thumbnailSrc);
+      }
+      for (const element of materialList) {
+        for (const texture of element.textures) {
+          await preloadImage(texture.textureSrc)
         }
-
-        // Step 3: Preload textures sequentially (without awaiting here)
-        for (const element of materialList) {
-          for (const texture of element.textures) {
-            await new Promise<void>((resolve) => {
-              console.log(`Preloading texture: ${texture.textureSrc}`);
-              useTexture.preload(texture.textureSrc);
-              resolve(); // Resolve after triggering the preload
-            });
-          }
-        }
-
-        // Step 4: Preload texture images sequentially
-        for (const element of materialList) {
-          for (const texture of element.textures) {
-            await preloadImage(texture.textureSrc);
-          }
-        }
-
-        // After the preload, set the cache in localStorage
-        localStorage.setItem(CACHE_KEY, 'true');
-      } else {
-        console.log('Resources already cached - using browser cache');
       }
 
-      // Set state after all preloading is finished
       await setMATERIAL_ITEMS(materialList);
       await setCABINET_ITEMS(designModels);
-
-      // Optionally wait a bit before finishing
       await new Promise(resolve => setTimeout(resolve, 1000));
-
       return designModels;
     } catch (error) {
       console.error("Error in cabinetConfig:", error);
@@ -218,8 +305,6 @@ function App() {
       setIsInitialLoading(false);
     }
   };
-
-
 
   // try {
   //   const designModels = await getAllDesignModels();

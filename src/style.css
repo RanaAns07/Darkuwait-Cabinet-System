@@ -22,6 +22,8 @@ canvas {
   overflow: hidden;
   color: white;
   background-color: black;
+  transition: none;
+  animation: none;
   /* font-family: "TSdeniz"; */
 }
 #root {

@@ -39,6 +39,9 @@ const Scene = () => {
   const setIsOrbitState: any = useIndexStore((select: any) => select.setIsOrbitState);
   const setShowCuboidCollider = useModelStore((select: any) => select.setShowCuboidCollider);
   const showCuboidCollider = useModelStore((select: any) => select.showCuboidCollider);
+  const [cameraPosition, setCameraPosition] = useState([0, 1, -7]);
+  const [cameraTarget, setCameraTarget] = useState([0, 2, -5]);
+  const MATERIAL_ITEMS = useIndexStore((select: any) => select.MATERIAL_ITEMS);
   const cameraLimits = {
     xMin: -1 * roomSize.width * 3.8 / 600,
     xMax: roomSize.width * 3.8 / 600,
@@ -54,9 +57,18 @@ const Scene = () => {
     const leftWallDistance = Math.abs(intersects[0].point.x - roomSize.width * 7.8 / 600 / 2);
     const rightWallDistance = Math.abs(roomSize.width * 7.8 / 600 / 2 + intersects[0].point.x);
     const flagWall = [faceWallDistance, backWallDistance, leftWallDistance, rightWallDistance].indexOf(Math.min(faceWallDistance, backWallDistance, leftWallDistance, rightWallDistance));
-    return flagWall  // 0: face wall  1: back wall  2: left wall 3: right wall
+    return flagWall
   }
 
+  const [dynamicCameraLimits, setDynamicCameraLimits] = useState({
+    xMin: -1 * roomSize.width * 3.8 / 600,
+    xMax: roomSize.width * 3.8 / 600,
+    yMin: 0.5,
+    yMax: roomSize.height * 3 / 285,
+    zMin: 1 - 1 * roomSize.length * 7.8 / 600,
+    zMax: 0,
+  });
+  
   const adjustPrice = (uuid: any) => {
     const cabinetDataByName: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel);
     setPriceData({
@@ -82,6 +94,7 @@ const Scene = () => {
     setIsCreated(true);
     setClickOutline([...clickOutline, false]);
   }
+
   const setCorrectPosRot = (intersects: any) => {
     const flagWall = chooseWall(intersects);
     let casted2DPoint: any, rotation: any;
@@ -103,6 +116,7 @@ const Scene = () => {
     }
     return { position: casted2DPoint, rotation: rotation };
   }
+
   function RaycastToPoint(point: any) {
     const targetPoint = new THREE.Vector3(...point);
     const rayOrigin = camera.position;
@@ -112,16 +126,39 @@ const Scene = () => {
     raycaster.current.camera = camera;
     const validObjects = scene.children.filter(obj => !(obj instanceof THREE.LineSegments));
     const intersects = raycaster.current.intersectObjects(scene.children, true);
-    // var distance = 100;
-    // var pointB = new THREE.Vector3();
-    // pointB.addVectors(rayOrigin, direction.multiplyScalar(distance));
-    // var geometry = new THREE.BufferGeometry();
-    // geometry.setFromPoints([rayOrigin, pointB]);
-    // var material = new THREE.LineBasicMaterial({ color: 0xff0000 });
-    // var line = new THREE.Line(geometry, material);
-    // scene.add(line);
     return intersects;
   }
+
+  // Neue Funktion zur sicheren Positionierung hinzufügen
+  const ensureSafePosition = (x: number, y: number, z: number, objectWidth: number = 0.6): [number, number, number] => {
+    // Raumgrenzen berechnen
+    const bounds = {
+      frontWallZ: 0,
+      backWallZ: -1 * roomSize.length * 7.6 / 600 + 0.5,
+      leftWallX: roomSize.width * 7.8 / 600 / 2 - 0.7,
+      rightWallX: -1 * roomSize.width * 7.8 / 600 / 2 + 0.5
+    };
+    
+    // Objektgröße
+    const objectHalfWidth = 0.15;
+    const safeDistance = 0.0;
+    
+    // X-Position korrigieren (links/rechts)
+    const safeLeftLimit = bounds.leftWallX - objectHalfWidth - safeDistance;
+    const safeRightLimit = bounds.rightWallX + objectHalfWidth + safeDistance;
+    
+    let safeX = x;
+    
+    if (safeX > safeLeftLimit) {
+      safeX = safeLeftLimit;
+    } 
+    else if (safeX < safeRightLimit) {;
+      safeX = safeRightLimit;
+    }
+    
+    return [safeX, y, z];
+  };
+
   const handleDrop = (event: any) => {
     if (!camera || !scene) return;
     raycaster.current.camera = camera;
@@ -137,7 +174,6 @@ const Scene = () => {
     const uuid = uuidv4();
     raycaster.current.setFromCamera(mouse.current, camera);
     const intersects = raycaster.current.intersectObjects(scene.children, true);
-    // if (intersects.length > 0 && intersects.length < 2) {
 
     if (intersects[0].object.userData.meshKey === undefined && draggedModel) {
       setWidth(1);
@@ -146,43 +182,58 @@ const Scene = () => {
       const info: any = setCorrectPosRot(intersects);
       if (info !== null) {
         const droppedModelInfo: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel);
+        const darBaseCategory = MATERIAL_ITEMS.find((cat: any) => cat.name === "DAR BASE");
+        const defaultMaterial = {
+          name: darBaseCategory?.textures[0]?.name || "Default",
+          url: darBaseCategory?.textures[0]?.textureSrc || "",
+          category: "DAR BASE"
+        };
+
         setPlacedModels([...placedModels, {
           uuid: uuid,
           id: droppedModelInfo.id,
           components: Object.fromEntries(Object.entries(droppedModelInfo.childObjInfo)
             .filter(([key, value]: any) => ['Frame', 'Shelf', 'Drawer', 'Door'].includes(key) && value > 0)
-            .map(([key]) => [key, 0])) // Set the value to 0 for included components
+            .map(([key]) => [key, 1])), // 0 -> 1 ändern!
+          materials: Object.fromEntries(Object.entries(droppedModelInfo.childObjInfo)
+            .filter(([key, value]: any) => ['Frame', 'Shelf', 'Drawer', 'Door'].includes(key) && value > 0)
+            .map(([key]) => [key, defaultMaterial])) // Standard-Material für alle Teile
         }])
 
         const flagWall = chooseWall(intersects);
         switch (flagWall) {
           case 0:
             if (RaycastToPoint([info.position - 0.5, 1, -1]).length === 1 && RaycastToPoint([info.position + 0.5, 1, -1]).length === 1) {
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0, -1], rotation: info.rotation, uuid: uuid }]);
+              // Sichere Position berechnen
+              const [safeX, safeY, safeZ] = ensureSafePosition(info.position, 0, -0.57);
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
               adjustPrice(uuid);
-            }
+            } 
+            
             break;
           case 1:
             if (RaycastToPoint([info.position - 0.5, 1, -1 * roomSize.length * 7.8 / 600 + 0.5]).length === 1 && RaycastToPoint([info.position + 0.5, 1, -1 * roomSize.length * 7.8 / 600 + 0.5]).length === 1) {
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [info.position, 0, -1 * roomSize.length * 7.6 / 600 + 0.5], rotation: info.rotation, uuid: uuid }])
+              const [safeX, safeY, safeZ] = ensureSafePosition(info.position, 0, -1 * roomSize.length * 7.6 / 600 + 0.5);
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
               adjustPrice(uuid);
             }
             break;
           case 2:
             if (RaycastToPoint([roomSize.width * 7.8 / 600 / 2 - 0.7, 1, info.position - 0.5]).length === 1 && RaycastToPoint([roomSize.width * 7.8 / 600 / 2 - 0.7, 1, info.position + 0.5]).length === 1) {
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [roomSize.width * 7.8 / 600 / 2 - 0.7, 0, info.position], rotation: info.rotation, uuid: uuid }])
+              const [safeX, safeY, safeZ] = ensureSafePosition(roomSize.width * 7.8 / 600 / 2 - 0.7, 0, info.position);
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
               adjustPrice(uuid);
             }
             break;
           default:
             if (RaycastToPoint([-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 1, info.position - 0.5]).length === 1 && RaycastToPoint([-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 1, info.position + 0.5]).length === 1) {
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 0, info.position], rotation: info.rotation, uuid: uuid }])
+              const [safeX, safeY, safeZ] = ensureSafePosition(-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 0, info.position);
+              setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
               adjustPrice(uuid);
             }
             break;
         }
         setShowCuboidCollider([...showCuboidCollider, true]);
-        // const output = placedModels.map((c: any) => ({ id: c.id, components: Object.fromEntries(Object.entries(c.childObjInfo).filter(([k, v]: any) => ['Frame', 'Drawer', 'Door', 'Shelf'].includes(k) && v > 0).map(([k, v]) => [k, 0])) }));
         setDraggedModel("");
         return;
       } else {
@@ -191,16 +242,11 @@ const Scene = () => {
     }
   };
   const handleDragOver = (event: any) => {
-    // event.preventDefault();
     if (event.type === "touchmove") {
       event.stopImmediatePropagation();
     } else event.preventDefault();
   };
-  // const handleClick = (event: any) => {
-  //   event.preventDefault();
-  //   ("afjafjdaf", event);
 
-  // };
   useEffect(() => {
     if (isOrbitState === false) {
       setIsOrbitState(true)
@@ -210,26 +256,48 @@ const Scene = () => {
   }, [info])
   useEffect(() => {
     window.addEventListener("drop", handleDrop);
-    // window.addEventListener("click", handleClick);
     window.addEventListener("dragover", handleDragOver);
     window.addEventListener("touchmove", handleDragOver);
     window.addEventListener("touchend", handleDrop);
     return () => {
       window.removeEventListener("drop", handleDrop);
       window.removeEventListener("dragover", handleDragOver);
-      // window.removeEventListener("click", handleClick);
       window.removeEventListener("touchmove", handleDragOver);
       window.removeEventListener("touchend", handleDrop);
     };
   });
 
-  // const applyCameraLimits = () => {
-  //   let position = cameraRef?.current?.position;
-  //   position.x = Math.min(Math.max(position.x, cameraLimits.xMin), cameraLimits.xMax);
-  //   position.y = Math.min(Math.max(position.y, cameraLimits.yMin), cameraLimits.yMax);
-  //   position.z = Math.min(Math.max(position.z, cameraLimits.zMin), cameraLimits.zMax);
-  //   setCameraPosition(position); // Update state for re-render if necessary
-  // };
+  useEffect(() => {
+    const handleCameraUpdate = (event: any) => {
+      const { position, target } = event.detail;
+      if (camera && position) {
+        camera.position.set(position[0], position[1], position[2]);
+        camera.updateProjectionMatrix();
+      }
+    };
+
+    window.addEventListener('updateCamera', handleCameraUpdate);
+    return () => window.removeEventListener('updateCamera', handleCameraUpdate);
+  }, [camera]);
+
+  const getDynamicLimits = () => {
+    const room3DWidth = roomSize.width * 7.8 / 600;
+    const room3DLength = roomSize.length * 7.8 / 600;
+    
+    return {
+      maxDistance: Math.max(room3DWidth, room3DLength) * 2,
+      minDistance: 0.5,
+      xMin: -room3DWidth / 2 - 1,    
+      xMax: room3DWidth / 2 + 1,     
+      zMin: -room3DLength - 1,       
+      zMax: -0.5,                    
+      yMin: 0.3,
+      yMax: 15
+    };
+  };
+
+  const limits = getDynamicLimits();
+
   return (
     <>
       <OrbitControls
@@ -238,18 +306,24 @@ const Scene = () => {
         target={[0, 2, -5]}
         makeDefault
         maxPolarAngle={Math.PI / 2}
-        minPolarAngle={0}
-        maxDistance={Math.max(roomSize.width, roomSize.length) * 0.01}
-        minDistance={0}
+        minPolarAngle={Math.PI / 2}     
+        maxDistance={limits.maxDistance}
+        minDistance={limits.minDistance}
         screenSpacePanning={true}
+        enablePan={true}                 
+        enableRotate={true}             
+        enableZoom={true}                
         onStart={() => setOrbitControlState(true)}
         onEnd={() => setOrbitControlState(false)}
         onChange={(e: any) => {
-          const newPosition = e.target.object.position.clone();
-          newPosition.x = Math.max(cameraLimits.xMin, Math.min(cameraLimits.xMax, newPosition.x));
-          newPosition.y = Math.max(cameraLimits.yMin, Math.min(cameraLimits.yMax, newPosition.y));
-          newPosition.z = Math.max(cameraLimits.zMin, Math.min(cameraLimits.zMax, newPosition.z));
-          e.target.object.position.copy(newPosition);
+          const pos = e.target.object.position;
+          
+          const oldPos = { x: pos.x, y: pos.y, z: pos.z };
+          
+          // Begrenzung anwenden
+          pos.x = Math.max(limits.xMin, Math.min(limits.xMax, pos.x));
+          pos.z = Math.max(limits.zMin, Math.min(limits.zMax, pos.z));
+          pos.y = 2;
         }}
       />
       <PerspectiveCamera makeDefault fov={50} position={[0, 1, -7]} />
@@ -257,37 +331,9 @@ const Scene = () => {
         color={"rgb(255, 255, 255)"}
         intensity={1.8}
         position={[3, 2, -9]}
-        // castShadow
-        // shadow-radius={18}
         isDirectionalLight
       />
-      {/* <pointLight castShadow position={[0, 2, -4]} intensity={22} color={"rgb(255, 255, 255)"} /> */}
-      {/* <directionalLight
-        color={"rgb(255, 255, 231)"}
-        intensity={0.5}
-        position={[5, 2, 4]}
-        // shadow-radius={18}
-        isDirectionalLight
-      />
-      <directionalLight
-        color={"rgb(255, 255, 231)"}
-        intensity={0.5}
-        position={[-5, 2, 4]}
-        // shadow-radius={18}
-        isDirectionalLight
-      />
-      <directionalLight
-        color={"rgb(255, 255, 231)"}
-        intensity={0.5}
-        position={[5, 2, -4]}
-        // shadow-radius={18}
-        isDirectionalLight
-      /> */}
       <ambientLight intensity={1} />
-      {/* <EffectComposer enableNormalPass> */}
-      {/* <Bloom luminanceThreshold={1} mipmapBlur luminanceSmoothing={0.025} levels={6} intensity={2} /> */}
-      {/* <DepthOfField target={new Vector3(0, 0, 13)} focalLength={0.3} bokehScale={15} height={700} />
-      </EffectComposer> */}
       <Model orbitControlState={orbitControlState} />
     </>
   );

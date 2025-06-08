@@ -4,11 +4,12 @@ export function Loadpin() {
   const isLoading = useIndexStore(select => select.isLoading);
   return (
     <>
-      {isLoading && (
+      {/* {isLoading && (
         <div className="gifContainer">
           <img src="/gif/34-PM-unscreen-1736858072306.gif" style={{ width: "250px" }} />
         </div>
       )}
+        */}
     </>
   )
 }

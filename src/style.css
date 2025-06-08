@@ -12,7 +12,10 @@
   font-family: TSdeniz;
   src: url("../public/font/font5.ttf");
 }
-
+body {
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
 html,
 body,
 canvas {
@@ -198,21 +201,10 @@ h2 {
   white-space: pre-wrap !important;
 }
 
-#fullscreenIcon {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  color: rgb(0, 250, 167);
-  text-shadow: 1px 1px 2px #000000;
-  cursor: pointer;
-  font-size: 32px;
-  z-index: 1000;
-}
-
 @media screen and (orientation: portrait) {
   body {
-    transform-origin: top left;
-    transform: rotate(90deg) translateY(-100%);
+    /*transform-origin: top left;
+    transform: rotate(90deg) translateY(-100%);*/
     width: 100vh !important;
     height: 100vw !important;
     margin: 0;
@@ -238,4 +230,8 @@ h2 {
     height: 20vh;
     width: 40vh;
   }
+}
+.toolbar, .navbar {
+  position: fixed !important;
+  min-height: 44px;
 }

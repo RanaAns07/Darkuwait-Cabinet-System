@@ -12,50 +12,11 @@ import ChatBot from "react-chatbotify";
 import LanguageSelection from "./pages/ConfigPanel/LanguageSelection";
 import Tour from "./pages/ConfigPanel/Joyride";
 import { Loader } from "./threejs_components/loader/Loader";
+import { isIOS, isSafari } from 'react-device-detect';
 function Root({ isInitialLoading }: any) {
   const [isSelectedLan, setIsSelectedLan] = useState(false);
   const CABINET_ITEMS = useIndexStore((select: any) => select.CABINET_ITEMS);
-
-  // const chatSteps = [
-  //   {
-  //     id: '0',
-  //     message: 'Hey Geek!',
-
-  //     // This calls the next id
-  //     // i.e. id 1 in this case
-  //     trigger: '1',
-  //   }, {
-  //     id: '1',
-
-  //     // This message appears in
-  //     // the bot chat bubble
-  //     message: 'Please write your username',
-  //     trigger: '2'
-  //   }, {
-  //     id: '2',
-
-  //     // Here we want the user
-  //     // to enter input
-  //     user: true,
-  //     trigger: '3',
-  //   }, {
-  //     id: '3',
-  //     message: " hi {previousValue}, how can I help you?",
-  //     trigger: 4
-  //   }, {
-  //     id: '4',
-  //     options: [
-
-  //       // When we need to show a number of
-  //       // options to choose we create alist
-  //       // like this
-  //       { value: 1, label: 'View Courses' },
-  //       { value: 2, label: 'Read Articles' },
-
-  //     ],
-  //     end: true
-  //   }
-  // ];
+  
   const settings = {
     header: {
       title: "Welcome to the DAR System"
@@ -68,13 +29,22 @@ function Root({ isInitialLoading }: any) {
       text: "Come here for a clue!😊"
     },
     chatButton: {
-      icon: "/image/icon/chatbot.png"
+      icon: "/image/icon/whatsapp.png"
     },
-    botBubble: { simStream: true }
+    botBubble: { simulateStream: true }
   };
 
   const styles = {
-    chatButtonStyle: { background: "#ffffff00" }
+    chatButtonStyle: { 
+      background: "#ffffff00",
+      boxShadow: "none",
+      width: "50px",
+      height: "50px"
+    },
+    chatIconStyle: {
+      width: "50px",
+      height: "50px"
+    }
   };
   const [form, setForm]: any = useState({});
   const formStyle = {
@@ -162,18 +132,24 @@ function Root({ isInitialLoading }: any) {
           <LanguageSelection isSelectedLan={isSelectedLan} setIsSelectedLan={setIsSelectedLan} />
           <Tour isSelectedLan={isSelectedLan} setIsSelectionLan={setIsSelectedLan} />
           <ConfigPanel />
-          <div style={{ position: "absolute", right: "0%", bottom: "0%" }}>
+          <div className="chatbot" style={{ position: "absolute", right: "0%", bottom: "0%" }}>
             <ChatBot flow={flow} themes={themes} settings={settings} styles={styles} />
           </div>
-          <Canvas flat dpr={[1, 1.5]}>
-            <Preload all />
-            <Environment
-              files="./hdr/evening_road_01_puresky_4k.hdr"
-              blur={0}
-              background
-              backgroundIntensity={0.5}
-              environmentIntensity={0.5}
-            />
+          <Canvas
+            flat
+            dpr={[1, isIOS ? 1 : 1.5]}
+            gl={{
+              powerPreference: 'high-performance',
+              alpha: true,
+              antialias: true,
+              preserveDrawingBuffer: false,
+              premultipliedAlpha: false,
+            }}
+            onCreated={({ gl }) => {
+              gl.setClearColor('#ffffff', 0);
+            }}
+          >
+            {/* {!isIOS && <Preload all />} {/* Optional: iOS no Preload */}
             <Selection>
               <Scene />
             </Selection>
@@ -182,16 +158,5 @@ function Root({ isInitialLoading }: any) {
     </>
   );
 }
-
-// function Effects() {
-//   const { size } = useThree()
-//   return (
-//     <EffectComposer stencilBuffer enableNormalPass={false} autoClear={false} multisampling={4}>
-//       <N8AO halfRes aoSamples={5} aoRadius={0.4} distanceFalloff={0.75} intensity={0.8} />
-//       <TiltShift2 samples={3} blur={0.01} />
-//       {/* <ToneMapping /> */}
-//     </EffectComposer>
-//   )
-// }
 
 export default Root;

@@ -1,303 +1,178 @@
 import React, { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { Environment, Preload, useGLTF, useProgress, useTexture } from "@react-three/drei";
-// import { EffectComposer, N8AO, Outline, Selection, TiltShift2, ToneMapping } from "@react-three/postprocessing";
 import { materialConfig } from "./config/cabinetConfig";
 import Root from "./Root";
-// import { isMobile, isTablet, isDesktop, isBrowser } from 'react-device-detect';
 import { useIndexStore } from "./store/indexSlice";
 import { getAllDesignModels } from "./api/modelApi"
 import { Loader } from "./threejs_components/loader/Loader";
+import OrientationLock from "./components/OrientationLock"; 
+import AuthModal from "./components/AuthModal";
+import AccountPanel from "./components/AccountPanel";
+import { getUserData } from "./helpers/jwtHelper";
+import Terms from "./components/Terms";
+import "./components/Login.css";
+import "./components/Terms.css";
+import { useModelStore } from "./store/modelSlice";
+
 let flag = false;
-const CACHE_KEY = 'resources-loaded-v1'; // Version your cache
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
 function App() {
-  console.log("-----------------  App  --------------");
+  // Authentication state
+  const [user, setUser] = useState<any>(null);
+  const [isAuthChecking, setIsAuthChecking] = useState<boolean>(true);
+  const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
+  const [showAccountPanel, setShowAccountPanel] = useState<boolean>(false);
+  const [pendingPayment, setPendingPayment] = useState<boolean>(false);
 
-  // const [isClickedFullScreenBtn, setIsClickedFullScreenBtn]: any = useState(null);
+  // Redirect to website function
+  const handleRedirectToWebsite = () => {
+    window.location.href = 'https://dar-kuwait.com';
+  };
 
-  // window.addEventListener("load", () => {
-  //   var doc: any = window.document;
-  //   var docEl: any = doc.documentElement;
-  //   var requestFullScreen =
-  //     docEl.requestFullscreen ||
-  //     docEl.mozRequestFullScreen ||
-  //     docEl.webkitRequestFullScreen ||
-  //     docEl.msRequestFullscreen;
-  //   var cancelFullScreen =
-  //     doc.exitFullscreen ||
-  //     doc.mozCancelFullScreen ||
-  //     doc.webkitExitFullscreen ||
-  //     doc.msExitFullscreen;
-  //   if (
-  //     !doc.fullscreenElement &&
-  //     !doc.mozFullScreenElement &&
-  //     !doc.webkitFullscreenElement &&
-  //     !doc.msFullscreenElement
-  //   ) {
-  //     requestFullScreen.call(docEl);
-  //   } else {
-  //     cancelFullScreen.call(doc);
-  //   }
-  // })
+  // Handler wenn Payment Auth braucht
+  const handlePaymentAuthRequired = () => {
+    const backupData = {
+      models: useModelStore.getState().droppedModel,
+      placed: useIndexStore.getState().placedModels
+    };
+    
+    // ✅ DEBUG
+    console.log("🔄 BACKUP wird erstellt:", backupData);
+    console.log("📦 Models Count:", backupData.models?.length);
+    
+    sessionStorage.setItem('paymentBackup', JSON.stringify(backupData));
+    
+    setPendingPayment(true);
+    setShowAuthModal(true);
+  };
 
-  // var doc: any = window.document;
-  // var docEl: any = doc.documentElement;
-  // var requestFullScreen =
-  //   docEl.requestFullscreen ||
-  //   docEl.mozRequestFullScreen ||
-  //   docEl.webkitRequestFullScreen ||
-  //   docEl.msRequestFullscreen;
-  // var cancelFullScreen =
-  //   doc.exitFullscreen ||
-  //   doc.mozCancelFullScreen ||
-  //   doc.webkitExitFullscreen ||
-  //   doc.msExitFullscreen;
-  // useEffect(() => {
-  //   if (isClickedFullScreenBtn === true
-  //     // !doc.fullscreenElement &&
-  //     // !doc.mozFullScreenElement &&
-  //     // !doc.webkitFullscreenElement &&
-  //     // !doc.msFullscreenElement
-  //   ) {
-  //     console.log("true");
-  //     requestFullScreen.call(docEl);
-  //   } else if (isClickedFullScreenBtn === false) {
-  //     console.log("false");
-  //     cancelFullScreen.call(doc);
-  //   }
-  // }, [isClickedFullScreenBtn])
+  // Person-Icon Click Handler
+  const handlePersonIconClick = () => {
+    if (user) {
+      setShowAccountPanel(true);
+    } else {
+      setShowAuthModal(true);
+    }
+  };
 
+  // Login Success Handler
+  const handleLoginSuccess = (userData: any) => {
+    setUser(userData);
+    setShowAuthModal(false);
+    
+    if (pendingPayment) {
+      setPendingPayment(false);
+      
+      const backup = sessionStorage.getItem('paymentBackup');
+      
+      // ✅ DEBUG
+      console.log("🔍 BACKUP gefunden:", !!backup);
+      console.log("📦 BACKUP Inhalt:", backup);
+      
+      if (backup) {
+        const data = JSON.parse(backup);
+        
+        console.log("🔄 RESTORE wird ausgeführt:", data);
+        console.log("📦 Models beim Restore:", data.models?.length);
+        
+        const setDroppedModel = useModelStore.getState().setDroppedModel;
+        const setPlacedModels = useIndexStore.getState().setPlacedModels;
+        
+        setDroppedModel(data.models);
+        setPlacedModels(data.placed);
+        
+        // ✅ Nach Restore prüfen
+        setTimeout(() => {
+          const currentModels = useModelStore.getState().droppedModel;
+          console.log("✅ Models nach Restore:", currentModels?.length);
+        }, 100);
+        
+        sessionStorage.removeItem('paymentBackup');
+      }
+      
+      setTimeout(() => {
+        const event = new CustomEvent('retryPayment');
+        window.dispatchEvent(event);
+      }, 100);
+    }
+  };
 
-  // const toggleFullscreen = () => {
-  //   if (!document.fullscreenElement) {
-  //     if (document.documentElement.requestFullscreen) {
-  //       document.documentElement.requestFullscreen();
-  //     } else if ((document.documentElement as any).mozRequestFullScreen) {
-  //       (document.documentElement as any).mozRequestFullScreen();
-  //     } else if ((document.documentElement as any).webkitRequestFullscreen) {
-  //       (document.documentElement as any).webkitRequestFullscreen();
-  //     } else if ((document.documentElement as any).msRequestFullscreen) {
-  //       (document.documentElement as any).msRequestFullscreen();
-  //     }
-  //   } else {
-  //     if (document.exitFullscreen) {
-  //       document.exitFullscreen();
-  //     } else if ((document as any).mozCancelFullScreen) {
-  //       (document as any).mozCancelFullScreen();
-  //     } else if ((document as any).webkitExitFullscreen) {
-  //       (document as any).webkitExitFullscreen();
-  //     } else if ((document as any).msExitFullscreen) {
-  //       (document as any).msExitFullscreen();
-  //     }
-  //   }
-  // };
+  // Logout Handler
+  const handleLogout = () => {
+    document.cookie = "jwt=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    setUser(null);
+    setShowAccountPanel(false);
+  };
 
+  useEffect(() => {
+    const checkAuth = () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlUserId = urlParams.get('userid');
+      
+      const userData = getUserData();
+      
+      if (userData) {
+        const token = document.cookie
+          .split("; ")
+          .find(row => row.startsWith("jwt="))
+          ?.split("=")[1];
+        
+        if (!urlUserId || urlUserId !== userData.sub) {
+          window.location.href = window.location.pathname + "?userid=" + userData.sub;
+          return;
+        }
+        
+        setUser({
+          token,
+          userId: userData.sub,
+          name: (userData as any).name || (userData as any).userName || userData.sub
+        });
+      } else if (urlUserId) {
+        window.location.href = window.location.pathname;
+        return;
+      }
+      
+      setIsAuthChecking(false);
+    };
+
+    checkAuth();
+  }, []);
+
+  // PWA stuff
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
-    // Check if already installed
     if (window.matchMedia('(display-mode: standalone)').matches) {
       setIsInstalled(true);
     }
 
-    // Listen for the beforeinstallprompt event
     window.addEventListener('beforeinstallprompt', (e: any) => {
-      // Prevent Chrome 67 and earlier from automatically showing the prompt
       e.preventDefault();
-      // Stash the event so it can be triggered later
       setDeferredPrompt(e);
     });
 
-    // Listen for successful install
     window.addEventListener('appinstalled', () => {
       setIsInstalled(true);
       setDeferredPrompt(null);
     });
   }, []);
 
-  // const handleFullscreenToggle = async () => {
-  //   if (!isInstalled && deferredPrompt) {
-  //     // Show install prompt
-  //     try {
-  //       // Show the prompt
-  //       const result = await (deferredPrompt as any).prompt();
-  //       console.log('Install prompt result:', result);
-  //       // Reset the deferred prompt variable
-  //       setDeferredPrompt(null);
-  //     } catch (error) {
-  //       console.error('Error showing install prompt:', error);
-  //       alert('To use fullscreen, please add this app to your home screen');
-  //     }
-  //   } else if (!isInstalled) {
-  //     alert('To use fullscreen, please add this app to your home screen');
-  //   }
-  // };
-
   const setCABINET_ITEMS = useIndexStore((select: any) => select.setCABINET_ITEMS);
   const setMATERIAL_ITEMS = useIndexStore((select: any) => select.setMATERIAL_ITEMS);
   const [isInitialLoading, setIsInitialLoading] = useState(false);
 
-  // async function preloadGltf(modelUrl: any) {
-  //   return new Promise<void>((resolve) => {
-  //     console.log("model preloading start");
-  //     useGLTF.preload(modelUrl);
-  //   });
-  // }
-  const BATCH_SIZE = 3;
-
-  const preloadInBatches = async (items: any[], preloadFunction: Function) => {
-    for (let i = 0; i < items.length; i += BATCH_SIZE) {
-      const batch = items.slice(i, i + BATCH_SIZE);
-      await Promise.all(batch.map(item => preloadFunction(item)));
-    }
-  };
-
-  const preloadImage = (src: string) => new Promise((resolve, reject) => {
-    console.log("image preloading start");
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    // Force cache
-    img.crossOrigin = 'anonymous';
-    img.src = src;
-  });
-
-  const preloadGLTF = (url: string) => {
-    return new Promise((resolve, reject) => {
-      try {
-        useGLTF.preload(url);
-        console.log(`Model loaded: ${url}`);
-        resolve(true);
-      } catch (error) {
-        reject(error);
-      }
-    });
-  };
-
-  const preloadTexture = (url: string) => {
-    return new Promise((resolve, reject) => {
-      try {
-        useTexture.preload(url);
-        console.log(`Texture loaded: ${url}`);
-        resolve(true);
-      } catch (error) {
-        reject(error);
-      }
-    });
-  };
-
-  // const cabinetConfig = async () => {
-  //   setIsInitialLoading(true);
-  //   try {
-  //     console.log("preload start!");
-  //     const isInitialLoad = !localStorage.getItem(CACHE_KEY);
-  //     const designModels = await getAllDesignModels();
-  //     const materialList = await materialConfig();
-  //     if (true) {
-  //       console.log('Initial load - preloading all resources...');
-  //       // Step 1: Preload GLTF models sequentially
-  //       // for (const item of designModels) {
-  //       //   // await new Promise<void>((resolve) => {
-  //       //   //   console.log(`Preloading model: ${item.modelUrl}`);
-  //       //   //   useGLTF.preload(item.modelUrl);
-  //       //   //   resolve(); // Resolve after triggering the preload
-  //       //   // });
-  //       //   await preloadGltf(item.modelUrl)
-  //       // }
-  //       await preloadInBatches(designModels, (item: any) => {
-  //         console.log(`Preloading models: ${item.modelUrl}`);
-  //         preloadGLTF(item.modelUrl);
-  //       });
-
-  //       // for (const item of designModels) {
-  //       //   await preloadImage(item.thumbnailSrc);
-  //       // }
-
-  //       await preloadInBatches(designModels, async (item: any) => {
-  //         console.log(`Preloading thumbnails: ${item.thumbnailSrc}`);
-  //         await preloadImage(item.thumbnailSrc);
-  //       });
-
-  //       // Step 3: Preload textures sequentially (without awaiting here)
-  //       // for (const element of materialList) {
-  //       //   for (const texture of element.textures) {
-  //       //     await new Promise<void>((resolve) => {
-  //       //       console.log(`Preloading texture: ${texture.textureSrc}`);
-  //       //       useTexture.preload(texture.textureSrc);
-  //       //       resolve(); // Resolve after triggering the preload
-  //       //     });
-  //       //   }
-  //       // }
-  //       for (const element of materialList) {
-  //         await preloadInBatches(element.textures, (texture: any) => {
-  //           console.log(`Preloading texture: ${texture.textureSrc}`);
-  //           preloadTexture(texture.textureSrc);
-  //         });
-  //       }
-
-  //       for (const element of materialList) {
-  //         // for (const texture of element.textures) {
-  //         //   await preloadImage(texture.textureSrc);
-  //         // }
-  //         await preloadInBatches(element.textures, async (texture: any) => {
-  //           console.log(`Preloading texture thumbnails: ${texture.textureSrc}`);
-  //           await preloadImage(texture.textureSrc);
-  //         });
-  //       }
-  //       localStorage.setItem(CACHE_KEY, 'true');
-  //     } else {
-  //       console.log('Resources already cached - using browser cache');
-  //     }
-
-  //     // Set state after all preloading is finished
-  //     await setMATERIAL_ITEMS(materialList);
-  //     await setCABINET_ITEMS(designModels);
-
-  //     // Optionally wait a bit before finishing
-  //     await new Promise(resolve => setTimeout(resolve, 1000));
-
-  //     return designModels;
-  //   } catch (error) {
-  //     console.error("Error in cabinetConfig:", error);
-  //   } finally {
-  //     setIsInitialLoading(false);
-  //   }
-  // };
-
   const cabinetConfig = async () => {
     setIsInitialLoading(true);
-    console.log("get in useeeffect");
     try {
       const designModels = await getAllDesignModels();
       const materialList = await materialConfig();
-      const preloadImage = (src: string) => new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        // Force cache
-        img.crossOrigin = 'anonymous';
-        img.src = src;
-      });
-      for (const item of designModels) {
-        await useGLTF.preload(item.modelUrl);
-      }
-      for (const item of designModels)
-        await preloadImage(item.thumbnailSrc)
-      for (const element of materialList) {
-        for (const texture of element.textures) {
-          await useTexture.preload(texture.textureSrc);
-        }
-      }
-      for (const element of materialList) {
-        for (const texture of element.textures) {
-          await preloadImage(texture.textureSrc)
-        }
-      }
-
-      await setMATERIAL_ITEMS(materialList);
-      await setCABINET_ITEMS(designModels);
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      setMATERIAL_ITEMS(materialList);
+      setCABINET_ITEMS(designModels);
+      
       return designModels;
     } catch (error) {
       console.error("Error in cabinetConfig:", error);
@@ -306,85 +181,99 @@ function App() {
     }
   };
 
-  // try {
-  //   const designModels = await getAllDesignModels();
-  //   const materialList = await materialConfig();
-
-  //   let loadedCount = 0;
-  //   const totalItems = designModels.length * 2 + // models and thumbnails
-  //     materialList.reduce((acc: any, element: any) => acc + element.textures.length, 0); // textures
-
-  //   const updateProgress = () => {
-  //     loadedCount++;
-  //     const progress = Math.round((loadedCount / totalItems) * 100);
-  //     // You can update your loading progress here
-  //     console.log(`Loading progress: ${progress}%`);
-  //   };
-
-  //   const preloadImage = (src: string) => {
-  //     return new Promise((resolve, reject) => {
-  //       const img = new Image();
-  //       img.onload = () => {
-  //         updateProgress();
-  //         resolve(img);
-  //       };
-  //       img.onerror = () => reject(new Error(`Failed to load image: ${src}`));
-  //       img.src = src;
-  //     });
-  //   };
-
-  //   const texturePromises = materialList.flatMap((element: any) =>
-  //     element.textures.map(async (texture: any) => {
-  //       await useTexture.preload(texture.textureSrc);
-  //       updateProgress();
-  //     })
-  //   );
-
-  //   const modelPromises = designModels.map(async (item: any) => {
-  //     await useGLTF.preload(item.modelUrl);
-  //     updateProgress();
-  //   });
-
-  //   const thumbnailPromises = designModels.map((item: any) =>
-  //     preloadImage(item.thumbnailSrc)
-  //   );
-
-  //   await Promise.all([
-  //     ...texturePromises,
-  //     ...modelPromises,
-  //     ...thumbnailPromises
-  //   ]);
-
-  //   await setMATERIAL_ITEMS(materialList);
-  //   await setCABINET_ITEMS(designModels);
-
-  //   await new Promise(resolve => setTimeout(resolve, 1000));
-  //   return designModels;
-  // } catch (error) {
-  //   console.error("Error in cabinetConfig:", error);
-  // } finally {
-  //   setIsInitialLoading(false);
-  // }
-  // }
+  // Lade Daten sofort
   useEffect(() => {
     if (flag === false) {
       flag = true;
       cabinetConfig();
     }
-  }, [])
+  }, []);
 
-  // const handleFullScreenBtn = () => {
-  //   if (isClickedFullScreenBtn === null) { setIsClickedFullScreenBtn(true); return; }
-  //   setIsClickedFullScreenBtn(!isClickedFullScreenBtn);
-  // }
+  // Event Listener für Payment Auth
+  useEffect(() => {
+    window.addEventListener('paymentAuthRequired', handlePaymentAuthRequired);
+    return () => {
+      window.removeEventListener('paymentAuthRequired', handlePaymentAuthRequired);
+    };
+  }, []);
+
+  // Loading Screen
+  if (isAuthChecking) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-100">
+        <div className="bg-white p-8 rounded-lg shadow-md">
+          <h2 className="text-xl font-semibold text-slate-700 mb-2">Loading...</h2>
+          <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
+            <div className="bg-[#286d7c] h-full w-1/2 animate-pulse"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <>
+    <BrowserRouter>
+      {/* Person-Icon oben rechts */}
+      <div style={{
+        position: 'fixed',
+        top: '20px',
+        right: '20px',
+        zIndex: 1000
+      }}>
+        <button 
+          onClick={handlePersonIconClick}
+          style={{
+            background: '#286d7c',
+            border: 'none',
+            borderRadius: '50%',
+            width: '50px',
+            height: '50px',
+            color: 'white',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 2px 10px rgba(0,0,0,0.2)'
+          }}
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+        </button>
+      </div>
 
-      {/* <div id="fullscreenIcon" onClick={handleFullscreenToggle}>&#x26F6;</div> */}
-      <Root isInitialLoading={isInitialLoading} />
-    </>
-  )
+      {/* AuthModal */}
+      {showAuthModal && (
+        <AuthModal 
+          onRedirect={handleRedirectToWebsite}
+          onClose={() => {
+            setShowAuthModal(false);
+            setPendingPayment(false);
+          }}
+          onLoginSuccess={handleLoginSuccess}
+          showPaymentMessage={pendingPayment}
+        />
+      )}
+
+      {/* Account Panel */}
+      {showAccountPanel && (
+        <AccountPanel 
+          user={user}
+          onClose={() => setShowAccountPanel(false)}
+          onLogout={handleLogout}
+        />
+      )}
+      
+      <Routes>
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/" element={
+          <OrientationLock>
+            <Root isInitialLoading={isInitialLoading} />
+          </OrientationLock>  
+        } />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
 export default App;

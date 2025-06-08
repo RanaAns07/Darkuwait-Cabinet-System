@@ -35,10 +35,17 @@ const Tour = ({ isSelectedLan, setIsSelectedLan }: any) => {
       disableBeacon: true,
     },
     {
-      target: '.left-sidebar-container',
+      target: '.icon-sidebar',
       placement: 'right',
       title: 'LEFT SIDEBAR PART',
       content: 'You can adjust cabient measurement (width, length, height) in here.',
+      disableBeacon: true,
+    },
+    {
+      target: '.icon-sidebar',
+      placement: 'right',
+      title: 'COLORS & MATERIALS',
+      content: 'Choose your color and materials. Browse through different categories and see how each selection affects the total price.',
       disableBeacon: true,
     },
     {
@@ -87,10 +94,17 @@ const Tour = ({ isSelectedLan, setIsSelectedLan }: any) => {
       disableBeacon: true,
     },
     {
-      target: '.left-sidebar-container',
+      target: '.icon-sidebar',
       placement: 'right',
       title: 'تعديل حجم الكبت',
       content: 'يمكنك ضبط قياس الكبت (العرض، الطول، الارتفاع) هنا.',
+      disableBeacon: true,
+    },
+    {
+      target: '.icon-sidebar',
+      placement: 'right',
+      title: 'الألوان والمواد',
+      content: 'اختر الألوان والمواد المفضلة لديك. تصفح الفئات المختلفة وشاهد كيف يؤثر كل اختيار على السعر الإجمالي.',
       disableBeacon: true,
     },
     {
@@ -128,17 +142,18 @@ const Tour = ({ isSelectedLan, setIsSelectedLan }: any) => {
         styles={{
           tooltip: {
             zIndex: 150,
+            backgroundColor: "rgba(255, 255, 255, 0.5)",
           },
           options: {
             zIndex: 120,
-            arrowColor: "#5caeab",
+            arrowColor: "rgba(255, 255, 255, 0.5)",
             backgroundColor: "#5caeab",
             overlayColor: "rgba(92, 174, 171, .3)",
             primaryColor: "#5caeab",
-            textColor: "#fff",
+            textColor: "#333",
           },
           buttonBack: {
-            color: "#fff",
+            color: "#333",
           },
           spotlight: {
             borderRadius: "20px",
@@ -148,9 +163,58 @@ const Tour = ({ isSelectedLan, setIsSelectedLan }: any) => {
           },
         }}
         callback={(data: any) => {
-          const { status } = data;
+          const { status, index, action, type } = data;
+
+          // Sidebar bei Start der Tour einblenden
+          if (index === 0 && (action === 'next' || type === 'tour:start')) {
+            const iconSidebar = document.querySelector('.icon-sidebar');
+            if (iconSidebar) {
+              iconSidebar.classList.add('visible');
+            }
+          }
+
+          // Size button hervorheben
+          if (index === 3) {
+            const sizeButton = document.querySelector('.icon-sidebar .size-button');
+            if (sizeButton) {
+              sizeButton.classList.add('tour-active');
+            }
+          } else {
+            const sizeButton = document.querySelector('.icon-sidebar .size-button');
+            if (sizeButton) {
+              sizeButton.classList.remove('tour-active');
+            }
+          }
+
+          // Color button hervorheben
+          if (index === 4) {
+            const colorButton = document.querySelector('.icon-sidebar .color-button');
+            if (colorButton) {
+              colorButton.classList.add('tour-active');
+            }
+          } else {
+            const colorButton = document.querySelector('.icon-sidebar .color-button');
+            if (colorButton) {
+              colorButton.classList.remove('tour-active');
+            }
+          }
+
           if (status === 'finished' || status === 'skipped') {
-            setRunTour(false); // stop the tour on finish or skip
+            setRunTour(false);
+            // Cleanup
+            const iconSidebar = document.querySelector('.icon-sidebar');
+            const sizeButton = document.querySelector('.icon-sidebar .size-button');
+            const colorButton = document.querySelector('.icon-sidebar .color-button');
+
+            if (iconSidebar) {
+              iconSidebar.classList.remove('visible');
+            }
+            if (sizeButton) {
+              sizeButton.classList.remove('tour-active');
+            }
+            if (colorButton) {
+              colorButton.classList.remove('tour-active');
+            }
           }
         }}
       />

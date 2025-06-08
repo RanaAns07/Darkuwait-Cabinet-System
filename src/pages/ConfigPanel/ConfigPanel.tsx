@@ -10,7 +10,8 @@ import { useConfiguratorStore } from "../../store/configuratorSlice";
 import { useIndexStore } from "../../store/indexSlice";
 
 const ConfigPanel = () => {
-  const [toggleBtn, setToggleBtn] = useState(false);
+  const toggleBtn = useConfiguratorStore((select) => select.toggleBtn);
+  const setToggleBtn = useConfiguratorStore((select) => select.setToggleBtn);
   const [isMobile, setIsMobile] = useState(false);
   const selectedMesh = useBottomBarStore((select: any) => select.selectedMesh);
   const clickOutline = useModelStore((select: any) => select.clickOutline);

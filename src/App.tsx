@@ -1,3 +1,5 @@
+// App.tsx - Nur die NEUEN/GEÄNDERTEN Teile
+
 import React, { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -11,6 +13,8 @@ import AuthModal from "./components/AuthModal";
 import AccountPanel from "./components/AccountPanel";
 import { getUserData } from "./helpers/jwtHelper";
 import Terms from "./components/Terms";
+// ✅ GEÄNDERT: Import von Tour statt Joyride
+import Tour from "./pages/ConfigPanel/Joyride";
 import "./components/Login.css";
 import "./components/Terms.css";
 import { useModelStore } from "./store/modelSlice";
@@ -19,26 +23,81 @@ let flag = false;
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 function App() {
-  // Authentication state
+  // ✅ NEU: Tour State hinzufügen
+  const [showTour, setShowTour] = useState(false);
+  const [tourStepStatus, setTourStepStatus] = useState({
+    cabinetSelected: false,
+    cabinetPlaced: false,
+    sizeAdjusted: false,
+    materialSelected: false
+  });
+  const [isSelectedLan, setIsSelectedLan] = useState(false);
+
+  // Existing authentication state (unverändert)
   const [user, setUser] = useState<any>(null);
   const [isAuthChecking, setIsAuthChecking] = useState<boolean>(true);
   const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
   const [showAccountPanel, setShowAccountPanel] = useState<boolean>(false);
   const [pendingPayment, setPendingPayment] = useState<boolean>(false);
 
-  // Redirect to website function
+  // ✅ NEU: Tour Event Listeners hinzufügen
+  useEffect(() => {
+    const handleCabinetSelected = () => {
+      console.log("🎯 App: Cabinet Selected Event");
+      setTourStepStatus(prev => ({ ...prev, cabinetSelected: true }));
+    };
+
+    const handleCabinetPlaced = () => {
+      console.log("🎯 App: Cabinet Placed Event");
+      setTourStepStatus(prev => ({ ...prev, cabinetPlaced: true }));
+    };
+
+    const handleSizeAdjusted = () => {
+      console.log("🎯 App: Size Adjusted Event");
+      setTourStepStatus(prev => ({ ...prev, sizeAdjusted: true }));
+    };
+
+    const handleMaterialSelected = () => {
+      console.log("🎯 App: Material Selected Event");
+      setTourStepStatus(prev => ({ ...prev, materialSelected: true }));
+    };
+
+    // Event Listeners hinzufügen
+    window.addEventListener('tour:cabinetSelected', handleCabinetSelected);
+    window.addEventListener('tour:cabinetPlaced', handleCabinetPlaced);
+    window.addEventListener('tour:sizeAdjusted', handleSizeAdjusted);
+    window.addEventListener('tour:materialSelected', handleMaterialSelected);
+
+    return () => {
+      window.removeEventListener('tour:cabinetSelected', handleCabinetSelected);
+      window.removeEventListener('tour:cabinetPlaced', handleCabinetPlaced);
+      window.removeEventListener('tour:sizeAdjusted', handleSizeAdjusted);
+      window.removeEventListener('tour:materialSelected', handleMaterialSelected);
+    };
+  }, []);
+
+  // ✅ NEU: Check für Language Selection
+  useEffect(() => {
+    const selectedLan = useIndexStore.getState().selectedLan;
+    if (selectedLan && selectedLan !== "undefined") {
+      setIsSelectedLan(true);
+    }
+  }, []);
+
+  // ALLE EXISTING FUNCTIONS BLEIBEN UNVERÄNDERT:
+  // handleRedirectToWebsite, handlePaymentAuthRequired, handlePersonIconClick, 
+  // handleLoginSuccess, handleLogout, etc.
+
   const handleRedirectToWebsite = () => {
     window.location.href = 'https://dar-kuwait.com';
   };
 
-  // Handler wenn Payment Auth braucht
   const handlePaymentAuthRequired = () => {
     const backupData = {
       models: useModelStore.getState().droppedModel,
       placed: useIndexStore.getState().placedModels
     };
     
-    // ✅ DEBUG
     console.log("🔄 BACKUP wird erstellt:", backupData);
     console.log("📦 Models Count:", backupData.models?.length);
     
@@ -48,7 +107,6 @@ function App() {
     setShowAuthModal(true);
   };
 
-  // Person-Icon Click Handler
   const handlePersonIconClick = () => {
     if (user) {
       setShowAccountPanel(true);
@@ -57,7 +115,6 @@ function App() {
     }
   };
 
-  // Login Success Handler
   const handleLoginSuccess = (userData: any) => {
     setUser(userData);
     setShowAuthModal(false);
@@ -67,7 +124,6 @@ function App() {
       
       const backup = sessionStorage.getItem('paymentBackup');
       
-      // ✅ DEBUG
       console.log("🔍 BACKUP gefunden:", !!backup);
       console.log("📦 BACKUP Inhalt:", backup);
       
@@ -83,7 +139,6 @@ function App() {
         setDroppedModel(data.models);
         setPlacedModels(data.placed);
         
-        // ✅ Nach Restore prüfen
         setTimeout(() => {
           const currentModels = useModelStore.getState().droppedModel;
           console.log("✅ Models nach Restore:", currentModels?.length);
@@ -99,13 +154,13 @@ function App() {
     }
   };
 
-  // Logout Handler
   const handleLogout = () => {
     document.cookie = "jwt=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
     setUser(null);
     setShowAccountPanel(false);
   };
 
+  // ALLE EXISTING useEffects BLEIBEN UNVERÄNDERT:
   useEffect(() => {
     const checkAuth = () => {
       const urlParams = new URLSearchParams(window.location.search);
@@ -140,7 +195,7 @@ function App() {
     checkAuth();
   }, []);
 
-  // PWA stuff
+  // PWA stuff (unverändert)
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(false);
 
@@ -160,6 +215,7 @@ function App() {
     });
   }, []);
 
+  // Cabinet config (unverändert)
   const setCABINET_ITEMS = useIndexStore((select: any) => select.setCABINET_ITEMS);
   const setMATERIAL_ITEMS = useIndexStore((select: any) => select.setMATERIAL_ITEMS);
   const [isInitialLoading, setIsInitialLoading] = useState(false);
@@ -181,7 +237,6 @@ function App() {
     }
   };
 
-  // Lade Daten sofort
   useEffect(() => {
     if (flag === false) {
       flag = true;
@@ -189,7 +244,6 @@ function App() {
     }
   }, []);
 
-  // Event Listener für Payment Auth
   useEffect(() => {
     window.addEventListener('paymentAuthRequired', handlePaymentAuthRequired);
     return () => {
@@ -197,7 +251,7 @@ function App() {
     };
   }, []);
 
-  // Loading Screen
+  // Loading Screen (unverändert)
   if (isAuthChecking) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-100">
@@ -213,7 +267,7 @@ function App() {
 
   return (
     <BrowserRouter>
-      {/* Person-Icon oben rechts */}
+      {/* Person-Icon oben rechts (unverändert) */}
       <div style={{
         position: 'fixed',
         top: '20px',
@@ -242,7 +296,7 @@ function App() {
         </button>
       </div>
 
-      {/* AuthModal */}
+      {/* AuthModal (unverändert) */}
       {showAuthModal && (
         <AuthModal 
           onRedirect={handleRedirectToWebsite}
@@ -255,7 +309,7 @@ function App() {
         />
       )}
 
-      {/* Account Panel */}
+      {/* Account Panel (unverändert) */}
       {showAccountPanel && (
         <AccountPanel 
           user={user}
@@ -263,6 +317,14 @@ function App() {
           onLogout={handleLogout}
         />
       )}
+
+      {/* ✅ GEÄNDERT: Tour Component mit Props */}
+      {/* 
+      <Tour 
+        isSelectedLan={isSelectedLan}
+        setIsSelectedLan={setIsSelectedLan}
+      />
+      */}
       
       <Routes>
         <Route path="/terms" element={<Terms />} />

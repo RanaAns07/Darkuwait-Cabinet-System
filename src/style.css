@@ -169,6 +169,24 @@ h2 {
   opacity: 0.7;
 }
 
+.dragReadyTag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  transform: translate3d(-50%, -120%, 0);
+  background: #000;
+  color: #fff;
+  border-radius: 3px;
+  opacity: 0.9;
+  z-index: 99;
+}
+
+.moveIcon {
+  color: #fff;
+}
+
+
 .rcb-bot-avatar {
   border-radius: 50%;
 }

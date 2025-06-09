@@ -1,8 +1,10 @@
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import ConfigPanel from "./pages/ConfigPanel/ConfigPanel";
 import Scene from "./threejs_components";
 import { Canvas, useThree } from "@react-three/fiber";
+import { xrStore } from "./ARViewer";
+import { XR, type XRState } from "@react-three/xr";
 import { Environment, Preload, useGLTF, useProgress, useTexture } from "@react-three/drei";
 import { EffectComposer, N8AO, Outline, Selection, TiltShift2, ToneMapping } from "@react-three/postprocessing";
 
@@ -15,7 +17,22 @@ import { Loader } from "./threejs_components/loader/Loader";
 import { isIOS, isSafari } from 'react-device-detect';
 function Root({ isInitialLoading }: any) {
   const [isSelectedLan, setIsSelectedLan] = useState(false);
+  const [isAR, setIsAR] = useState(false);
   const CABINET_ITEMS = useIndexStore((select: any) => select.CABINET_ITEMS);
+  const setIsOrbitState = useIndexStore((select: any) => select.setIsOrbitState);
+
+  // Keep local AR state in sync with the XR session.
+  useEffect(() => {
+    const unsub = xrStore.subscribe(
+      (state: XRState) => state.session,
+      (session: XRSession | null) => {
+        const active = session != null;
+        setIsAR(active);
+        setIsOrbitState(!active);
+      }
+    );
+    return unsub;
+  }, [setIsOrbitState]);
   
   const settings = {
     header: {
@@ -35,7 +52,7 @@ function Root({ isInitialLoading }: any) {
   };
 
   const styles = {
-    chatButtonStyle: { 
+    chatButtonStyle: {
       background: "#ffffff00",
       boxShadow: "none",
       width: "50px",
@@ -45,6 +62,12 @@ function Root({ isInitialLoading }: any) {
       width: "50px",
       height: "50px"
     }
+  };
+  const startAR = () => {
+    xrStore.enterAR().catch(console.error);
+  };
+  const exitAR = () => {
+    xrStore.getState().session?.end();
   };
   const [form, setForm]: any = useState({});
   const formStyle = {
@@ -126,12 +149,18 @@ function Root({ isInitialLoading }: any) {
   return (
     <>
       <Loader isInitialLoading={isInitialLoading} />
-      {CABINET_ITEMS?.length > 0 &&
+      {CABINET_ITEMS?.length > 0 && (
         <>
           <Loadpin />
           <LanguageSelection isSelectedLan={isSelectedLan} setIsSelectedLan={setIsSelectedLan} />
           <Tour isSelectedLan={isSelectedLan} setIsSelectionLan={setIsSelectedLan} />
           <ConfigPanel />
+          <button
+            onClick={() => { isAR ? exitAR() : startAR(); }}
+            style={{ position: "absolute", top: "20px", left: "20px", zIndex: 1000 }}
+          >
+            {isAR ? "Exit AR" : "Enter AR"}
+          </button>
           <div className="chatbot" style={{ position: "absolute", right: "0%", bottom: "0%" }}>
             <ChatBot flow={flow} themes={themes} settings={settings} styles={styles} />
           </div>
@@ -149,12 +178,15 @@ function Root({ isInitialLoading }: any) {
               gl.setClearColor('#ffffff', 0);
             }}
           >
-            {/* {!isIOS && <Preload all />} {/* Optional: iOS no Preload */}
-            <Selection>
-              <Scene />
-            </Selection>
+            {/* Preload disabled for iOS */}
+            <XR store={xrStore}>
+              <Selection>
+                <Scene />
+              </Selection>
+            </XR>
           </Canvas>
-        </>}
+        </>
+      )}
     </>
   );
 }

@@ -185,7 +185,11 @@ export function Configurator() {
       setIsLoading(false);
     }
   };
-
+  const triggerTourEvent = (eventName: string) => {
+    console.log(`🎯 Triggering tour event: ${eventName}`);
+    const event = new CustomEvent(eventName);
+    window.dispatchEvent(event);
+  };
   const fetchPaymentDetail = async (paymentPayload: any) => {
     setIsLoading(true);
     try {
@@ -578,11 +582,63 @@ export function Configurator() {
     let temp: string = component;
     const count = Number(CABINET_ITEMS.find((ele: any) => ele.id == seletedModel?.id)?.childObjInfo?.[temp]);
     if (!count) return;
+    
     setClickedComponent(temp);
     setSelectedMesh(temp);
     setPrice({ name: seletedModel.id, uuid: seletedModel.uuid, component: temp, count: count });
     setSelectedMaterial("");
+
+    // ✅ NEU: Tour Event für Komponenten-Auswahl (Vorbereitung für Material)
+    console.log(`🎯 Component selected: ${component}`);
   };
+
+  const handleMaterialSelection = (texture: any, materialType: string, category: string) => {
+    console.log(`🎯 Material being selected:`, { texture: texture.name, materialType, category });
+    
+    // UI aktualisieren
+    setSelectedMaterial(texture.textureSrc);
+
+    // Kopie der Modelle erstellen
+    const updatedModels = placedModels.map((item: any) => {
+      if (item.uuid === price.uuid) {
+        // Materials-Objekt initialisieren falls es nicht existiert
+        if (!item.materials) item.materials = {};
+
+        // Material für die aktuelle Komponente aktualisieren
+        item.materials[price.component] = {
+          name: texture.name || `${materialKind || 'Default'} Material`,
+          url: texture.textureSrc,
+          category: category
+        };
+
+        console.log("💾 Material gespeichert für:", item.id, price.component);
+
+        // Komponenten-Flag setzen
+        if (!item.components) item.components = {};
+        item.components[price.component] = 1;
+      }
+      return item;
+    });
+
+    // State aktualisieren
+    setPlacedModels([...updatedModels]);
+
+    // Preis-Berechnung aktualisieren
+    setPrice({ ...price, material: materialType });
+    setIsSelectedMaterial(true);
+    setFlagTexture(true);
+
+    // ✅ NEU: Tour Event für Material-Auswahl
+    triggerTourEvent('tour:materialSelected');
+  };
+
+  // ✅ NEU: useEffect für Cabinet Placement überwachen
+  useEffect(() => {
+    if (droppedModel.length > 0) {
+      console.log(`🎯 Cabinet placed! Total cabinets: ${droppedModel.length}`);
+      triggerTourEvent('tour:cabinetPlaced');
+    }
+  }, [droppedModel.length]);
 
   const handleNavigation = (direction: number) => {
     const newIndex = (currentIndex + direction + images.length) % images.length;
@@ -808,9 +864,13 @@ export function Configurator() {
       setActivePanel(null);
       setClickedComponent("");
       setSelectedMesh("");
-
     } else {
       setActivePanel(panelName);
+      
+      // ✅ NEU: Tour Event für Size-Anpassung
+      if (panelName === 'size') {
+        triggerTourEvent('tour:sizeAdjusted');
+      }
     }
   };
 

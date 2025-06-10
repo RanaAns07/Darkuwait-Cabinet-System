@@ -59,15 +59,19 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     };
   };
 
-  // ✅ KORRIGIERTE Wall-Utility-Funktionen - Rücken ENTGEGEN der Wand
+  // Utility: return rotation so the object's front faces into the room
   const getWallRotation = (wallType: 'front' | 'back' | 'left' | 'right') => {
     const rotations = {
-      'front': 0,              // 0° - Rücken entgegen Front-Wand (schaut zur Front-Wand)
-      'back': Math.PI,         // 180° - Rücken entgegen Back-Wand (schaut zur Back-Wand)
-      'left': -Math.PI / 2,    // -90° - Rücken entgegen linker Wand (schaut zur linken Wand)
-      'right': Math.PI / 2     // 90° - Rücken entgegen rechter Wand (schaut zur rechten Wand)
+      // Face away from the wall so the product fronts are visible
+      front: 0,            // front wall -> look toward room
+      back: Math.PI,       // back wall -> look toward room
+      left: Math.PI / 2,   // left wall -> look toward room
+      right: -Math.PI / 2  // right wall -> look toward room
     };
-    return new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rotations[wallType]);
+    return new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(0, 1, 0),
+      rotations[wallType]
+    );
   };
 
   const determineWallFromPosition = (position: THREE.Vector3): 'front' | 'back' | 'left' | 'right' => {
@@ -264,11 +268,9 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     };
   }, []);
 
-  // KRITISCH: Kamera sperren wenn Objekt ausgewählt
+  // Unlock the camera when this object is deselected
   useEffect(() => {
-    if (selectedID === id) {
-      lockCamera("Object selected - camera locked for interaction");
-    } else if (cameraLockActive.current) {
+    if (selectedID !== id && cameraLockActive.current) {
       unlockCamera("Object deselected - releasing camera");
     }
   }, [selectedID, id]);
@@ -300,9 +302,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     setSelectedModelID(modelIndex);
     setSelectedID(selectedID ? null : id);
     
-    if (selectedID !== id) {
-      lockCamera("Object clicked - camera locked immediately");
-    }
+    // Selecting an object should not lock the camera
   };
 
   const [currentSnapState, setCurrentSnapState] = useState<{
@@ -445,7 +445,13 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     if (Math.abs(cameraDirection.y) > 0.7) {
       dragPlane.current.set(new THREE.Vector3(0, 1, 0), -pos.y);
     } else {
-      dragPlane.current.set(new THREE.Vector3(0, 0, 1), -pos.z);
+      if (currentWallType === 'left' || currentWallType === 'right') {
+        // For side walls allow movement along the wall (Z axis) by fixing X
+        dragPlane.current.set(new THREE.Vector3(1, 0, 0), -pos.x);
+      } else {
+        // Front/back walls use the default Z-normal plane
+        dragPlane.current.set(new THREE.Vector3(0, 0, 1), -pos.z);
+      }
     }
 
     e.ray.intersectPlane(dragPlane.current, dragIntersect.current);
@@ -538,7 +544,12 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
           setIsSnapping(true);
           setSnapPoint(new THREE.Vector3().copy(snap.position));
           setSnapType(snap.snapType);
-          setCurrentWallTypeSnap(snap.snapType.startsWith("wall-") ? snap.snapType.split("-")[1] : null);
+          const newWallType = snap.snapType.startsWith("wall-") ? snap.snapType.split("-")[1] : null;
+          setCurrentWallTypeSnap(newWallType);
+          if (newWallType && newWallType !== currentWallType) {
+            setCurrentWallType(newWallType as 'front' | 'back' | 'left' | 'right');
+            unlockCamera("Wall type changed");
+          }
           setSnapTargetId(snap.targetId ?? null);
           
           if (snap.targetId) {
@@ -678,9 +689,8 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
       
       dragVelocity.current.set(0, 0, 0);
       
-      if (selectedID !== id) {
-        unlockCamera("Interaction completed - object deselected");
-      }
+      // Allow camera movement again after interaction ends
+      unlockCamera("Interaction completed");
     }, 200);
 
     if (e && e.target?.releasePointerCapture) {
@@ -809,25 +819,6 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
             </Html>
           )}
         </>
-      )}
-
-      {/* ✅ NEUER Wall-Debug-Indikator (optional, für Development) */}
-      {selectedID === id && (
-        <Html
-          position={[0, 2.2, 0]}
-          center
-        >
-          <div style={{
-            background: 'rgba(0,0,0,0.7)',
-            color: 'white',
-            padding: '4px 8px',
-            borderRadius: '6px',
-            fontSize: '12px',
-            pointerEvents: 'none'
-          }}>
-            Wall: {currentWallType} | Steps: {rotationSteps}
-          </div>
-        </Html>
       )}
 
       <Select enabled={props.clickOutline[modelIndex]}>

@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useIndexStore } from "../../store/indexSlice";
-import CustomTour from "../../components/CustomTour";
 import "./LanguageSelection.css";
 
 const Tour = ({ isSelectedLan, setIsSelectedLan }: any) => {

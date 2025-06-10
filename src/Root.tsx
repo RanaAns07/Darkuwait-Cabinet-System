@@ -5,6 +5,7 @@ import Scene from "./threejs_components";
 import { Canvas, useThree } from "@react-three/fiber";
 import { xrStore } from "./ARViewer";
 import { XR, type XRState } from "@react-three/xr";
+import IntroPopup from "./components/IntroPopup";
 import { Environment, Preload, useGLTF, useProgress, useTexture } from "@react-three/drei";
 import { EffectComposer, N8AO, Outline, Selection, TiltShift2, ToneMapping } from "@react-three/postprocessing";
 
@@ -18,6 +19,7 @@ import { isIOS, isSafari } from 'react-device-detect';
 function Root({ isInitialLoading }: any) {
   const [isSelectedLan, setIsSelectedLan] = useState(false);
   const [isAR, setIsAR] = useState(false);
+  const [showIntro, setShowIntro] = useState(false);
   const CABINET_ITEMS = useIndexStore((select: any) => select.CABINET_ITEMS);
   const setIsOrbitState = useIndexStore((select: any) => select.setIsOrbitState);
 
@@ -34,6 +36,15 @@ function Root({ isInitialLoading }: any) {
     return unsub;
   }, [setIsOrbitState]);
   
+    useEffect(() => {
+    if (isSelectedLan) {
+      const seen = localStorage.getItem('dar-intro-shown');
+      if (!seen) {
+        setTimeout(() => setShowIntro(true), 500);
+      }
+    }
+  }, [isSelectedLan]);
+
   const settings = {
     header: {
       title: "Welcome to the DAR System"
@@ -68,6 +79,10 @@ function Root({ isInitialLoading }: any) {
   };
   const exitAR = () => {
     xrStore.getState().session?.end();
+  };
+  const handleIntroClose = () => {
+    localStorage.setItem('dar-intro-shown', 'true');
+    setShowIntro(false);
   };
   const [form, setForm]: any = useState({});
   const formStyle = {
@@ -153,14 +168,14 @@ function Root({ isInitialLoading }: any) {
         <>
           <Loadpin />
           <LanguageSelection isSelectedLan={isSelectedLan} setIsSelectedLan={setIsSelectedLan} />
+          {showIntro && (
+            <IntroPopup 
+              onClose={handleIntroClose} 
+              highlightSelector=".toggleBtn.keybind" 
+            />
+          )}
           <Tour isSelectedLan={isSelectedLan} setIsSelectionLan={setIsSelectedLan} />
           <ConfigPanel />
-          <button
-            onClick={() => { isAR ? exitAR() : startAR(); }}
-            style={{ position: "absolute", top: "20px", left: "20px", zIndex: 1000 }}
-          >
-            {isAR ? "Exit AR" : "Enter AR"}
-          </button>
           <div className="chatbot" style={{ position: "absolute", right: "0%", bottom: "0%" }}>
             <ChatBot flow={flow} themes={themes} settings={settings} styles={styles} />
           </div>

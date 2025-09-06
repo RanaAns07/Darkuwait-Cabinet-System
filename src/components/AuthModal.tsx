@@ -13,6 +13,7 @@ const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
   const [userName, setUserName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [preferredLanguage, setPreferredLanguage] = useState("");
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
@@ -31,6 +32,26 @@ const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
       setError("Password must be at least 8 characters");
       return;
     }
+    if (!/[a-z]/.test(password)) {
+      setError("Password must contain at least one lowercase letter");
+      return;
+    }
+    if (!/[A-Z]/.test(password)) {
+      setError("Password must contain at least one uppercase letter");
+      return;
+    }
+    if (!/\d/.test(password)) {
+      setError("Password must contain at least one digit");
+      return;
+    }
+    if (!/[^a-zA-Z0-9]/.test(password)) {
+      setError("Password must contain at least one special character");
+      return;
+    }
+   if (password !== confirmPassword) {
+      setError("Passwords do not match. Please try again.");
+      return;
+   }
     if (phone.length < 8) {
       setError("Phone must be at least 8 characters");
       return;
@@ -87,6 +108,13 @@ const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            className="login-input"
+            type="password"
+          />
+           <input
+            placeholder="Confirm Password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
             className="login-input"
             type="password"
           />

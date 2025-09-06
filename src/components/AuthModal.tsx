@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Login from "./Login";
 import axios, { AxiosError } from "axios";
+import ConfirmPhoneModal from "./ConfirmPhoneModal";
 
 interface AuthModalProps {
   onRedirect: () => void;
@@ -150,7 +151,8 @@ const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
 };
 
 const AuthModal: React.FC<AuthModalProps> = ({ onRedirect, onClose, onLoginSuccess, showPaymentMessage = false }) => {
-  const [view, setView] = useState<"login" | "signup">("login");
+  const [view, setView] = useState<"login" | "signup" | "confirmPhone">("login");
+
 
   return (
     <div style={{
@@ -211,7 +213,11 @@ const AuthModal: React.FC<AuthModalProps> = ({ onRedirect, onClose, onLoginSucce
             onSignupClick={() => setView("signup")} 
             onLoginSuccess={onLoginSuccess}
           />
-        ) : (
+        ) :
+        view === "confirmPhone" ?(
+          <ConfirmPhoneModal phone="055554558" onClose={onClose} />
+        ):
+        (
           <Signup onLoginClick={() => setView("login")} />
         )}
       </div>

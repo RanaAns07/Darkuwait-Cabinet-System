@@ -285,7 +285,7 @@ const Scene = () => {
     const room3DLength = roomSize.length * 7.8 / 600;
     
     return {
-      maxDistance: Math.max(room3DWidth, room3DLength) * 2,
+      maxDistance: Math.max(room3DWidth, room3DLength) - 5,
       minDistance: 0.5,
       xMin: -room3DWidth / 2 - 1,    
       xMax: room3DWidth / 2 + 1,     
@@ -312,7 +312,7 @@ const Scene = () => {
         screenSpacePanning={true}
         enablePan={true}                 
         enableRotate={true}             
-        enableZoom={true}                
+        enableZoom={true}     
         onStart={() => setOrbitControlState(true)}
         onEnd={() => setOrbitControlState(false)}
         onChange={(e: any) => {

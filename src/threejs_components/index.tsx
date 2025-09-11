@@ -79,15 +79,15 @@ const Scene = () => {
         material: cabinetDataByName.materialInfo.Frame
       },
       shelf: {
-        count: Number(cabinetDataByName.childObjInfo.Shelf),
+        count: Number(cabinetDataByName.childObjInfo.Shelf) || 0,
         material: cabinetDataByName.materialInfo.Shelf
       },
       door: {
-        count: Number(cabinetDataByName.childObjInfo.Door),
+        count: Number(cabinetDataByName.childObjInfo.Door) || 0,
         material: cabinetDataByName.materialInfo.Door
       },
       drawer: {
-        count: Number(cabinetDataByName.childObjInfo.Drawer),
+        count: Number(cabinetDataByName.childObjInfo.Drawer) || 0,
         material: cabinetDataByName.materialInfo.Drawer
       }
     });

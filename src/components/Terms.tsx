@@ -44,17 +44,24 @@ interface OrderPayload {
   orderType?: string;
 }
 
+// Safely coerce any number/string to a usable number
+const toNum = (v: unknown): number => {
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  if (typeof v === 'string') {
+    const n = parseFloat(v);
+    return isFinite(n) ? n : 0;
+  }
+  return 0;
+};
+
 async function compressImage(base64Image: string, maxWidth: number = 800, quality: number = 0.7): Promise<string> {
   return new Promise((resolve, reject) => {
-    // Bild erstellen
     const img = new Image();
     img.onload = () => {
-      // Canvas erstellen mit maximaler Breite
       const canvas = document.createElement('canvas');
       let width = img.width;
       let height = img.height;
 
-      // Skalieren, wenn das Bild breiter als maxWidth ist
       if (width > maxWidth) {
         height = (height * maxWidth) / width;
         width = maxWidth;
@@ -63,16 +70,13 @@ async function compressImage(base64Image: string, maxWidth: number = 800, qualit
       canvas.width = width;
       canvas.height = height;
 
-      // Bild auf Canvas zeichnen
       const ctx = canvas.getContext('2d');
       if (!ctx) {
         reject(new Error('Canvas-Kontext konnte nicht erstellt werden'));
         return;
       }
 
-      // Bild mit reduzierter Qualität als JPEG zurückgeben
       const compressedImage = canvas.toDataURL('image/jpeg', quality);
-
       resolve(compressedImage);
     };
 
@@ -80,7 +84,6 @@ async function compressImage(base64Image: string, maxWidth: number = 800, qualit
       reject(error);
     };
 
-    // Base64-Bild als Quelle setzen
     img.src = base64Image;
   });
 }
@@ -110,44 +113,28 @@ function Terms() {
   const navigate = useNavigate();
   const actualDesignId = designId || orderData?.orderInfo?.orderId || orderData?.designDetails?.designId || orderData?.apiResponse?._id;
 
-  console.log('Terms image length:', orderData?.designScreenshots?.back?.length);
-  console.log('OrderData computedPrice:', orderData?.computedPrice);
-  console.log('OrderData fullModelData:', orderData?.fullModelData);
-  console.log('OrderData fullModelData[0] materials:', orderData?.fullModelData?.[0]?.materials);
-  console.log('OrderData fullModelData[0] components:', orderData?.fullModelData?.[0]?.components);
-  console.log('OrderData fullModelData[0] totalPrice:', orderData?.fullModelData?.[0]?.totalPrice);
-
   const handleGoBack = () => {
-    const userid = searchParams.get("userid") || orderData?.apiResponse?.customerId
-
+    const userid = searchParams.get("userid") || orderData?.apiResponse?.customerId;
     window.location.href = `/?userid=${userid}`;
   };
 
   const formatDateToISO = (dateInput: string | Date | null | undefined): string => {
-    // Wenn kein Datum angegeben ist, aktuelles Datum verwenden
     if (!dateInput) {
       return new Date().toISOString();
     }
-
-    // Wenn es ein Date-Objekt ist, direkt in ISO-Format umwandeln
     if (dateInput instanceof Date) {
-      // Prüfen, ob das Date-Objekt gültig ist
       if (isNaN(dateInput.getTime())) {
         return new Date().toISOString();
       }
       return dateInput.toISOString();
     }
-
-    // Wenn es ein String ist
     if (typeof dateInput === 'string') {
-      // Versuchen, verschiedene Datumsformate zu parsen
       try {
-        // Falls es ein deutsches/europäisches Format ist (DD/MM/YYYY)
         if (dateInput.includes('/')) {
           const parts = dateInput.split('/');
           if (parts.length === 3) {
             const day = parseInt(parts[0], 10);
-            const month = parseInt(parts[1], 10) - 1; // Monate in JS sind 0-indiziert
+            const month = parseInt(parts[1], 10) - 1;
             const year = parseInt(parts[2], 10);
             const date = new Date(year, month, day);
             if (!isNaN(date.getTime())) {
@@ -155,8 +142,6 @@ function Terms() {
             }
           }
         }
-
-        // Standardversuch mit dem JS Date-Constructor
         const date = new Date(dateInput);
         if (!isNaN(date.getTime())) {
           return date.toISOString();
@@ -165,8 +150,6 @@ function Terms() {
         console.error("Fehler beim Parsen des Datums:", e);
       }
     }
-
-    // Fallback auf aktuelles Datum
     return new Date().toISOString();
   };
 
@@ -174,41 +157,32 @@ function Terms() {
   const getComponentPriceForItem = (item: any, component: string): number => {
     const componentLower = component.toLowerCase();
 
-    // PRIORITY 1: Check if item already has components with valid non-zero prices
+    // Priority 1: item.components with explicit price
     if (item.components?.[component]?.price && item.components[component].price > 0) {
       return item.components[component].price;
     }
-
-    // PRIORITY 2: Check if we have price in the expected format
+    // Priority 2: item[componentLower].Price
     if (item[componentLower]?.Price && item[componentLower].Price > 0) {
       return item[componentLower].Price;
     }
-
-    // PRIORITY 3: Use computedPrice - distribute among cabinets
-    // This handles cases where materials were set but component prices weren't saved
+    // Priority 3: distribute computed price
     const totalComputedPrice = orderData?.computedPrice?.[component] || 0;
     const cabinetCount = orderData?.fullModelData?.length || 1;
-
     if (totalComputedPrice > 0) {
       return totalComputedPrice / cabinetCount;
     }
-
     return 0;
   };
 
   const lineItems: LineItem[] = designData.lineItems?.length > 0
     ? designData.lineItems
-    : orderData?.fullModelData?.map((item: any, index: number) => {
-      // Calculate component prices
+    : orderData?.fullModelData?.map((item: any) => {
       const framePrice = getComponentPriceForItem(item, 'Frame');
       const shelfPrice = getComponentPriceForItem(item, 'Shelf');
       const doorPrice = getComponentPriceForItem(item, 'Door');
       const drawerPrice = getComponentPriceForItem(item, 'Drawer');
 
-      // Calculate total price for this item
       const calculatedTotalPrice = framePrice + shelfPrice + doorPrice + drawerPrice;
-
-      // Use calculated total if item.totalPrice is 0 or undefined
       const finalTotalPrice = (item.totalPrice && item.totalPrice > 0)
         ? item.totalPrice
         : calculatedTotalPrice;
@@ -222,7 +196,6 @@ function Terms() {
         name: item.id,
         _id: item.uuid,
         uuid: item.uuid,
-        // Add component prices in the format expected by OrderedItems
         frame: { Price: framePrice },
         shelf: { Price: shelfPrice },
         door: { Price: doorPrice },
@@ -233,36 +206,32 @@ function Terms() {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 300) {
-        setShowScrollTop(true);
-      } else {
-        setShowScrollTop(false);
-      }
+      setShowScrollTop(window.scrollY > 300);
     };
-
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Recalculate totals whenever discount/express/order data changes
   useEffect(() => {
-    calculateTotal(lineItems);
-  }, [designData, discountCode, orderData, expressService]);
+    calculateTotal();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [discountCode, orderData, expressService]);
 
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const calculateTotal = (items: LineItem[]) => {
-    const baseTotal = items.reduce((acc: number, curr: LineItem) => {
-      const price = typeof curr.price === 'string' ? parseFloat(curr.price) : curr.price;
-      return acc + (price || 0);
-    }, 0);
-    const discountedTotal = baseTotal - (baseTotal * discountCode.discount) / 100;
-    const finalTotal = expressService ? discountedTotal * 1.25 : discountedTotal;
-    setTotalPrice(discountedTotal);
+  /**
+   * Calculate the total based on the SAME source we send to backend:
+   * orderData.apiResponse.lineItems (+ optional Express)
+   */
+  const calculateTotal = () => {
+    const apiItems = orderData?.apiResponse?.lineItems || [];
+    const baseTotal = apiItems.reduce((sum: number, it: any) => sum + toNum(it.price), 0);
+    const discounted = baseTotal - (baseTotal * toNum(discountCode.discount)) / 100;
+    const finalTotal = expressService ? discounted * 1.25 : discounted;
+    setTotalPrice(finalTotal);
   };
 
   const formatDate = (dateString: string | undefined) => {
@@ -366,7 +335,7 @@ function Terms() {
   ];
 
   const ApplyDiscount = (name: string | null) => {
-    if (discountCode.name !== "") {
+    if (name) {
       setIsLoading(true);
       axios
         .get(`https://darkw.ai/api/discount-code/by-name/${name}`)
@@ -375,17 +344,17 @@ function Terms() {
           setIsLoading(false);
           alert("Discount has been applied successfully");
         })
-        .catch((error) => {
+        .catch(() => {
           setIsLoading(false);
           alert("Invalid Discount Code");
         });
     } else {
       setDiscountCode({ name: "", discount: 0 });
-      calculateTotal(lineItems);
+      calculateTotal();
     }
   };
 
-  // Helper Funktion hinzufügen (oben in der Datei)
+  // Base64 → File
   const base64ToFile = (base64: string, filename: string): File => {
     const arr = base64.split(',');
     const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
@@ -398,139 +367,146 @@ function Terms() {
     return new File([u8arr], filename, { type: mime });
   };
 
-  // handleProceed Funktion ersetzen:
   const handleProceed = async () => {
-    try {
-      if (!isAgreed) {
-        return; // Exit if terms not agreed to
-      }
+    if (!isAgreed) return;
 
+    try {
       setIsLoading(true);
 
-      if (!orderData || !orderData.apiResponse) {
-        alert('Missing order data. Please reload the page and try again.');
-        return;
+      // Build the item list from API response (this is what backend expects)
+      const apiItems = (orderData?.apiResponse?.lineItems || []).map((item: any) => ({
+        itemId: item._id,
+        item: item.name,
+        description: item.description,
+        quantity: "1",
+        price: toNum(item.price).toString(),
+        amount: toNum(item.price).toString(),
+        status: "PENDING"
+      }));
+
+      // Totals from the SAME source (apiItems) + express fee if enabled
+      const itemsTotal = apiItems.reduce((sum: number, item: any) => sum + toNum(item.price), 0);
+      const discountAmount = (itemsTotal * toNum(discountCode.discount)) / 100;
+      const discounted = itemsTotal - discountAmount;
+      const expressFee = expressService ? discounted * 0.25 : 0;
+
+      const grossAmount = itemsTotal; // before discounts
+      const totalAmount = discounted + expressFee; // after discount + optional express
+
+      // Append DAR Express Service as a separate item (if selected)
+      const itemsForPayload = expressService
+        ? [
+          ...apiItems,
+          {
+            itemId: "68348e638d6d4aa7da291203",
+            item: "DAR Express Service",
+            description: "Expedited production and delivery (+25%)",
+            quantity: "1",
+            price: expressFee.toString(),
+            amount: expressFee.toString(),
+            status: "PENDING"
+          }
+        ]
+        : apiItems;
+
+      // Screenshots → Files
+      const screenshotFiles: File[] = [];
+      if (orderData?.designScreenshots?.back) {
+        screenshotFiles.push(base64ToFile(orderData.designScreenshots.back, 'design-back-view.jpg'));
+      }
+      if (orderData?.designScreenshots?.front) {
+        screenshotFiles.push(base64ToFile(orderData.designScreenshots.front, 'design-front-view.jpg'));
+      }
+      if (orderData?.designScreenshots?.left) {
+        screenshotFiles.push(base64ToFile(orderData.designScreenshots.left, 'design-left-view.jpg'));
+      }
+      if (orderData?.designScreenshots?.right) {
+        screenshotFiles.push(base64ToFile(orderData.designScreenshots.right, 'design-right-view.jpg'));
       }
 
-      // Validate required data
-      const requiredFields = [
-        'customerId',
-        'measurementId',
-        '_id',
-        'orderId'
-      ];
-
-      // Check if all required fields exist
-      for (const field of requiredFields) {
-        if (field === 'customerId' && !orderData.apiResponse.customerId) {
-          alert(`Missing customer ID. Please reload and try again.`);
-          return;
-        }
-        if (field === 'measurementId' && !orderData.apiResponse._id) {
-          alert(`Missing measurement ID. Please reload and try again.`);
-          return;
-        }
-        if (field === 'orderId' && !orderData.orderInfo.orderId) {
-          alert(`Missing order ID. Please reload and try again.`);
-          return;
-        }
-      }
-
-      // Calculate amount
-      let calculatedAmount = 0;
-      interface ModelData {
-        id?: string | number;
-        totalPrice?: string | number | null;
+      // Order payload (without base64 screenshots)
+      const orderPayload: any = {
+        invoiceDate: formatDateToISO(orderData.orderInfo.orderDate),
+        status: "SAVED",
+        userType: "Customer",
+        customerId: orderData.apiResponse.customerId,
+        measurementId: orderData.apiResponse._id,
+        measurementDescription: orderData.apiResponse.measurment,
+        referenceNo: orderData.orderInfo.orderId,
+        paymentTerms: "80-20",
+        grossAmount: grossAmount.toString(),
+        discount: discountAmount.toString(),
+        totalAmount: totalAmount.toString(),
+        orderType: "Platform",
+        items: itemsForPayload,
+        comments: orderData.apiResponse.comments,
+        invoiceType: orderData.apiResponse.type.toString(),
+        estimatedDeliveryDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        orderInfo: orderData.orderInfo,
+        customerInfo: orderData.customerInfo,
+        designDetails: orderData.designDetails,
+        securityInfo: orderData.securityInfo,
+        fullModelData: orderData.fullModelData,
       };
 
-      if (orderData?.fullModelData?.length > 0) {
-        calculatedAmount = orderData.fullModelData.reduce(
-          (sum: number, item: ModelData) => {
-            const price =
-              typeof item.totalPrice === 'string'
-                ? parseFloat(item.totalPrice || '0')
-                : item.totalPrice || 0;
+      // Build FormData
+      const formData = new FormData();
 
-            console.log(`Model ${item.id ?? 'unknown'} price: ${price}`);
-            return sum + price;
-          },
-          0
-        );
-      }
+      Object.entries(orderPayload).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          if (key === 'items' && Array.isArray(value)) {
+            value.forEach((item: any, index: number) => {
+              Object.entries(item).forEach(([itemKey, itemValue]) => {
+                formData.append(`items[${index}][${itemKey}]`, String(itemValue ?? ''));
+              });
+            });
+          } else if (key === 'fullModelData' && Array.isArray(value)) {
+            formData.append('fullModelData', JSON.stringify(value));
+          } else if (typeof value === 'object' && !Array.isArray(value)) {
+            Object.entries(value).forEach(([subKey, subValue]) => {
+              formData.append(`${key}[${subKey}]`, String(subValue ?? ''));
+            });
+          } else {
+            formData.append(key, String(value));
+          }
+        }
+      });
 
-      // If that fails, try line items
-      if (calculatedAmount === 0 && lineItems?.length > 0) {
-        calculatedAmount = lineItems.reduce((sum, item) => {
-          const price = typeof item.price === 'string' ?
-            parseFloat(item.price || '0') :
-            (item.price || 0);
-          return sum + price;
-        }, 0);
-      }
+      // Attach files
+      screenshotFiles.forEach((file) => {
+        formData.append('files', file);
+      });
 
-      // Apply discount if applicable
-      if (discountCode?.discount > 0) {
-        calculatedAmount = calculatedAmount * (1 - (discountCode.discount / 100));
-      }
-
-      // Apply express service fee if selected
-      if (expressService) {
-        calculatedAmount = calculatedAmount * 1.25;
-      }
-
+      // Charge payload — 80% of total
       const chargePayload = {
-        amount: calculatedAmount, // Use calculated amount
+        amount: Number((totalAmount * 0.8).toFixed(3)), // keep as number; adjust decimals if your gateway needs
         customerId: orderData.apiResponse.customerId,
         designId: orderData.designDetails.designId,
         orderId: orderData.orderInfo.orderId,
-        invoiceType: orderData.apiResponse.type?.toString() || "1",
+        invoiceType: orderData.apiResponse.type.toString(),
       };
 
-      console.log('Payment DEBUG:', {
-        amount: chargePayload.amount,
-        amountType: typeof chargePayload.amount,
-        calculatedTotal: calculatedAmount,
-        fallbackUsed: chargePayload.amount !== calculatedAmount,
-        originalTotal: totalPrice,
-        finalAmount: chargePayload.amount,
-        lineItemsTotal: lineItems.reduce((sum, item) => sum + (typeof item.price === 'string' ? parseFloat(item.price) : (item.price || 0)), 0),
-        expressService: expressService,
-        discountApplied: discountCode.discount > 0
-      });
+      // Create order then charge
+      const invoiceResult = await axios.post(
+        `https://darkw.ai/api/orders`,
+        formData
+      );
 
-      // Make the charge API call with proper headers
-      const chargeResponse = await axios({
-        method: 'post',
-        url: 'https://darkw.ai/api/invoices/create-charge',
-        data: chargePayload,
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
+      if (invoiceResult.status === 201) {
+        const chargeResponse = await axios.post(
+          `https://darkw.ai/api/invoices/create-charge`,
+          chargePayload
+        );
 
-      console.log('Charge created successfully:', chargeResponse.status);
+        const { deleteDraft } = useDraftStore.getState();
+        await deleteDraft(orderData.apiResponse.customerId);
 
-      // Delete the draft after successful payment
-      const { deleteDraft } = useDraftStore.getState();
-      await deleteDraft(orderData.apiResponse.customerId);
-
-      // Redirect to payment URL
-      if (chargeResponse.data && chargeResponse.data.transaction && chargeResponse.data.transaction.url) {
-        // Save the URL for redirection after alert
-        const redirectUrl = chargeResponse.data.transaction.url;
-
-        // Show alert and wait for user to click OK before redirecting
+        window.location.href = chargeResponse.data.transaction.url;
         alert("Invoice has been sent to you by SMS");
-
-        // Redirect after user acknowledges the alert
-        window.location.href = redirectUrl;
-      } else {
-        alert("Payment initiated but missing redirect URL. Please contact customer support.");
       }
-    } catch (error: any) {
-      console.error('Payment processing error:', error);
-      const errorMessage = error.response?.data?.message || error.message || 'Unknown error';
-      alert(`Payment processing failed: ${errorMessage}. Please try again later.`);
+    } catch (error) {
+      console.error("Error in handlePayment:", error);
+      alert("An error occurred while processing the payment");
     } finally {
       setIsLoading(false);
     }
@@ -546,7 +522,7 @@ function Terms() {
         }}
       />
 
-      {/* Diese beiden Komponenten fehlen im mobilen Layout und müssen hinzugefügt werden */}
+      {/* Add missing mobile pieces */}
       <OrderInformation orderInfo={orderData?.orderInfo} />
 
       <CustomerInformation customerInfo={orderData?.customerInfo} />
@@ -669,7 +645,6 @@ function Terms() {
                 <h4 className="mb-0">Order Summary</h4>
               </Card.Header>
               <Card.Body className="d-flex flex-column order-body">
-                {/* Design Preview als erstes */}
                 <DesignPreview
                   screenshotUrl={orderData?.designScreenshots?.back}
                   onImageClick={(imageUrl) => {
@@ -679,13 +654,10 @@ function Terms() {
                   className="col-12 mb-3"
                 />
 
-                {/* Order Information */}
                 <OrderInformation orderInfo={orderData?.orderInfo} />
 
-                {/* Customer Information */}
                 <CustomerInformation customerInfo={orderData?.customerInfo} />
 
-                {/* Design Details */}
                 <DesignDetails
                   actualDesignId={actualDesignId}
                   designData={designData}
@@ -693,13 +665,11 @@ function Terms() {
                   formatDate={formatDate}
                 />
 
-                {/* Ordered Items */}
                 <OrderedItems
                   lineItems={lineItems}
                   orderData={orderData}
                 />
 
-                {/* Price Summary */}
                 <PriceSummary
                   totalPrice={totalPrice}
                   discountCode={discountCode}
@@ -767,7 +737,7 @@ function Terms() {
         </div>
       )}
 
-      {/* Scroll to top button - visible when scrolled down */}
+      {/* Scroll to top button */}
       {showScrollTop && (
         <button
           className="scroll-top-btn"
@@ -790,7 +760,7 @@ function Terms() {
         </button>
       )}
 
-      {/* Sticky proceed button always visible */}
+      {/* Sticky proceed button */}
       <div className="sticky-proceed-container">
         <Container>
           <div className="d-flex align-items-center sticky-proceed-content">

@@ -59,9 +59,9 @@ const PriceSummary: React.FC<PriceSummaryProps> = ({
   
   const finalTotal = priceAfterDiscount + expressAmount;
   
-  const initialPayment = finalTotal * 0.8;
-  
-  const remainingPayment = finalTotal * 0.2;
+  // For display purposes only - the actual payment will be for the full amount
+  const initialPayment = finalTotal;
+  const remainingPayment = 0;
 
   // Die Express Service Features Liste
   const expressFeatures = [
@@ -220,11 +220,11 @@ const PriceSummary: React.FC<PriceSummaryProps> = ({
         
         {/* Zahlungsinformationen */}
         <div className="d-flex justify-content-between mt-2 text-muted small">
-          <span>Initial Payment (80%):</span>
+          <span>Initial Payment:</span>
           <span>{initialPayment.toFixed(2)} KD</span>
         </div>
         <div className="d-flex justify-content-between text-muted small">
-          <span>Remaining Payment (20%):</span>
+          <span>Remaining Payment:</span>
           <span>{remainingPayment.toFixed(2)} KD</span>
         </div>
       </div>

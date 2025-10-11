@@ -110,7 +110,6 @@ function Terms() {
   const navigate = useNavigate();
   const actualDesignId = designId || orderData?.orderInfo?.orderId || orderData?.designDetails?.designId || orderData?.apiResponse?._id;
 
-
   console.log('Terms image length:', orderData?.designScreenshots?.back?.length);
   console.log('OrderData computedPrice:', orderData?.computedPrice);
   console.log('OrderData fullModelData:', orderData?.fullModelData);
@@ -175,17 +174,17 @@ function Terms() {
   const getComponentPriceForItem = (item: any, component: string): number => {
     const componentLower = component.toLowerCase();
 
-    // ✅ PRIORITY 1: Check if item already has components with valid non-zero prices
+    // PRIORITY 1: Check if item already has components with valid non-zero prices
     if (item.components?.[component]?.price && item.components[component].price > 0) {
       return item.components[component].price;
     }
 
-    // ✅ PRIORITY 2: Check if we have price in the expected format
+    // PRIORITY 2: Check if we have price in the expected format
     if (item[componentLower]?.Price && item[componentLower].Price > 0) {
       return item[componentLower].Price;
     }
 
-    // ✅ PRIORITY 3: Use computedPrice - distribute among cabinets
+    // PRIORITY 3: Use computedPrice - distribute among cabinets
     // This handles cases where materials were set but component prices weren't saved
     const totalComputedPrice = orderData?.computedPrice?.[component] || 0;
     const cabinetCount = orderData?.fullModelData?.length || 1;
@@ -401,153 +400,131 @@ function Terms() {
 
   // handleProceed Funktion ersetzen:
   const handleProceed = async () => {
-    if (isAgreed) {
-      try {
-        setIsLoading(true);
-
-        // Berechnen von Preisen
-        const grossAmount = orderData.fullModelData.reduce((total: any, item: any) => {
-          return total + parseFloat(item.totalPrice || 0);
-        }, 0);
-        const discountAmount = (grossAmount * discountCode.discount) / 100;
-        const totalAmount = grossAmount - discountAmount;
-
-        // ✅ Screenshots zu Files konvertieren
-        const screenshotFiles = [];
-        if (orderData.designScreenshots?.back) {
-          const backFile = base64ToFile(orderData.designScreenshots.back, 'design-back-view.jpg');
-          screenshotFiles.push(backFile);
-        }
-        if (orderData.designScreenshots?.front) {
-          const frontFile = base64ToFile(orderData.designScreenshots.front, 'design-front-view.jpg');
-          screenshotFiles.push(frontFile);
-        }
-        if (orderData.designScreenshots?.left) {
-          const leftFile = base64ToFile(orderData.designScreenshots.left, 'design-left-view.jpg');
-          screenshotFiles.push(leftFile);
-        }
-        if (orderData.designScreenshots?.right) {
-          const rightFile = base64ToFile(orderData.designScreenshots.right, 'design-right-view.jpg');
-          screenshotFiles.push(rightFile);
-        }
-
-        // ✅ Order Payload OHNE designScreenshots
-        const orderPayload = {
-          // Grundlegende Bestelldaten
-          invoiceDate: formatDateToISO(orderData.orderInfo.orderDate),
-          status: "SAVED",
-          userType: "Customer",
-          customerId: orderData.apiResponse.customerId,
-          measurementId: orderData.apiResponse._id,
-          measurementDescription: orderData.apiResponse.measurment,
-          referenceNo: orderData.orderInfo.orderId,
-          paymentTerms: "80-20",
-          grossAmount: grossAmount.toString(),
-          discount: discountAmount.toString(),
-          totalAmount: totalAmount.toString(),
-          orderType: "Platform",
-          items: [
-            ...orderData.apiResponse.lineItems.map((item: any) => ({
-              itemId: item._id,
-              item: item.name,
-              description: item.description,
-              quantity: "1",
-              price: item.price.toString(),
-              amount: item.price.toString(),
-              status: "PENDING"
-            })),
-            ...(expressService ? [{
-              itemId: "68348e638d6d4aa7da291203",
-              item: "DAR Express Service",
-              description: "Expedited production and delivery (+25%)",
-              quantity: "1",
-              price: (grossAmount * 0.25).toString(),
-              amount: (grossAmount * 0.25).toString(),
-              status: "PENDING"
-            }] : [])
-          ],
-          comments: orderData.apiResponse.comments,
-          invoiceType: orderData.apiResponse.type.toString(),
-          estimatedDeliveryDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-
-          // ✅ Andere Daten behalten (aber ohne designScreenshots)
-          orderInfo: orderData.orderInfo,
-          customerInfo: orderData.customerInfo,
-          designDetails: orderData.designDetails,
-          securityInfo: orderData.securityInfo,
-          fullModelData: orderData.fullModelData,
-          // designScreenshots: ENTFERNT!
-        };
-
-        // ✅ FormData erstellen
-        const formData = new FormData();
-
-        // Order-Daten hinzufügen
-        Object.entries(orderPayload).forEach(([key, value]) => {
-          if (value !== undefined && value !== null) {
-            if (key === 'items' && Array.isArray(value)) {
-              // Items-Behandlung bleibt gleich
-              value.forEach((item: any, index: number) => {
-                Object.entries(item).forEach(([itemKey, itemValue]) => {
-                  formData.append(`items[${index}][${itemKey}]`, String(itemValue || ''));
-                });
-              });
-            } else if (key === 'fullModelData' && Array.isArray(value)) {
-              // ✅ NEUE BEHANDLUNG FÜR fullModelData
-              formData.append('fullModelData', JSON.stringify(value));
-            } else if (typeof value === 'object' && !Array.isArray(value)) {
-              // Andere Objekte (aber nicht Arrays)
-              Object.entries(value).forEach(([subKey, subValue]) => {
-                formData.append(`${key}[${subKey}]`, String(subValue || ''));
-              });
-            } else {
-              // Primitive Werte
-              formData.append(key, String(value));
-            }
-          }
-        });
-
-        // ✅ Screenshot-Files hinzufügen
-        screenshotFiles.forEach((file) => {
-          formData.append('files', file);
-        });
-
-        // Chargedaten
-        const chargePayload = {
-          amount: totalAmount * 0.8,
-          customerId: orderData.apiResponse.customerId,
-          designId: orderData.designDetails.designId,
-          orderId: orderData.orderInfo.orderId,
-          invoiceType: orderData.apiResponse.type.toString(),
-        };
-
-        // API-Aufrufe
-        const chargeResponse = await axios.post(
-          `https://darkw.ai/api/invoices/create-charge`,
-          chargePayload
-        );
-
-        // ✅ FormData senden statt JSON
-        const invoiceResult = await axios.post(
-          `https://darkw.ai/api/orders`,
-          formData
-          // Kein Content-Type Header - FormData setzt das automatisch
-        );
-
-        if (invoiceResult.status === 201) {
-          const { deleteDraft } = useDraftStore.getState();
-          await deleteDraft(orderData.apiResponse.customerId);
-
-          window.location.href = chargeResponse.data.transaction.url;
-          alert("Invoice has been sent to you by SMS");
-        }
-
-      } catch (error) {
-        console.error("Error in handlePayment:", error);
-        alert("An error occurred while processing the payment");
-      } finally {
-        setIsLoading(false);
+    try {
+      if (!isAgreed) {
+        return; // Exit if terms not agreed to
       }
+      
+      setIsLoading(true);
+
+      if (!orderData || !orderData.apiResponse) {
+        alert('Missing order data. Please reload the page and try again.');
+        return;
+      }
+
+      // Validate required data
+      const requiredFields = [
+        'customerId', 
+        'measurementId', 
+        '_id',
+        'orderId'
+      ];
+      
+      // Check if all required fields exist
+      for (const field of requiredFields) {
+        if (field === 'customerId' && !orderData.apiResponse.customerId) {
+          alert(`Missing customer ID. Please reload and try again.`);
+          return;
+        }
+        if (field === 'measurementId' && !orderData.apiResponse._id) {
+          alert(`Missing measurement ID. Please reload and try again.`);
+          return;
+        }
+        if (field === 'orderId' && !orderData.orderInfo.orderId) {
+          alert(`Missing order ID. Please reload and try again.`);
+          return;
+        }
+      }
+
+      // Calculate amount
+      let calculatedAmount = 0;
+      
+      // Calculate from fullModelData (most reliable source)
+      if (orderData?.fullModelData?.length > 0) {
+        calculatedAmount = orderData.fullModelData.reduce((sum, item) => {
+          const price = typeof item.totalPrice === 'string' ? 
+            parseFloat(item.totalPrice || '0') : 
+            (item.totalPrice || 0);
+          console.log(`Model ${item.id || 'unknown'} price: ${price}`);
+          return sum + price;
+        }, 0);
+      }
+      
+      // If that fails, try line items
+      if (calculatedAmount === 0 && lineItems?.length > 0) {
+        calculatedAmount = lineItems.reduce((sum, item) => {
+          const price = typeof item.price === 'string' ? 
+            parseFloat(item.price || '0') : 
+            (item.price || 0);
+          return sum + price;
+        }, 0);
+      }
+      
+      // Apply discount if applicable
+      if (discountCode?.discount > 0) {
+        calculatedAmount = calculatedAmount * (1 - (discountCode.discount / 100));
+      }
+      
+      // Apply express service fee if selected
+      if (expressService) {
+        calculatedAmount = calculatedAmount * 1.25;
+      }
+              
+      const chargePayload = {
+        amount: calculatedAmount, // Use calculated amount
+        customerId: orderData.apiResponse.customerId,
+        designId: orderData.designDetails.designId,
+        orderId: orderData.orderInfo.orderId,
+        invoiceType: orderData.apiResponse.type?.toString() || "1",
+      };
+      
+      console.log('Payment DEBUG:', {
+        amount: chargePayload.amount,
+        amountType: typeof chargePayload.amount,
+        calculatedTotal: calculatedAmount,
+        fallbackUsed: chargePayload.amount !== calculatedAmount,
+        originalTotal: totalPrice,
+        finalAmount: chargePayload.amount,
+        lineItemsTotal: lineItems.reduce((sum, item) => sum + (typeof item.price === 'string' ? parseFloat(item.price) : (item.price || 0)), 0),
+        expressService: expressService,
+        discountApplied: discountCode.discount > 0
+      });
+      
+      // Make the charge API call with proper headers
+      const chargeResponse = await axios({
+        method: 'post',
+        url: 'https://darkw.ai/api/invoices/create-charge',
+        data: chargePayload,
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      console.log('Charge created successfully:', chargeResponse.status);
+      
+      // Delete the draft after successful payment
+      const { deleteDraft } = useDraftStore.getState();
+      await deleteDraft(orderData.apiResponse.customerId);
+      
+      // Redirect to payment URL
+      if (chargeResponse.data && chargeResponse.data.transaction && chargeResponse.data.transaction.url) {
+        // Save the URL for redirection after alert
+        const redirectUrl = chargeResponse.data.transaction.url;
+        
+        // Show alert and wait for user to click OK before redirecting
+        alert("Invoice has been sent to you by SMS");
+        
+        // Redirect after user acknowledges the alert
+        window.location.href = redirectUrl;
+      } else {
+        alert("Payment initiated but missing redirect URL. Please contact customer support.");
+      }
+    } catch (error: any) {
+      console.error('Payment processing error:', error);
+      const errorMessage = error.response?.data?.message || error.message || 'Unknown error';
+      alert(`Payment processing failed: ${errorMessage}. Please try again later.`);
+    } finally {
+      setIsLoading(false);
     }
   };
 

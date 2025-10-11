@@ -1,5 +1,5 @@
 // hooks/useInitialLoad.ts
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDraftStore } from '../store/draftStore';
 import { useConfiguratorStore } from '../store/configuratorSlice';
 import { useModelStore } from '../store/modelSlice';
@@ -10,6 +10,7 @@ import { getUserData } from '../helpers/jwtHelper';
 export const useInitialLoad = (setComputedPrice?: (price: any) => void) => {
   const { loadLatestDraft, isLoaded } = useDraftStore();
   const isInitialLoadComplete = useRef(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   // All stores to update when loading
   const setWidth = useConfiguratorStore((state: any) => state.setWidth);
@@ -66,9 +67,11 @@ export const useInitialLoad = (setComputedPrice?: (price: any) => void) => {
 
   useEffect(() => {
     const loadInitialDesign = async () => {
-      // Skip if already loaded
-      if (isLoaded || isInitialLoadComplete.current) return;
+      // Skip if already loaded, loading in progress, or previously completed
+      if (isLoaded || isLoading || isInitialLoadComplete.current) return;
 
+      // Set loading state to prevent multiple calls
+      setIsLoading(true);
       isInitialLoadComplete.current = true;
 
       // Get user ID
@@ -77,6 +80,7 @@ export const useInitialLoad = (setComputedPrice?: (price: any) => void) => {
 
       if (!userId) {
         console.warn('No user ID found, skipping initial load');
+        setIsLoading(false);
         return;
       }
 
@@ -115,54 +119,54 @@ export const useInitialLoad = (setComputedPrice?: (price: any) => void) => {
           }
 
           if (orderData.fullModelData && orderData.fullModelData.length > 0) {
-    console.log("🔄 Starting price recalculation for loaded draft");
-    
-    // Kurz warten bis alle Stores aktualisiert sind
-    setTimeout(async () => {
-      try {
-        let newPrices = {
-          Total: 0,
-          Frame: 0,
-          Drawer: 0,
-          Shelf: 0,
-          Door: 0
-        };
-
-        // Für jedes geladene Cabinet Preis berechnen
-        for (const cabinet of orderData.fullModelData) {
-          const model = orderData.placedModels?.find((m: any) => m.uuid === cabinet.uuid);
-          
-          if (model) {
-            const components = ['Frame', 'Shelf', 'Door', 'Drawer'];
+            console.log("🔄 Starting price recalculation for loaded draft");
             
-            for (const component of components) {
-              if (model.materials?.[component]) {
-                const materialCategory = model.materials[component].category;
-                const materialType = materialCategory === "DAR LUX" ? "Cleaf" :
-                                   materialCategory === "DAR PLUS" ? "Egger" : "Atlas";
-                
-                // Hier musst du deine getPrice Funktion importieren
-                // oder eine vereinfachte Berechnung machen
-                console.log(`📦 Cabinet ${cabinet.id} ${component}: ${materialType}`);
-                // Temporär: Setze feste Preise für Test
-                if (component === "Frame") newPrices.Frame += 50;
-                if (component === "Shelf") newPrices.Shelf += 30;
-                if (component === "Door") newPrices.Door += 36;
-                newPrices.Total += 50; // Beispielwert
-              }
-            }
-          }
-        }
+            // Kurz warten bis alle Stores aktualisiert sind
+            setTimeout(async () => {
+              try {
+                let newPrices = {
+                  Total: 0,
+                  Frame: 0,
+                  Drawer: 0,
+                  Shelf: 0,
+                  Door: 0
+                };
 
-        console.log("✅ Calculated new prices:", newPrices);
-        if (setComputedPrice) {
-          setComputedPrice(newPrices);
-        }
-      } catch (error) {
-        console.error("❌ Error recalculating prices:", error);
-      }
-    }, 1500);
-  }
+                // Für jedes geladene Cabinet Preis berechnen
+                for (const cabinet of orderData.fullModelData) {
+                  const model = orderData.placedModels?.find((m: any) => m.uuid === cabinet.uuid);
+                  
+                  if (model) {
+                    const components = ['Frame', 'Shelf', 'Door', 'Drawer'];
+                    
+                    for (const component of components) {
+                      if (model.materials?.[component]) {
+                        const materialCategory = model.materials[component].category;
+                        const materialType = materialCategory === "DAR LUX" ? "Cleaf" :
+                                           materialCategory === "DAR PLUS" ? "Egger" : "Atlas";
+                        
+                        // Hier musst du deine getPrice Funktion importieren
+                        // oder eine vereinfachte Berechnung machen
+                        console.log(`📦 Cabinet ${cabinet.id} ${component}: ${materialType}`);
+                        // Temporär: Setze feste Preise für Test
+                        if (component === "Frame") newPrices.Frame += 50;
+                        if (component === "Shelf") newPrices.Shelf += 30;
+                        if (component === "Door") newPrices.Door += 36;
+                        newPrices.Total += 50; // Beispielwert
+                      }
+                    }
+                  }
+                }
+
+                console.log("✅ Calculated new prices:", newPrices);
+                if (setComputedPrice) {
+                  setComputedPrice(newPrices);
+                }
+              } catch (error) {
+                console.error("❌ Error recalculating prices:", error);
+              }
+            }, 1500);
+          }
 
           // ✅ FIX: Restore placed models MIT Materialien
           if (orderData.placedModels && Array.isArray(orderData.placedModels)) {
@@ -203,22 +207,19 @@ export const useInitialLoad = (setComputedPrice?: (price: any) => void) => {
           orderData.fullModelData?.forEach((dropped: any) => {
             const placed = orderData.placedModels?.find((p: any) => p.uuid === dropped.uuid);
           });
-
-
         } else {
           console.log('ℹ️ No previous design found - starting fresh');
         }
       } catch (error) {
         console.error('❌ Failed to load initial design:', error);
+      } finally {
+        // Always clear loading state
+        setIsLoading(false);
       }
     };
 
     loadInitialDesign();
-  }, [isLoaded]); // NUR isLoaded als Dependency!
+  }, [loadLatestDraft, isLoaded]);
 
-
-
-  return {
-    isLoading: !isLoaded
-  };
+  return { isLoading };
 };

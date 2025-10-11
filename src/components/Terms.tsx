@@ -285,14 +285,6 @@ function Terms() {
     // Use the best available price source
     const totalBeforeDiscount = computedTotal > 0 ? computedTotal : baseTotal;
 
-    console.log('Terms calculating total:', {
-      apiItemsTotal: baseTotal,
-      computedTotal,
-      usingComputedPrice: computedTotal > 0,
-      totalBeforeDiscount,
-      discountRate: toNum(discountCode.discount)
-    });
-
     const discounted = totalBeforeDiscount - (totalBeforeDiscount * toNum(discountCode.discount)) / 100;
     const finalTotal = expressService ? discounted * 1.25 : discounted;
     setTotalPrice(finalTotal);
@@ -455,7 +447,7 @@ function Terms() {
       const expressFee = expressService ? discounted * 0.25 : 0;
 
       const grossAmount = itemsTotal; // before discounts
-      const totalAmount = discounted + expressFee; // after discount + optional express
+
 
       // Append DAR Express Service as a separate item (if selected)
       const itemsForPayload = expressService
@@ -500,7 +492,7 @@ function Terms() {
         paymentTerms: "80-20",
         grossAmount: grossAmount.toString(),
         discount: discountAmount.toString(),
-        totalAmount: totalAmount.toString(),
+        totalAmount: totalPrice.toString(),
         orderType: "Platform",
         items: itemsForPayload,
         comments: orderData.apiResponse.comments,
@@ -549,11 +541,6 @@ function Terms() {
       // and already includes any applied discounts or express service fees
       const initialPaymentAmount = totalPrice * initialPaymentPercentage;
 
-      console.log('Creating charge with payment amount:', {
-        displayedTotal: totalPrice,
-        initialPaymentPercentage,
-        initialPaymentAmount,
-      });
 
       // Ensure the amount is properly formatted as a number with 3 decimal places
       const chargePayload = {

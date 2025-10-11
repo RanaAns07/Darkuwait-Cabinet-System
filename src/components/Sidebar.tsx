@@ -90,11 +90,9 @@ function Sidebar() {
 
         if (isVerticalMovement && Math.abs(totalDeltaY) > 20 && isVerticallyDominated) {
           isScrolling = true;
-          console.log("GESTE ERKANNT: Scrollen");
         } else if (Math.abs(totalDeltaX) > 5 || distance > 15) {
           isDragging = true;
           setDraggedModel(id);
-          console.log("GESTE ERKANNT: Dragging");
         }
       };
       

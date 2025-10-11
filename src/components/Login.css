@@ -32,7 +32,7 @@
   
   .login-title {
     color: rgb(100, 116, 139);
-    font-size: 1.875rem;
+    font-size: 1.5rem;
     font-weight: 700;
     text-align: center;
     margin-bottom: 0.5rem;
@@ -47,8 +47,8 @@
   .login-error {
     background-color: #fef2f2;
     border-left: 4px solid #ef4444;
-    padding: 1rem;
-    margin-bottom: 1.5rem;
+    padding: .5rem;
+    margin-bottom: 10px;
     color: #b91c1c;
   }
   
@@ -139,7 +139,7 @@
   }
   
   .login-footer {
-    margin-top: 1.5rem;
+    margin: 5px;
     color: rgb(100, 116, 139);
     text-align: center;
   }

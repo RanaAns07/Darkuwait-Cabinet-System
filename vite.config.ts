@@ -3,14 +3,13 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig(({ mode }) => {
   const isProd = mode === 'production';
-
+  
   return {
     plugins: [react()],
     server: {
       host: '0.0.0.0',
       port: 3000,
       strictPort: true,
-      hmr: isProd ? false : true, // <--- Modified HMR setting
     },
     build: {
       sourcemap: false,
@@ -20,8 +19,8 @@ export default defineConfig(({ mode }) => {
           drop_console: isProd,
         },
       },
-      // Einheitlich Platform-URL verwenden
-      base: 'https://platform.dar-kuwait.com'
+      // Für Capacitor: Relative Pfade ODER Platform-URL
+      base: isProd ? 'https://platform.dar-kuwait.com' : './'
     }
   }
 });

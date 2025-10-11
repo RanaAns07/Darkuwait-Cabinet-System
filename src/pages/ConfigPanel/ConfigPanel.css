@@ -21,7 +21,7 @@
   position: fixed;
   left: 0;
   top: 20px;
-  z-index: 100;
+  z-index: 9999999;
 }
 .transBtn {
   z-index: 100;

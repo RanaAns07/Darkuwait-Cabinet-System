@@ -7,7 +7,7 @@ import { useIndexStore } from '../store/indexSlice';
 import { getUserData } from '../helpers/jwtHelper';
 
 // Debounce delay in milliseconds
-const SAVE_DELAY = 500000;
+const SAVE_DELAY = 500;
 
 export const useAutoSave = (computedPrice: any) => {
   const saveTimeoutRef = useRef<NodeJS.Timeout>();
@@ -80,8 +80,33 @@ export const useAutoSave = (computedPrice: any) => {
         },
         roomSize: roomSize || { width: 0, height: 0, length: 0 }
       },
-      fullModelData: modelsWithCurrentPositions, // ✅ Modelle mit aktuellen Positionen verwenden
-      placedModels: placedModels || [],
+      fullModelData: modelsWithCurrentPositions?.map((model: any) => ({
+        ...model,
+        // URLs entfernen, nur IDs/Namen behalten
+        materials: model.materials ? Object.fromEntries(
+          Object.entries(model.materials).map(([key, material]: [string, any]) => [
+            key,
+            {
+              name: material.name,
+              category: material.category,
+              // URL NICHT speichern!
+            }
+          ])
+        ) : undefined
+      })) || [],
+      placedModels: placedModels?.map((model: any) => ({
+        ...model,
+        materials: model.materials ? Object.fromEntries(
+          Object.entries(model.materials).map(([key, material]: [string, any]) => [
+            key,
+            {
+              name: material.name,
+              category: material.category,
+              // URL NICHT speichern!
+            }
+          ])
+        ) : undefined
+      })) || [],
       computedPrice: computedPrice,
       lastModified: new Date().toISOString()
     };
@@ -121,7 +146,7 @@ export const useAutoSave = (computedPrice: any) => {
     }, SAVE_DELAY);
   }, [getUserId, createOrderData, saveDraft, droppedModel?.length, computedPrice?.Total, placedModels]);
 
-  
+
 
   // Watch for changes and trigger auto-save
   useEffect(() => {

@@ -14,7 +14,7 @@ const LanguageSelection = ({ isSelectedLan, setIsSelectedLan }: any) => {
             <span className="initalModalTitle">SELECT YOUR LANGUAGE</span>
             <div className="initialModalBody">
               <div className={"flagContainer"}>
-                <img src="/image/icon/kuwait.png" className="flagStyle" onClick={() => hadleClickLanBtn("Arabic")} />
+                <img src="/image/icon/saudiarabia.png" className="flagStyle" onClick={() => hadleClickLanBtn("Arabic")} />
                 <span className="languageTitle">ARABIC</span>
               </div>
               <div className={"flagContainer"}>

@@ -112,11 +112,16 @@ function Terms() {
 
 
   console.log('Terms image length:', orderData?.designScreenshots?.back?.length);
+  console.log('OrderData computedPrice:', orderData?.computedPrice);
+  console.log('OrderData fullModelData:', orderData?.fullModelData);
+  console.log('OrderData fullModelData[0] materials:', orderData?.fullModelData?.[0]?.materials);
+  console.log('OrderData fullModelData[0] components:', orderData?.fullModelData?.[0]?.components);
+  console.log('OrderData fullModelData[0] totalPrice:', orderData?.fullModelData?.[0]?.totalPrice);
 
   const handleGoBack = () => {
     const userid = searchParams.get("userid") || orderData?.apiResponse?.customerId
 
-    navigate(`/?userid=${userid}`);
+    window.location.href = `/?userid=${userid}`;
   };
 
   const formatDateToISO = (dateInput: string | Date | null | undefined): string => {
@@ -165,10 +170,67 @@ function Terms() {
     // Fallback auf aktuelles Datum
     return new Date().toISOString();
   };
+  
+  // Helper function to get component price per cabinet
+  const getComponentPriceForItem = (item: any, component: string): number => {
+    const componentLower = component.toLowerCase();
+
+    // ✅ PRIORITY 1: Check if item already has components with valid non-zero prices
+    if (item.components?.[component]?.price && item.components[component].price > 0) {
+      return item.components[component].price;
+    }
+
+    // ✅ PRIORITY 2: Check if we have price in the expected format
+    if (item[componentLower]?.Price && item[componentLower].Price > 0) {
+      return item[componentLower].Price;
+    }
+
+    // ✅ PRIORITY 3: Use computedPrice - distribute among cabinets
+    // This handles cases where materials were set but component prices weren't saved
+    const totalComputedPrice = orderData?.computedPrice?.[component] || 0;
+    const cabinetCount = orderData?.fullModelData?.length || 1;
+
+    if (totalComputedPrice > 0) {
+      return totalComputedPrice / cabinetCount;
+    }
+
+    return 0;
+  };
 
   const lineItems: LineItem[] = designData.lineItems?.length > 0
-    ? designData.lineItems
-    : orderData?.apiResponse?.lineItems || [];
+  ? designData.lineItems
+  : orderData?.fullModelData?.map((item: any, index: number) => {
+      // Calculate component prices
+      const framePrice = getComponentPriceForItem(item, 'Frame');
+      const shelfPrice = getComponentPriceForItem(item, 'Shelf');
+      const doorPrice = getComponentPriceForItem(item, 'Door');
+      const drawerPrice = getComponentPriceForItem(item, 'Drawer');
+
+      // Calculate total price for this item
+      const calculatedTotalPrice = framePrice + shelfPrice + doorPrice + drawerPrice;
+
+      // Use calculated total if item.totalPrice is 0 or undefined
+      const finalTotalPrice = (item.totalPrice && item.totalPrice > 0)
+        ? item.totalPrice
+        : calculatedTotalPrice;
+
+      return {
+        itemId: item.uuid,
+        amount: finalTotalPrice.toString(),
+        price: finalTotalPrice,
+        quantity: "1",
+        description: item.id,
+        name: item.id,
+        _id: item.uuid,
+        uuid: item.uuid,
+        // Add component prices in the format expected by OrderedItems
+        frame: { Price: framePrice },
+        shelf: { Price: shelfPrice },
+        door: { Price: doorPrice },
+        drawer: { Price: drawerPrice },
+        ...item
+      };
+    }) || [];
 
   useEffect(() => {
     const handleScroll = () => {

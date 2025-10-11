@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import Login from "./Login";
 import axios, { AxiosError } from "axios";
-import ConfirmPhoneModal from "./ConfirmPhoneModal";
 
 interface AuthModalProps {
   onRedirect: () => void;
@@ -14,7 +13,6 @@ const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
   const [userName, setUserName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [preferredLanguage, setPreferredLanguage] = useState("");
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
@@ -33,26 +31,6 @@ const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
       setError("Password must be at least 8 characters");
       return;
     }
-    if (!/[a-z]/.test(password)) {
-      setError("Password must contain at least one lowercase letter");
-      return;
-    }
-    if (!/[A-Z]/.test(password)) {
-      setError("Password must contain at least one uppercase letter");
-      return;
-    }
-    if (!/\d/.test(password)) {
-      setError("Password must contain at least one digit");
-      return;
-    }
-    if (!/[^a-zA-Z0-9]/.test(password)) {
-      setError("Password must contain at least one special character");
-      return;
-    }
-   if (password !== confirmPassword) {
-      setError("Passwords do not match. Please try again.");
-      return;
-   }
     if (phone.length < 8) {
       setError("Phone must be at least 8 characters");
       return;
@@ -112,13 +90,6 @@ const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
             className="login-input"
             type="password"
           />
-           <input
-            placeholder="Confirm Password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            className="login-input"
-            type="password"
-          />
           <input
             placeholder="Phone Number"
             value={phone}
@@ -151,8 +122,7 @@ const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
 };
 
 const AuthModal: React.FC<AuthModalProps> = ({ onRedirect, onClose, onLoginSuccess, showPaymentMessage = false }) => {
-  const [view, setView] = useState<"login" | "signup" | "confirmPhone">("login");
-
+  const [view, setView] = useState<"login" | "signup">("login");
 
   return (
     <div style={{
@@ -165,7 +135,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onRedirect, onClose, onLoginSucce
       display: 'flex',
       justifyContent: 'center',
       alignItems: 'center',
-      zIndex: 1000
+      zIndex: 999999999999
     }}>
       <div style={{
         backgroundColor: 'white',
@@ -213,11 +183,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onRedirect, onClose, onLoginSucce
             onSignupClick={() => setView("signup")} 
             onLoginSuccess={onLoginSuccess}
           />
-        ) :
-        view === "confirmPhone" ?(
-          <ConfirmPhoneModal phone="055554558" onClose={onClose} />
-        ):
-        (
+        ) : (
           <Signup onLoginClick={() => setView("login")} />
         )}
       </div>

@@ -21,9 +21,7 @@
     "@react-three/fiber": "^8.17.10",
     "@react-three/postprocessing": "^2.16.3",
     "@react-three/rapier": "1.2.1",
-    "@react-three/xr": "^6.6.17",
     "@reactour/tour": "^3.7.0",
-    "@reduxjs/toolkit": "^2.8.2",
     "@types/three": "^0.150.2",
     "@use-gesture/react": "^10.3.1",
     "aws-sdk": "^2.1692.0",
@@ -39,7 +37,6 @@
     "jwt-decode": "^4.0.0",
     "latest": "^0.2.0",
     "lucide-react": "^0.511.0",
-    "next": "^15.3.2",
     "react": "^18.2.0",
     "react-bootstrap": "^2.10.6",
     "react-chatbotify": "^2.0.0-beta.26",
@@ -56,7 +53,7 @@
     "react-toastify": "^11.0.3",
     "three": "^0.171.0",
     "uuid": "^11.0.3",
-    "zod": "^3.25.28",
+    "zod": "^3.25.17",
     "zustand": "^4.5.5"
   },
   "devDependencies": {

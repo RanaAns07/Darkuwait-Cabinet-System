@@ -12,10 +12,12 @@
   font-family: TSdeniz;
   src: url("../public/font/font5.ttf");
 }
+
 body {
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
 }
+
 html,
 body,
 canvas {
@@ -29,6 +31,7 @@ canvas {
   animation: none;
   /* font-family: "TSdeniz"; */
 }
+
 #root {
   width: 100%;
   height: 100%;
@@ -37,6 +40,7 @@ canvas {
   color: white;
   background-color: black;
 }
+
 h5 {
   margin-top: 3px;
   margin-bottom: 8px;
@@ -123,11 +127,13 @@ h2 {
   transition-duration: 0.2s;
   z-index: 99;
 }
+
 .htmlContent1:hover {
   background: #fafafa;
   border: solid #cccccc;
   opacity: 0.7;
 }
+
 .htmlContent2 {
   width: 60px;
   height: 45px;
@@ -143,11 +149,13 @@ h2 {
   transition-duration: 0.2s;
   z-index: 99;
 }
+
 .htmlContent2:hover {
   background: #fafafa;
   border: solid #cccccc;
   opacity: 0.7;
 }
+
 .htmlContent3 {
   width: 60px;
   height: 45px;
@@ -163,6 +171,7 @@ h2 {
   transition-duration: 0.2s;
   z-index: 99;
 }
+
 .htmlContent3:hover {
   background: #fafafa;
   border: solid #cccccc;
@@ -227,29 +236,54 @@ h2 {
     height: 100vw !important;
     margin: 0;
   }
+
   #root {
     width: 100%;
     height: 100%;
   }
+
   canvas {
     position: relative;
     width: 100vh !important;
     height: 100vw !important;
   }
+
   .scene {
     width: 100%;
     height: 100%;
   }
+
   .initailModalContainer {
     width: 100%;
     height: 100%;
   }
+
   .initailModal {
     height: 20vh;
     width: 40vh;
   }
 }
-.toolbar, .navbar {
+
+.toolbar,
+.navbar {
   position: fixed !important;
   min-height: 44px;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-components{
+  filter: blur(100px);
+}
+
+.icon-sidebar.tour-visible{
+  left: 50px;
 }

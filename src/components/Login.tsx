@@ -82,11 +82,8 @@ const Login: React.FC<LoginProps> = ({ onSignupClick, onLoginSuccess }) => {
     <div className="login-container">
       <div className="login-form-box">
         <h1 className="login-title">
-          Welcome Back
+          Login
         </h1>
-        <p className="login-subtitle">
-          Please enter your credentials to login
-        </p>
         
         {error && (
           <div className="login-error">
@@ -95,28 +92,35 @@ const Login: React.FC<LoginProps> = ({ onSignupClick, onLoginSuccess }) => {
         )}
         
         <form onSubmit={handleSubmit} className="login-form">
-          <div>
-            <input
-                placeholder="Enter Email or Phone Number"
-                value={emailOrPhone}
-                onChange={(e) => setEmailOrPhone(e.target.value)}
-                className="login-input"
-                type="text"
-                autoComplete="username"
-                name="username"
-            />
-          </div>
+          {/* Input Container für nebeneinander angeordnete Input-Felder */}
+          <div style={{ 
+            display: 'flex', 
+            gap: '12px',
+            marginBottom: '15px'
+          }}>
+            <div style={{ flex: 1 }}>
+              <input
+                  placeholder="Enter Email or Phone Number"
+                  value={emailOrPhone}
+                  onChange={(e) => setEmailOrPhone(e.target.value)}
+                  className="login-input"
+                  type="text"
+                  autoComplete="username"
+                  name="username"
+              />
+            </div>
 
-          <div>
-            <input
-              placeholder="Enter Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="login-input"
-              type="password"
-              autoComplete="current-password"
-              name="password"
-            />
+            <div style={{ flex: 1 }}>
+              <input
+                placeholder="Enter Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="login-input"
+                type="password"
+                autoComplete="current-password"
+                name="password"
+              />
+            </div>
           </div>
 
           {/* NEU: Remember Me Checkbox */}
@@ -150,6 +154,7 @@ const Login: React.FC<LoginProps> = ({ onSignupClick, onLoginSuccess }) => {
             </label>
           </div>
           
+          {/* Button Container - Login Button wieder einzeln */}
           <button type="submit" className="login-button flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="me-2">
                 <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>

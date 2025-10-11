@@ -39,7 +39,6 @@ const OrientationLock: React.FC<OrientationLockProps> = ({
     const lockOrientation = async () => {
       try {
         await ScreenOrientation.lock({ orientation });
-        console.log(`Locked to ${orientation}`);
       } catch (error) {
         console.log('Screen orientation lock failed:', error);
       }

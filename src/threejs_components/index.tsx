@@ -10,9 +10,11 @@ import { useBottomBarStore } from "../store/bottomBarSlice";
 import { useConfiguratorStore } from "../store/configuratorSlice";
 import { useIndexStore } from "../store/indexSlice";
 import { v4 as uuidv4 } from "uuid"
+import { findSnapTarget, findNearestWallPoint, WALL_ADJUST} from '../utils/wallSnap';
 import { Vector3 } from "three";
 import { ModelLoader } from "./../threejs_components/loader/ModelLoader"
 import { Bloom, DepthOfField, EffectComposer } from "@react-three/postprocessing";
+
 const Scene = () => {
   const { scene, camera } = useThree();
   const raycaster = useRef(new THREE.Raycaster());
@@ -42,79 +44,34 @@ const Scene = () => {
   const [cameraPosition, setCameraPosition] = useState([0, 1, -7]);
   const [cameraTarget, setCameraTarget] = useState([0, 2, -5]);
   const MATERIAL_ITEMS = useIndexStore((select: any) => select.MATERIAL_ITEMS);
-  const cameraLimits = {
-    xMin: -1 * roomSize.width * 3.8 / 600,
-    xMax: roomSize.width * 3.8 / 600,
-    yMin: 0.5,
-    yMax: roomSize.height * 3 / 285,
-    zMin: 1 - 1 * roomSize.length * 7.8 / 600,
-    zMax: 0,
-  };
 
-  const chooseWall = (intersects: any) => {
-    const faceWallDistance = Math.abs(intersects[0].point.z);
-    const backWallDistance = Math.abs(intersects[0].point.z + roomSize.length * 7.8 / 600);
-    const leftWallDistance = Math.abs(intersects[0].point.x - roomSize.width * 7.8 / 600 / 2);
-    const rightWallDistance = Math.abs(roomSize.width * 7.8 / 600 / 2 + intersects[0].point.x);
-    const flagWall = [faceWallDistance, backWallDistance, leftWallDistance, rightWallDistance].indexOf(Math.min(faceWallDistance, backWallDistance, leftWallDistance, rightWallDistance));
-    return flagWall
-  }
-
-  const [dynamicCameraLimits, setDynamicCameraLimits] = useState({
-    xMin: -1 * roomSize.width * 3.8 / 600,
-    xMax: roomSize.width * 3.8 / 600,
-    yMin: 0.5,
-    yMax: roomSize.height * 3 / 285,
-    zMin: 1 - 1 * roomSize.length * 7.8 / 600,
-    zMax: 0,
-  });
-  
   const adjustPrice = (uuid: any) => {
     const cabinetDataByName: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel);
-    setPriceData({
+
+    const priceDataToSet = {
       name: draggedModel,
       uuid: uuid,
       frame: {
-        count: 1,
-        material: cabinetDataByName.materialInfo.Frame
+        count: Number(cabinetDataByName.childObjInfo.frame || cabinetDataByName.childObjInfo.Frame || 0),
+        material: cabinetDataByName.materialInfo.Frame || "Atlas"
       },
       shelf: {
-        count: Number(cabinetDataByName.childObjInfo.Shelf) || 0,
-        material: cabinetDataByName.materialInfo.Shelf
+        count: Number(cabinetDataByName.childObjInfo.shelf || cabinetDataByName.childObjInfo.Shelf || 0),
+        material: cabinetDataByName.materialInfo.Shelf || "Atlas"
       },
       door: {
-        count: Number(cabinetDataByName.childObjInfo.Door) || 0,
-        material: cabinetDataByName.materialInfo.Door
+        count: Number(cabinetDataByName.childObjInfo.door || cabinetDataByName.childObjInfo.Door || 0),
+        material: cabinetDataByName.materialInfo.Door || "Atlas"
       },
       drawer: {
-        count: Number(cabinetDataByName.childObjInfo.Drawer) || 0,
-        material: cabinetDataByName.materialInfo.Drawer
+        count: Number(cabinetDataByName.childObjInfo.drawer || cabinetDataByName.childObjInfo.Drawer || 0),
+        material: cabinetDataByName.materialInfo.Drawer || "Atlas"
       }
-    });
+    };
+
+    setPriceData(priceDataToSet);
     setIsCreated(true);
     setClickOutline([...clickOutline, false]);
-  }
-
-  const setCorrectPosRot = (intersects: any) => {
-    const flagWall = chooseWall(intersects);
-    let casted2DPoint: any, rotation: any;
-    if (flagWall === 0) {
-      casted2DPoint = intersects[0].point.x
-      rotation = [0, 0, 0]
-    }
-    if (flagWall === 1) {
-      casted2DPoint = intersects[0].point.x
-      rotation = [0, 180 * Math.PI / 180, 0]
-    }
-    if (flagWall === 2) {
-      casted2DPoint = intersects[0].point.z
-      rotation = [0, 90 * Math.PI / 180, 0]
-    }
-    if (flagWall === 3) {
-      casted2DPoint = intersects[0].point.z
-      rotation = [0, -90 * Math.PI / 180, 0]
-    }
-    return { position: casted2DPoint, rotation: rotation };
   }
 
   function RaycastToPoint(point: any) {
@@ -129,39 +86,10 @@ const Scene = () => {
     return intersects;
   }
 
-  // Neue Funktion zur sicheren Positionierung hinzufügen
-  const ensureSafePosition = (x: number, y: number, z: number, objectWidth: number = 0.6): [number, number, number] => {
-    // Raumgrenzen berechnen
-    const bounds = {
-      frontWallZ: 0,
-      backWallZ: -1 * roomSize.length * 7.6 / 600 + 0.5,
-      leftWallX: roomSize.width * 7.8 / 600 / 2 - 0.7,
-      rightWallX: -1 * roomSize.width * 7.8 / 600 / 2 + 0.5
-    };
-    
-    // Objektgröße
-    const objectHalfWidth = 0.15;
-    const safeDistance = 0.0;
-    
-    // X-Position korrigieren (links/rechts)
-    const safeLeftLimit = bounds.leftWallX - objectHalfWidth - safeDistance;
-    const safeRightLimit = bounds.rightWallX + objectHalfWidth + safeDistance;
-    
-    let safeX = x;
-    
-    if (safeX > safeLeftLimit) {
-      safeX = safeLeftLimit;
-    } 
-    else if (safeX < safeRightLimit) {;
-      safeX = safeRightLimit;
-    }
-    
-    return [safeX, y, z];
-  };
-
   const handleDrop = (event: any) => {
     if (!camera || !scene) return;
     raycaster.current.camera = camera;
+
     if (event.type === "touchend") {
       event.stopImmediatePropagation();
       mouse.current.x = (event.changedTouches[0].clientX / window.innerWidth) * 2 - 1;
@@ -171,68 +99,133 @@ const Scene = () => {
       mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
       mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
     }
+
     const uuid = uuidv4();
     raycaster.current.setFromCamera(mouse.current, camera);
     const intersects = raycaster.current.intersectObjects(scene.children, true);
 
-    if (intersects[0].object.userData.meshKey === undefined && draggedModel) {
+    if (intersects.length > 0 && intersects[0].object.userData.meshKey === undefined && draggedModel) {
+    //if (intersects[0].object.userData.meshKey === undefined && draggedModel) {
       setWidth(1);
       setHeight(240);
       setDepth(60);
-      const info: any = setCorrectPosRot(intersects);
+
+      // ✅ VEREINFACHT - zurück zum alten System
+      const frontWallZ = 0;
+      const backWallZ = -roomSize.length * 7.8 / 600;
+      const leftWallX = roomSize.width * 7.8 / 600 / 2;
+      const rightWallX = -roomSize.width * 7.8 / 600 / 2;
+
+      const faceWallDistance = Math.abs(intersects[0].point.z - frontWallZ);
+      const backWallDistance = Math.abs(intersects[0].point.z - backWallZ);
+      const leftWallDistance = Math.abs(intersects[0].point.x - leftWallX);
+      const rightWallDistance = Math.abs(intersects[0].point.x - rightWallX);
+
+      const distances = [faceWallDistance, backWallDistance, leftWallDistance, rightWallDistance];
+      const minDistance = Math.min(...distances);
+      const flagWall = distances.indexOf(minDistance);
+
+      let casted2DPoint: any, rotation: any;
+      if (flagWall === 0) {
+        casted2DPoint = intersects[0].point.x;
+        rotation = [0, 0, 0];
+      } else if (flagWall === 1) {  // ← FIX: else if
+        casted2DPoint = intersects[0].point.x;
+        rotation = [0, 180 * Math.PI / 180, 0];
+      } else if (flagWall === 2) {  // ← FIX: else if
+        casted2DPoint = intersects[0].point.z;
+        rotation = [0, 90 * Math.PI / 180, 0];
+      } else if (flagWall === 3) { // ← FIX: else if
+        casted2DPoint = intersects[0].point.z;
+        rotation = [0, -90 * Math.PI / 180, 0];
+      }
+
+      const info = { position: casted2DPoint, rotation: rotation };
       if (info !== null) {
         const droppedModelInfo: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel);
-        const darBaseCategory = MATERIAL_ITEMS.find((cat: any) => cat.name === "DAR BASE");
-        const defaultMaterial = {
-          name: darBaseCategory?.textures[0]?.name || "Default",
-          url: darBaseCategory?.textures[0]?.textureSrc || "",
-          category: "DAR BASE"
+
+        // Normalisiere Keys zu Großbuchstaben (Backend liefert lowercase)
+        const normalizeKey = (key: string) => key.charAt(0).toUpperCase() + key.slice(1).toLowerCase();
+
+        // ✅ Materials vom Backend verwenden (materialInfo)
+        const getBackendMaterial = (componentKey: string) => {
+          const materialType = droppedModelInfo.materialInfo?.[componentKey] || "Atlas";
+          const category = materialType === "Cleaf" ? "DAR LUX" :
+                          materialType === "Egger" ? "DAR PLUS" : "DAR BASE";
+
+          // Finde entsprechende Material-Kategorie
+          const materialCategory = MATERIAL_ITEMS.find((cat: any) => cat.name === category);
+          const defaultTexture = materialCategory?.textures?.[0];
+
+          return {
+            name: defaultTexture?.name || materialType,
+            url: defaultTexture?.textureSrc || "",
+            category: category,
+            materialType: materialType
+          };
         };
 
-        setPlacedModels([...placedModels, {
+        const newPlacedModel = {
           uuid: uuid,
           id: droppedModelInfo.id,
           components: Object.fromEntries(Object.entries(droppedModelInfo.childObjInfo)
-            .filter(([key, value]: any) => ['Frame', 'Shelf', 'Drawer', 'Door'].includes(key) && value > 0)
-            .map(([key]) => [key, 1])), // 0 -> 1 ändern!
+            .filter(([key, value]: any) => {
+              const normalizedKey = normalizeKey(key);
+              return ['Frame', 'Shelf', 'Drawer', 'Door'].includes(normalizedKey) && Number(value) > 0;
+            })
+            .map(([key]) => [normalizeKey(key), 1])),
           materials: Object.fromEntries(Object.entries(droppedModelInfo.childObjInfo)
-            .filter(([key, value]: any) => ['Frame', 'Shelf', 'Drawer', 'Door'].includes(key) && value > 0)
-            .map(([key]) => [key, defaultMaterial])) // Standard-Material für alle Teile
-        }])
+            .filter(([key, value]: any) => {
+              const normalizedKey = normalizeKey(key);
+              return ['Frame', 'Shelf', 'Drawer', 'Door'].includes(normalizedKey) && Number(value) > 0;
+            })
+            .map(([key]) => {
+              const normalizedKey = normalizeKey(key);
+              return [normalizedKey, getBackendMaterial(normalizedKey)];
+            }))
+        };
 
-        const flagWall = chooseWall(intersects);
+        setPlacedModels([...placedModels, newPlacedModel]);
+
         switch (flagWall) {
-          case 0:
+          case 0: // Front Wall
             if (RaycastToPoint([info.position - 0.5, 1, -1]).length === 1 && RaycastToPoint([info.position + 0.5, 1, -1]).length === 1) {
-              // Sichere Position berechnen
-              const [safeX, safeY, safeZ] = ensureSafePosition(info.position, 0, -0.57);
+              // ✅ ANGEPASST: Einheitlicher Abstand 0.14
+              const [safeX, safeY, safeZ] = [info.position, 0, WALL_ADJUST.front];
               setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
               adjustPrice(uuid);
-            } 
-            
+            }
             break;
-          case 1:
+
+          case 1: // Back Wall
             if (RaycastToPoint([info.position - 0.5, 1, -1 * roomSize.length * 7.8 / 600 + 0.5]).length === 1 && RaycastToPoint([info.position + 0.5, 1, -1 * roomSize.length * 7.8 / 600 + 0.5]).length === 1) {
-              const [safeX, safeY, safeZ] = ensureSafePosition(info.position, 0, -1 * roomSize.length * 7.6 / 600 + 0.5);
+              // ✅ ANGEPASST: Von 0.57 auf 0.14
+              const [safeX, safeY, safeZ] = [info.position, 0, -roomSize.length * 7.8 / 600 + WALL_ADJUST.back];
               setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
               adjustPrice(uuid);
             }
             break;
-          case 2:
-            if (RaycastToPoint([roomSize.width * 7.8 / 600 / 2 - 0.7, 1, info.position - 0.5]).length === 1 && RaycastToPoint([roomSize.width * 7.8 / 600 / 2 - 0.7, 1, info.position + 0.5]).length === 1) {
-              const [safeX, safeY, safeZ] = ensureSafePosition(roomSize.width * 7.8 / 600 / 2 - 0.7, 0, info.position);
+
+          case 2: // Left Wall
+            console.log(`🔍 RAYCAST CHECK: [${roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.left}, 1, ${info.position - 0.5}]`);
+            if (RaycastToPoint([roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.left, 1, info.position - 0.5]).length === 1 && RaycastToPoint([roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.left, 1, info.position + 0.5]).length === 1) {
+              const [safeX, safeY, safeZ] = [roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.left, 0, info.position];
               setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
+              console.log(`📍 SCENE SENDS: [${safeX}, ${safeY}, ${safeZ}]`);
               adjustPrice(uuid);
             }
             break;
-          default:
-            if (RaycastToPoint([-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 1, info.position - 0.5]).length === 1 && RaycastToPoint([-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 1, info.position + 0.5]).length === 1) {
-              const [safeX, safeY, safeZ] = ensureSafePosition(-1 * roomSize.width * 7.8 / 600 / 2 + 0.5, 0, info.position);
+
+          default: // Right Wall (case 3)
+            if (RaycastToPoint([-1 * roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.right, 1, info.position - 0.5]).length === 1 && RaycastToPoint([-1 * roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.right, 1, info.position + 0.5]).length === 1) {
+              // ✅ ANGEPASST: Von 0.5 auf 0.14
+              const [safeX, safeY, safeZ] = [-1 * roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.right, 0, info.position];
               setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
               adjustPrice(uuid);
             }
             break;
         }
+
         setShowCuboidCollider([...showCuboidCollider, true]);
         setDraggedModel("");
         return;
@@ -267,66 +260,106 @@ const Scene = () => {
     };
   });
 
+  const getCameraLimits = useMemo(() => {
+    const room3DHeight = roomSize.height / 285;
+    const room3DWidth = roomSize.width * 7.8 / 600;
+    const room3DLength = roomSize.length * 7.8 / 600;
+    const safeDistance = Math.min(room3DWidth, room3DLength) * 0.5;
+    const startDistance = Math.min(safeDistance, 2.7);
+    const finalStartDistance = Math.max(startDistance, 1.5);
+
+    return {
+      // Kamera-Target (geradeaus - gleiche Höhe wie Kamera)
+      target: [0, room3DHeight * 2, -room3DLength / 2] as [number, number, number],
+
+      // Kamera-Position (in Raummitte, leicht erhöht)
+      position: [0, room3DHeight * 2, -room3DLength / 2 - finalStartDistance] as [number, number, number],
+
+      // Zoom-Grenzen
+      minDistance: 1,
+      startDistance: finalStartDistance,
+      maxDistance: finalStartDistance
+    };
+  }, [roomSize]);
+
+  const limits = getCameraLimits;
+
+  // 🎯 Automatische Kamera-Repositionierung bei Raum-Änderungen
   useEffect(() => {
-    const handleCameraUpdate = (event: any) => {
-      const { position, target } = event.detail;
-      if (camera && position) {
-        camera.position.set(position[0], position[1], position[2]);
-        camera.updateProjectionMatrix();
+    if (!camera) return;
+
+    // Neue Position und Target aus den aktualisierten Limits
+    const newCameraPos = new THREE.Vector3(...limits.position);
+    const newTarget = new THREE.Vector3(...limits.target);
+
+    // Sanfte Animation zur neuen Position
+    const startPos = camera.position.clone();
+    const startTime = Date.now();
+    const duration = 800; // 0.8 Sekunden Animation
+
+    const animateCamera = () => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+
+      // Smooth easing function
+      const easeProgress = 1 - Math.pow(1 - progress, 3);
+
+      // Interpolate position
+      const currentPos = new THREE.Vector3().lerpVectors(startPos, newCameraPos, easeProgress);
+      camera.position.copy(currentPos);
+
+      // Update camera
+      camera.updateProjectionMatrix();
+
+      if (progress < 1) {
+        requestAnimationFrame(animateCamera);
       }
     };
 
-    window.addEventListener('updateCamera', handleCameraUpdate);
-    return () => window.removeEventListener('updateCamera', handleCameraUpdate);
-  }, [camera]);
+    // Start animation
+    animateCamera();
 
-  const getDynamicLimits = () => {
-    const room3DWidth = roomSize.width * 7.8 / 600;
-    const room3DLength = roomSize.length * 7.8 / 600;
-    
-    return {
-      maxDistance: Math.max(room3DWidth, room3DLength) - 5,
-      minDistance: 0.5,
-      xMin: -room3DWidth / 2 - 1,    
-      xMax: room3DWidth / 2 + 1,     
-      zMin: -room3DLength - 1,       
-      zMax: -0.5,                    
-      yMin: 0.3,
-      yMax: 15
-    };
-  };
-
-  const limits = getDynamicLimits();
+  }, [roomSize.width, roomSize.height, roomSize.length, camera]);
 
   return (
     <>
       <OrbitControls
         camera={camera}
         enabled={isOrbitState}
-        target={[0, 2, -5]}
+        target={limits.target}
         makeDefault
-        maxPolarAngle={Math.PI / 2}
-        minPolarAngle={Math.PI / 2}     
-        maxDistance={limits.maxDistance}
-        minDistance={limits.minDistance}
-        screenSpacePanning={true}
-        enablePan={true}                 
-        enableRotate={true}             
-        enableZoom={true}     
+        enableDamping={false}
+        rotateSpeed={0.5}    // ← Langsameres Drehen
+        zoomSpeed={0.8}      // ← Langsameres Zoomen
+        panSpeed={0.6} 
+
+        // 🔒 Position FEST in Raummitte - kein Pan/Move erlaubt
+        enablePan={false}
+        enableRotate={true}
+        enableZoom={true}
+
+        // 📏 Begrenzte vertikale Rotation (etwas hoch/runter)
+        minPolarAngle={Math.PI / 3}         // Etwas nach oben schauen erlaubt
+        maxPolarAngle={Math.PI / 1.5}       // Etwas nach unten schauen erlaubt
+
+        // 🔍 Zoom: Nur reinzoomen, maxDistance = Startpunkt
+        minDistance={1}                              // Nah ranzoomen erlaubt
+        maxDistance={limits.startDistance}          // Maximal = Startposition
+
+        onChange={(e) => {
+          if (!e?.target?.object) return;
+          const currentDistance = e.target.getDistance();
+          const pos = e.target.object.position;
+        }}
+
         onStart={() => setOrbitControlState(true)}
         onEnd={() => setOrbitControlState(false)}
-        onChange={(e: any) => {
-          const pos = e.target.object.position;
-          
-          const oldPos = { x: pos.x, y: pos.y, z: pos.z };
-          
-          // Begrenzung anwenden
-          pos.x = Math.max(limits.xMin, Math.min(limits.xMax, pos.x));
-          pos.z = Math.max(limits.zMin, Math.min(limits.zMax, pos.z));
-          pos.y = 2;
-        }}
       />
-      <PerspectiveCamera makeDefault fov={50} position={[0, 1, -7]} />
+      <PerspectiveCamera
+        makeDefault
+        fov={50}
+        position={limits.position}
+      />
       <directionalLight
         color={"rgb(255, 255, 255)"}
         intensity={1.8}

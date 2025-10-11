@@ -27,17 +27,12 @@ export const getAllDesignModels = async () => {
         'Access-Control-Allow-Credentials': 'true',
       }
     });
-    
-    // transform URLs
-    const transformedData = response.data.map((model: any) => ({
-      ...model,
-      modelUrl: transformModelUrl(model.modelUrl),
-      thumbnailSrc: transformThumbnailUrl(model.thumbnailSrc)
-    }));
-    
-    return transformedData;
+
+    // Backend liefert bereits vollständige CloudFront URLs, keine Transformation nötig
+    return response.data;
   } catch (error) {
     console.error('Fetch error:', error);
+    throw error; // Re-throw für besseres Error Handling
   }
 };
 

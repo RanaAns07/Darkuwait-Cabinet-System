@@ -40,41 +40,6 @@ function App() {
   const [showAccountPanel, setShowAccountPanel] = useState<boolean>(false);
   const [pendingPayment, setPendingPayment] = useState<boolean>(false);
 
-  // ✅ NEU: Tour Event Listeners hinzufügen
-  useEffect(() => {
-    const handleCabinetSelected = () => {
-      console.log("🎯 App: Cabinet Selected Event");
-      setTourStepStatus(prev => ({ ...prev, cabinetSelected: true }));
-    };
-
-    const handleCabinetPlaced = () => {
-      console.log("🎯 App: Cabinet Placed Event");
-      setTourStepStatus(prev => ({ ...prev, cabinetPlaced: true }));
-    };
-
-    const handleSizeAdjusted = () => {
-      console.log("🎯 App: Size Adjusted Event");
-      setTourStepStatus(prev => ({ ...prev, sizeAdjusted: true }));
-    };
-
-    const handleMaterialSelected = () => {
-      console.log("🎯 App: Material Selected Event");
-      setTourStepStatus(prev => ({ ...prev, materialSelected: true }));
-    };
-
-    // Event Listeners hinzufügen
-    window.addEventListener('tour:cabinetSelected', handleCabinetSelected);
-    window.addEventListener('tour:cabinetPlaced', handleCabinetPlaced);
-    window.addEventListener('tour:sizeAdjusted', handleSizeAdjusted);
-    window.addEventListener('tour:materialSelected', handleMaterialSelected);
-
-    return () => {
-      window.removeEventListener('tour:cabinetSelected', handleCabinetSelected);
-      window.removeEventListener('tour:cabinetPlaced', handleCabinetPlaced);
-      window.removeEventListener('tour:sizeAdjusted', handleSizeAdjusted);
-      window.removeEventListener('tour:materialSelected', handleMaterialSelected);
-    };
-  }, []);
 
   // ✅ NEU: Check für Language Selection
   useEffect(() => {
@@ -83,10 +48,6 @@ function App() {
       setIsSelectedLan(true);
     }
   }, []);
-
-  // ALLE EXISTING FUNCTIONS BLEIBEN UNVERÄNDERT:
-  // handleRedirectToWebsite, handlePaymentAuthRequired, handlePersonIconClick, 
-  // handleLoginSuccess, handleLogout, etc.
 
   const handleRedirectToWebsite = () => {
     window.location.href = 'https://dar-kuwait.com';
@@ -97,9 +58,7 @@ function App() {
       models: useModelStore.getState().droppedModel,
       placed: useIndexStore.getState().placedModels
     };
-    
-    console.log("🔄 BACKUP wird erstellt:", backupData);
-    console.log("📦 Models Count:", backupData.models?.length);
+
     
     sessionStorage.setItem('paymentBackup', JSON.stringify(backupData));
     
@@ -124,14 +83,8 @@ function App() {
       
       const backup = sessionStorage.getItem('paymentBackup');
       
-      console.log("🔍 BACKUP gefunden:", !!backup);
-      console.log("📦 BACKUP Inhalt:", backup);
-      
       if (backup) {
         const data = JSON.parse(backup);
-        
-        console.log("🔄 RESTORE wird ausgeführt:", data);
-        console.log("📦 Models beim Restore:", data.models?.length);
         
         const setDroppedModel = useModelStore.getState().setDroppedModel;
         const setPlacedModels = useIndexStore.getState().setPlacedModels;
@@ -141,7 +94,6 @@ function App() {
         
         setTimeout(() => {
           const currentModels = useModelStore.getState().droppedModel;
-          console.log("✅ Models nach Restore:", currentModels?.length);
         }, 100);
         
         sessionStorage.removeItem('paymentBackup');
@@ -326,14 +278,12 @@ function App() {
       />
       */}
       
-      <Routes>
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/" element={
-          <OrientationLock>
-            <Root isInitialLoading={isInitialLoading} />
-          </OrientationLock>  
-        } />
-      </Routes>
+      <OrientationLock>
+        <Routes>
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/" element={<Root isInitialLoading={isInitialLoading} />} />
+        </Routes>
+      </OrientationLock>
     </BrowserRouter>
   );
 }

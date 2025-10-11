@@ -89,8 +89,50 @@ export function Configurator() {
   const [animatedPrice, setAnimatedPrice] = useState(0);
   const { isAutoSaving } = useAutoSave(computedPrice);
   const { isLoading } = useInitialLoad(setComputedPrice);
-  
- 
+  const [materialPrices, setMaterialPrices] = useState<{ [key: string]: number }>({});
+  const [showCategoryButtons, setShowCategoryButtons] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [openAccordion, setOpenAccordion] = useState<string>("");
+  const [activeCategory, setActiveCategory] = useState<string>("");
+  const [shouldUpdatePrice, setShouldUpdatePrice] = useState(false);
+  const [priceDifferences, setPriceDifferences] = useState<{ [key: string]: number }>({});
+  const [availableComponents, setAvailableComponents] = useState<string[]>([]);
+
+  const [stepProgress, setStepProgress] = useState({
+    Frame: false,
+    Shelf: false,
+    Drawer: false,
+  });
+
+  const categoryHasMaterials = (categoryName: string) => {
+    if (!seletedModel || !selectedMesh) return false;
+    const model = placedModels.find((m: any) => m.uuid === seletedModel.uuid);
+    if (!model || !model.materials || !model.materials[selectedMesh]) return false;
+    const materialCategory = model.materials[selectedMesh].category;
+    const categoryMapping: { [key: string]: string } = {
+      "Base": "DAR BASE", "Lux": "DAR LUX", "Plus": "DAR PLUS"
+    };
+    return materialCategory === categoryMapping[categoryName];
+  };
+
+  const selectCategory = (category: string) => {
+    if (activeCategory === category) return;
+    setActiveCategory(category);
+    setIsclickedMaterialCategory(category);
+    const materialType = category === "Lux" ? "Cleaf" : category === "Plus" ? "Egger" : "Atlas";
+    setMaterialKind(materialType);
+  };
+
+  const toggleAccordion = (category: string) => {
+    setOpenAccordion(openAccordion === category ? "" : category);
+
+    setIsclickedMaterialCategory(category);
+    const materialType = category === "Lux" ? "Cleaf" :
+      category === "Plus" ? "Egger" : "Atlas";
+    setMaterialKind(materialType);
+  };
+
   let images: any;
   selectedMesh === "Door" ? images = [URLs.BASECATEGORY, URLs.LUXCATEGORY, URLs.PLUSCATEGORY, URLs.OTHERCATEGORY] : images = [URLs.BASECATEGORY, URLs.LUXCATEGORY, URLs.PLUSCATEGORY]// Your image URLs
 
@@ -105,56 +147,192 @@ export function Configurator() {
     };
   }, []);
 
-  const fetchPriceUpdate = async () => {
+  const getComponentPrice = async (cabinetId: any, cabinetUuid: any, component: any, materialType: any, count: any) => {
+    try {
+      const priceData = await getPrice({
+        name: cabinetId,
+        uuid: cabinetUuid,
+        component: component,
+        count: count,
+        material: materialType
+      });
+      return priceData?.subPrice || 0;
+    } catch (error) {
+      console.error(`Error getting price for ${component}:`, error);
+      return 0;
+    }
+  };
+
+  const calculateCabinetPrice = async (cabinet: any) => {
+    const model = placedModels.find((m: any) => m.uuid === cabinet.uuid);
+    const cabinetItem = CABINET_ITEMS.find((item: any) => item.id === cabinet.id);
+
+    if (!cabinetItem) {
+      return { total: 0, components: { Frame: 0, Shelf: 0, Door: 0, Drawer: 0 } };
+    }
+
+    const components = ['Frame', 'Shelf', 'Door', 'Drawer'];
+    const componentPrices: any = { Frame: 0, Shelf: 0, Door: 0, Drawer: 0 };
+    let totalPrice = 0;
+
+    for (const component of components) {
+      // Backend liefert lowercase Keys
+      const lowerComponent = component.toLowerCase();
+      const count = Number(cabinetItem.childObjInfo?.[lowerComponent] || cabinetItem.childObjInfo?.[component] || 0);
+
+      if (count > 0) {
+        // Material aus dem Model auslesen
+        let materialType = "Atlas"; // Default nur als Fallback
+
+        if (model?.materials?.[component]) {
+          const materialCategory = model.materials[component].category;
+          materialType = materialCategory === "DAR LUX" ? "Cleaf" :
+            materialCategory === "DAR PLUS" ? "Egger" : "Atlas";
+        }
+
+        const componentPrice = await getComponentPrice(
+          cabinet.id,
+          cabinet.uuid,
+          component,
+          materialType,
+          count
+        );
+
+        componentPrices[component] = componentPrice;
+        totalPrice += componentPrice;
+      } else {
+        componentPrices[component] = 0;
+      }
+    }
+
+    return { total: totalPrice, components: componentPrices };
+  };
+
+  const fetchPriceUpdate = async (oldMaterialType: any, newMaterialType: any) => {
     setIsLoading(true);
-    const predictedPrice = await getPrice(price);
-    let predictModelPrice: any = 0;
-    if (droppedModel.length === 0) predictModelPrice = 0;
-    predictedPrice.component && setComputedPrice((prev: any) => ({ ...prev, Total: prev?.Total + predictedPrice?.subPrice, [predictedPrice?.component]: prev[predictedPrice?.component] + predictedPrice?.subPrice }));
+
+    try {
+      // ✅ SCHRITT 1: Alten Preis berechnen (nur wenn Material vorher gesetzt war)
+      const oldComponentPrice = oldMaterialType && oldMaterialType !== "Atlas"
+        ? await getComponentPrice(price.name, price.uuid, price.component, oldMaterialType, price.count)
+        : 0;
+
+      // ✅ SCHRITT 2: Neuen Preis berechnen
+      const newComponentPrice = await getComponentPrice(
+        price.name,
+        price.uuid,
+        price.component,
+        newMaterialType,
+        price.count
+      );
+
+      // ✅ SCHRITT 3: Differenz anwenden
+      const priceDifference = newComponentPrice - oldComponentPrice;
+
+      setComputedPrice((prev: any) => ({
+        ...prev,
+        Total: (prev?.Total || 0) + priceDifference,
+        [price.component]: (prev?.[price.component] || 0) + priceDifference
+      }));
+
+    } catch (error) {
+      console.error("Error in fetchPriceUpdate:", error);
+    }
+
+    setIsLoading(false);
+  };
+
+  const fetchPriceDelete = async () => {
+    setIsLoading(true);
+
+    if (droppedModel.length === 0) {
+      // Wenn keine Cabinets mehr da sind, alles auf 0 setzen
+      setComputedPrice({
+        Total: 0,
+        Frame: 0,
+        Drawer: 0,
+        Shelf: 0,
+        Door: 0,
+      });
+    } else {
+      // ✅ KOMPLETT NEUBERECHNUNG aller verbleibenden Cabinets
+      console.log(`🔄 Recalculating prices for ${droppedModel.length} remaining cabinets`);
+
+      let newPrices: any = {
+        Total: 0,
+        Frame: 0,
+        Drawer: 0,
+        Shelf: 0,
+        Door: 0
+      };
+
+      // Jeden verbleibenden Cabinet durchrechnen
+      for (const cabinet of droppedModel) {
+        const cabinetPriceData = await calculateCabinetPrice(cabinet);
+
+        console.log(`📦 Cabinet ${cabinet.id}: ${cabinetPriceData.total}KD`, cabinetPriceData.components);
+
+        // Zum Gesamtpreis addieren
+        newPrices.Total += cabinetPriceData.total;
+        newPrices.Frame += cabinetPriceData.components.Frame;
+        newPrices.Drawer += cabinetPriceData.components.Drawer;
+        newPrices.Shelf += cabinetPriceData.components.Shelf;
+        newPrices.Door += cabinetPriceData.components.Door;
+      }
+
+      setComputedPrice(newPrices);
+    }
+
+    setIsDeleted(false);
     setIsLoading(false);
   };
 
   const fetchPriceCreate = async () => {
     setIsLoading(true);
-    var baseModelPrice: any = await getBaseModelPrice(priceData);
-    setComputedPrice((prev: any) => ({
-      ...prev,
-      Total: (prev?.Total || 0) + baseModelPrice?.price || 0,
-      Frame: (prev?.Frame || 0) + baseModelPrice?.frame?.Price || 0,
-      Drawer: (prev?.Drawer || 0) + baseModelPrice?.drawer?.Price || 0,
-      Shelf: (prev?.Shelf || 0) + baseModelPrice?.shelf?.Price || 0,
-      Door: (prev?.Door || 0) + baseModelPrice?.door?.Price || 0,
-    }));
+
+    try {
+      await getBaseModelPrice(priceData);
+
+      // Neues Cabinet ist das letzte in droppedModel
+      const newCabinet = droppedModel[droppedModel.length - 1];
+      const cabinetPriceData = await calculateCabinetPrice(newCabinet);
+
+      setComputedPrice((prev: any) => ({
+        ...prev,
+        Total: (prev?.Total || 0) + cabinetPriceData.total,
+        Frame: (prev?.Frame || 0) + cabinetPriceData.components.Frame,
+        Drawer: (prev?.Drawer || 0) + cabinetPriceData.components.Drawer,
+        Shelf: (prev?.Shelf || 0) + cabinetPriceData.components.Shelf,
+        Door: (prev?.Door || 0) + cabinetPriceData.components.Door,
+      }));
+    } catch (error) {
+      console.error("Error in fetchPriceCreate:", error);
+    }
+
     setIsLoading(false);
   };
 
   /*useEffect(() => {
-    /*console.log("=== MATERIAL DEBUG ===");
-    console.log("placedModels:", placedModels);
-    console.log("droppedModel:", droppedModel);
-    
-    if (placedModels && placedModels.length > 0) {
-      console.log("📦 Checking materials in placedModels:");
-      placedModels.forEach((model: any, index: number) => {
-        console.log(`Model ${index + 1}:`, {
-          id: model.id,
-          uuid: model.uuid,
-          hasMaterials: !!model.materials,
-          materials: model.materials,
-          components: model.components
-        });
-        
-        if (model.materials) {
-          Object.keys(model.materials).forEach(component => {
-            console.log(`  ${component}:`, model.materials[component]);
-          });
-        }
-      });
-    } else {
-      console.log("❌ No placedModels found");
-    }
-  }, [placedModels, droppedModel]);*/
+    if (droppedModel.length > 0 && activePanel !== 'color') {
+      setActivePanel('color');
 
+      // Frame automatisch vorauswählen
+      if (!selectedMesh) {
+        handleComponent("Frame");
+      }
+
+      if (seletedModel) {
+        const available = ['Frame', 'Shelf', 'Drawer', 'Door'].filter(component => {
+          const count = Number(CABINET_ITEMS.find((ele: any) => ele.id === seletedModel?.id)?.childObjInfo?.[component] || 0);
+          return count > 0;
+        });
+        setAvailableComponents(available);
+      }
+
+    }
+  }, [droppedModel.length]);*/
+
+  /*
   const fetchPriceDelete = async () => {
     setIsLoading(true);
     let predictedPrice: any = 0;
@@ -185,11 +363,13 @@ export function Configurator() {
       setIsLoading(false);
     }
   };
+  */
+
   const triggerTourEvent = (eventName: string) => {
-    console.log(`🎯 Triggering tour event: ${eventName}`);
     const event = new CustomEvent(eventName);
     window.dispatchEvent(event);
   };
+
   const fetchPaymentDetail = async (paymentPayload: any) => {
     setIsLoading(true);
     try {
@@ -286,7 +466,9 @@ export function Configurator() {
       }
       const requiredComponents = ["Frame", "Shelf", "Door", "Drawer"].filter(
         component => {
-          const isRequired = cabinetItem.childObjInfo[component] > 0;
+          // Backend liefert lowercase Keys
+          const lowerComponent = component.toLowerCase();
+          const isRequired = (cabinetItem.childObjInfo[lowerComponent] || cabinetItem.childObjInfo[component] || 0) > 0;
           return isRequired;
         }
       );
@@ -311,46 +493,6 @@ export function Configurator() {
         });
       }
     });
-    
-    {/* 
-    // Drucke die vollständige Fehler-Liste aus
-    console.log("\nZusammenfassung fehlender Materialien:");
-    console.log(modelsWithMissingMaterials);
-
-    if (modelsWithMissingMaterials.length > 0) {
-      // Erweiterte Fehlermeldung mit mehr Details
-      toast.error(
-        <div className="error-container">
-          <div className="error-title">
-            {letters[selectedLan].Select_Materials || "Material Selection Required"}
-          </div>
-          <div className="error-message">
-            {letters[selectedLan].Missing_Materials || "Please select materials for these components:"}
-          </div>
-          <ul className="error-list">
-            {modelsWithMissingMaterials.map((item, index) => (
-              <li key={index}>
-                <strong>{item.name}</strong> (ID: {item.id}):
-                {item.missingComponents.map(comp =>
-                  comp === "Shelf" ? " Interior" : ` ${comp}`
-                ).join(', ')}
-              </li>
-            ))}
-          </ul>
-        </div>,
-        {
-          position: "top-center",
-          autoClose: 10000, // Längere Anzeigezeit für mehr Informationen
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          className: "custom-toast-error",
-        }
-      );
-      return;
-    }
-    */}
 
     const getUserIP = async () => {
       try {
@@ -442,9 +584,14 @@ export function Configurator() {
 
           if (count > 0) {
             try {
-              if (computedPrice && computedPrice[componentName] !== undefined) {
-                componentPrice = computedPrice[componentName];
-              }
+              const priceData = await getPrice({
+                name: item.id,
+                uuid: item.uuid,
+                component: componentName,
+                count: count,
+                material: materialType
+              });
+              componentPrice = priceData?.subPrice || 0;
             } catch (error) {
               console.error(`Error getting price for ${componentName}:`, error);
             }
@@ -489,11 +636,13 @@ export function Configurator() {
       measurementDate: new Date().toISOString(),
       comments: `This is a design data with ${droppedModel.length} cabinet(s)`,
       type: 'Design',
-      lineItems: droppedModel.map((item: any) => ({
+      lineItems: orderItems.map((item: any) => ({
         id: item.uuid,
-        description: item.id
+        description: item.id,
+        totalPrice: item.totalPrice,
+        components: item.components
       })),
-      customerId: userid
+      customerId: userId
     };
 
     const response = await fetch('https://darkw.ai/api/measurements', {
@@ -566,11 +715,18 @@ export function Configurator() {
 
     const updatedOrderData = {
       ...orderData,
-      designScreenshots: screenshots
+      designScreenshots: screenshots,
+      computedPrice: computedPrice  // ✅ Add computedPrice to orderData
     };
     setOrderData(updatedOrderData);
 
-    console.log(orderData.fullModelData);
+    // ✅ Also save to sessionStorage for Terms page
+    try {
+      sessionStorage.setItem('fullOrderData', JSON.stringify(updatedOrderData));
+    } catch (error) {
+      console.error('Failed to save fullOrderData to sessionStorage:', error);
+    }
+
     if (responsePayData && responsePayData._id) {
       navigate(`/terms?designId=${responsePayData._id}`);
     }
@@ -578,67 +734,172 @@ export function Configurator() {
     return orderData;
   };
 
+  const loadMaterialPrices = async (category: string) => {
+    if (!price.uuid || !price.component) return;
+
+    const materialType = category === "DAR LUX" ? "Cleaf" :
+      category === "DAR PLUS" ? "Egger" : "Atlas";
+
+    const materialItems = MATERIAL_ITEMS.find((item: any) => item.name === category);
+    if (!materialItems) return;
+
+    const prices: { [key: string]: number } = {};
+
+    for (const texture of materialItems.textures) {
+      try {
+        const priceData = await getPrice({
+          ...price,
+          material: materialType
+        });
+        prices[texture.textureSrc] = priceData.subPrice || 0;
+      } catch (error) {
+        prices[texture.textureSrc] = 0;
+      }
+    }
+
+    setMaterialPrices(prices);
+  };
+
+  const getPriceDifference = (textureUrl: string) => {
+    const currentPrice = materialPrices[useBottomBarStore.getState().selectedMaterial] || 0;
+    const newPrice = materialPrices[textureUrl] || 0;
+    return newPrice - currentPrice;
+  };
+
   const handleComponent = (component: string) => {
     let temp: string = component;
-    const count = Number(CABINET_ITEMS.find((ele: any) => ele.id == seletedModel?.id)?.childObjInfo?.[temp]);
-    if (!count) return;
-    
+    const cabinetItem = CABINET_ITEMS.find((ele: any) => ele.id == seletedModel?.id);
+    const lowerComponent = component.toLowerCase();
+    const count = Number(cabinetItem?.childObjInfo?.[lowerComponent] || cabinetItem?.childObjInfo?.[component] || 0);
+
+    if (!count) {
+      return;
+    }
+
     setClickedComponent(temp);
     setSelectedMesh(temp);
     setPrice({ name: seletedModel.id, uuid: seletedModel.uuid, component: temp, count: count });
     setSelectedMaterial("");
 
-    // ✅ NEU: Tour Event für Komponenten-Auswahl (Vorbereitung für Material)
-    console.log(`🎯 Component selected: ${component}`);
+    // Zurück zur Kategorie-Ansicht bei Komponenten-Wechsel
+    setShowCategoryButtons(true);
+    setSelectedCategory(null);
   };
 
+  const handleCategorySelection = (category: string) => {
+    setIsTransitioning(true);
+    setSelectedCategory(category);
+
+    setIsclickedMaterialCategory(category);
+
+    const materialType = category === "Lux" ? "Cleaf" :
+      category === "Plus" ? "Egger" : "Atlas";
+    setMaterialKind(materialType);
+
+    setTimeout(() => {
+      setShowCategoryButtons(false);
+      setIsTransitioning(false);
+    }, 300);
+  };
+
+  const unlockNextComponent = () => {
+    const componentOrder = ['Frame', 'Shelf', 'Drawer', 'Door'];
+    const currentIndex = componentOrder.indexOf(selectedMesh);
+
+    if (currentIndex < componentOrder.length - 1) {
+      // Nächste verfügbare Komponente finden
+      for (let i = currentIndex + 1; i < componentOrder.length; i++) {
+        const nextComponent = componentOrder[i];
+        const cabinetItem = CABINET_ITEMS.find((ele: any) => ele.id == seletedModel?.id);
+        const lowerComponent = nextComponent.toLowerCase();
+        const count = Number(cabinetItem?.childObjInfo?.[lowerComponent] || cabinetItem?.childObjInfo?.[nextComponent] || 0);
+
+        if (count > 0) {
+          setTimeout(() => {
+            handleComponent(nextComponent);
+          }, 500);
+          return;
+        }
+      }
+    } else {
+      // Letztes Element erreicht - Panel schließen
+      setTimeout(() => {
+        setActivePanel(null);
+      }, 1000);
+    }
+  };
+
+  // Erweiterte Material-Auswahl Funktion
   const handleMaterialSelection = (texture: any, materialType: string, category: string) => {
-    console.log(`🎯 Material being selected:`, { texture: texture.name, materialType, category });
-    
+    // ✅ WICHTIG: Altes Material VORHER auslesen
+    const selectedModel = placedModels.find((m: any) => m.uuid === price.uuid);
+    let oldMaterialType = "Atlas"; // Default
+
+    if (selectedModel?.materials?.[price.component]) {
+      const oldCategory = selectedModel.materials[price.component].category;
+      oldMaterialType = oldCategory === "DAR LUX" ? "Cleaf" :
+        oldCategory === "DAR PLUS" ? "Egger" : "Atlas";
+    }
+
+    console.log(`🔄 Material change: ${oldMaterialType} → ${materialType}`);
+
     // UI aktualisieren
     setSelectedMaterial(texture.textureSrc);
 
-    // Kopie der Modelle erstellen
+    // Modelle aktualisieren
     const updatedModels = placedModels.map((item: any) => {
       if (item.uuid === price.uuid) {
-        // Materials-Objekt initialisieren falls es nicht existiert
         if (!item.materials) item.materials = {};
-
-        // Material für die aktuelle Komponente aktualisieren
         item.materials[price.component] = {
           name: texture.name || `${materialKind || 'Default'} Material`,
           url: texture.textureSrc,
-          category: category
+          category: category === "Base" ? "DAR BASE" :
+            category === "Lux" ? "DAR LUX" : "DAR PLUS"
         };
 
-        console.log("💾 Material gespeichert für:", item.id, price.component);
-
-        // Komponenten-Flag setzen
         if (!item.components) item.components = {};
         item.components[price.component] = 1;
       }
       return item;
     });
 
-    // State aktualisieren
     setPlacedModels([...updatedModels]);
 
-    // Preis-Berechnung aktualisieren
-    setPrice({ ...price, material: materialType });
-    setIsSelectedMaterial(true);
-    setFlagTexture(true);
+    // ✅ Direkter Preisupdate mit beiden Material-Typen
+    fetchPriceUpdate(oldMaterialType, materialType);
 
-    // ✅ NEU: Tour Event für Material-Auswahl
+    // Step Progress aktualisieren
+    setStepProgress((prev) => ({ ...prev, [price.component as keyof typeof prev]: true }));
+
+    // Nächste Komponente automatisch freischalten
+    unlockNextComponent();
+
     triggerTourEvent('tour:materialSelected');
   };
 
-  // ✅ NEU: useEffect für Cabinet Placement überwachen
-  useEffect(() => {
-    if (droppedModel.length > 0) {
-      console.log(`🎯 Cabinet placed! Total cabinets: ${droppedModel.length}`);
-      triggerTourEvent('tour:cabinetPlaced');
+  // Prüft ob eine Komponente verfügbar ist (nicht nur gesperrt)
+  const isComponentAvailable = (component: string) => {
+    if (!seletedModel) return false;
+    const count = Number(CABINET_ITEMS.find((ele: any) => ele.id == seletedModel?.id)?.childObjInfo?.[component]);
+    return count > 0;
+  };
+
+  const hasDrawer = () => {
+    return (
+      Number(
+        CABINET_ITEMS.find((ele: any) => ele.id == seletedModel?.id)?.childObjInfo?.Drawer
+      ) > 0
+    );
+  };
+
+  const isTabLocked = (tab: string) => {
+    if (tab === 'Shelf') return !stepProgress.Frame;
+    if (tab === 'Drawer') return !stepProgress.Shelf;
+    if (tab === 'Door') {
+      return hasDrawer() ? !stepProgress.Drawer : !stepProgress.Shelf;
     }
-  }, [droppedModel.length]);
+    return false;
+  };
 
   const handleNavigation = (direction: number) => {
     const newIndex = (currentIndex + direction + images.length) % images.length;
@@ -685,7 +946,9 @@ export function Configurator() {
 
     // Preise für alle aktualisierten Komponenten aktualisieren
     for (let i = 0; i < droppedModel.length; i++) {
-      const count = Number(CABINET_ITEMS.find((ele: any) => ele.id == droppedModel[i].id)?.childObjInfo[selectedMesh]) || 0;
+      const cabinetItem = CABINET_ITEMS.find((ele: any) => ele.id == droppedModel[i].id);
+      const lowerMesh = selectedMesh.toLowerCase();
+      const count = Number(cabinetItem?.childObjInfo[lowerMesh] || cabinetItem?.childObjInfo[selectedMesh] || 0);
       if (count > 0) { // Nur verarbeiten, wenn dieses Modell die Komponente hat
         const payload = {
           name: droppedModel[i].id,
@@ -705,6 +968,136 @@ export function Configurator() {
   }
 
   const prevDroppedModelCount = useRef(droppedModel.length);
+
+  const togglePanel = (panelName: string) => {
+    if (activePanel === panelName) {
+      setActivePanel(null);
+      setClickedComponent("");
+      setSelectedMesh("");
+    } else {
+      setActivePanel(panelName);
+
+      // Frame automatisch auswählen wenn Color-Panel geöffnet wird
+      if (panelName === 'color' && !selectedMesh) {
+        // ✅ WICHTIG: Erst ein Modell auswählen, dann handleComponent aufrufen
+        if (droppedModel.length > 0 && !seletedModel) {
+          const setSeletedModel = useModelStore.getState().setSeletedModel;
+          setSeletedModel(droppedModel[droppedModel.length - 1]);
+        }
+
+        // Kleine Verzögerung, damit seletedModel gesetzt ist
+        setTimeout(() => {
+          handleComponent("Frame");
+        }, 50);
+      }
+
+      // Tour Event für Size-Anpassung
+      if (panelName === 'size') {
+        triggerTourEvent('tour:sizeAdjusted');
+      }
+    }
+  };
+
+  const getPriceDifferenceForCategory = async (category: string) => {
+    if (!price.uuid || !price.component) return 0;
+
+    // Aktueller Preis
+    const currentPrice = computedPrice[price.component] || 0;
+
+    // Neuen Preis für diese Kategorie berechnen
+    const materialType = category === "Lux" ? "Cleaf" :
+      category === "Plus" ? "Egger" : "Atlas";
+
+    const newPriceData = await getPrice({
+      ...price,
+      material: materialType
+    });
+
+    const newPrice = newPriceData?.subPrice || 0;
+    return newPrice - currentPrice;
+  };
+
+  /*
+  const loadPriceDifferences = async () => {
+    if (!price.uuid || !price.component) return;
+
+    //const currentPrice = (computedPrice[price.component] || 0);
+    const currentPrice = (computedPrice[price.component] || 0) / droppedModel.length;
+    const differences: { [key: string]: number } = {};
+
+    // Für jede Kategorie Preisdifferenz berechnen
+    for (const category of ["Base", "Lux", "Plus"]) {
+      const materialType = category === "Lux" ? "Cleaf" :
+        category === "Plus" ? "Egger" : "Atlas";
+
+      const newPriceData = await getPrice({
+        ...price,
+        material: materialType
+      });
+
+      const newPrice = newPriceData?.subPrice || 0;
+      differences[category] = newPrice - currentPrice;
+    }
+
+    setPriceDifferences(differences);
+  };
+  */
+
+  const loadPriceDifferences = async () => {
+    if (!price.uuid || !price.component) return;
+
+    //console.log("🔍 === DEBUG loadPriceDifferences START ===");
+
+    // ✅ Aktuell gewähltes Material für dieses Cabinet ermitteln
+    const selectedModel = placedModels.find((model: any) => model.uuid === price.uuid);
+    let currentMaterialType = "Atlas"; // Default
+
+    if (selectedModel?.materials?.[price.component]) {
+      const materialCategory = selectedModel.materials[price.component].category;
+      currentMaterialType = materialCategory === "DAR LUX" ? "Cleaf" :
+        materialCategory === "DAR PLUS" ? "Egger" : "Atlas";
+    }
+
+    //console.log("🎯 Current Material Type:", currentMaterialType);
+
+    // ✅ RICHTIG: Aktuellen Preis für DAS EINE spezifische Cabinet holen
+    const currentCabinetData = await getPrice({
+      ...price,
+      material: currentMaterialType
+    });
+
+    const currentPrice = currentCabinetData?.subPrice || 0;
+
+    //console.log("💰 Current Price (for this specific cabinet):", currentPrice);
+
+    const differences: { [key: string]: number } = {};
+
+    for (const category of ["Base", "Lux", "Plus"]) {
+      const materialType = category === "Lux" ? "Cleaf" :
+        category === "Plus" ? "Egger" : "Atlas";
+
+      const newPriceData = await getPrice({
+        ...price,
+        material: materialType
+      });
+
+      const newPrice = newPriceData?.subPrice || 0;
+      differences[category] = newPrice - currentPrice;
+
+      //console.log(`🧮 ${category}: ${newPrice} - ${currentPrice} = ${differences[category]}`);
+    }
+
+    setPriceDifferences(differences);
+    //console.log("🔍 === DEBUG loadPriceDifferences END ===");
+  };
+
+  // ✅ NEU: useEffect für Cabinet Placement überwachen
+  useEffect(() => {
+    if (droppedModel.length > 0) {
+      triggerTourEvent('tour:cabinetPlaced');
+    }
+  }, [droppedModel.length]);
+
 
   useEffect(() => {
     const targetPrice = computedPrice?.Total || 0;
@@ -757,27 +1150,142 @@ export function Configurator() {
 
     prevDroppedModelCount.current = droppedModel.length;
   }, [droppedModel.length, setToggleBtn]);
-  useEffect(() => {
-    if (!isSelectedMaterial || !price.component) { setIsSelectedMaterial(false); return; }
-    setIsSelectedMaterial(false);
-    fetchPriceUpdate();
-  }, [isSelectedMaterial]);
-  useEffect(() => {
+
+  /*useEffect(() => {
+    if (shouldUpdatePrice && price.component) {
+      setShouldUpdatePrice(false);
+      fetchPriceUpdate();
+    }
+  }, [shouldUpdatePrice]);*/
+
+  /*useEffect(() => {
     if (!isCreated) { setIsCreated(false); return; }
     fetchPriceCreate();
     setIsCreated(false);
-  }, [isCreated]);
+  }, [isCreated]);*/
+  
+  const testRealPrice = async () => {
+    console.log("🔥 TESTING REAL PRICE UPDATE");
+    
+    if (droppedModel.length === 0) {
+      alert("Erst Cabinet platzieren!");
+      return;
+    }
+    
+    try {
+      // Mit echten Cabinet-Daten
+      const realCabinet = droppedModel[0];
+      console.log("🔥 Real cabinet:", realCabinet.id, realCabinet.uuid);
+      
+      // Echte Preis-Berechnung
+      const result = await calculateCabinetPrice(realCabinet);
+      console.log("🔥 Real price result:", result);
+      
+      // Preis setzen
+      setComputedPrice({
+        Total: result.total,
+        Frame: result.components.Frame,
+        Shelf: result.components.Shelf,
+        Door: result.components.Door,
+        Drawer: result.components.Drawer
+      });
+      
+      alert(`Echter Preis gesetzt: ${result.total}KD`);
+      
+    } catch (error) {
+      console.error("🔥 Real price error:", error);
+      alert(`Fehler: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  };
+
+  // ✅ DEBUG: Überwache computedPrice Änderungen
+  useEffect(() => {
+  }, [computedPrice]);
+
+  useEffect(() => {
+    const handleRecalculatePrices = async (event: any) => {
+      console.log("🔄 Recalculating prices after draft load");
+      
+      if (droppedModel.length === 0) return;
+      
+      let newPrices: any = {
+        Total: 0,
+        Frame: 0,
+        Drawer: 0,
+        Shelf: 0,
+        Door: 0
+      };
+
+      for (const cabinet of droppedModel) {
+        const cabinetPriceData = await calculateCabinetPrice(cabinet);
+        newPrices.Total += cabinetPriceData.total;
+        newPrices.Frame += cabinetPriceData.components.Frame;
+        newPrices.Drawer += cabinetPriceData.components.Drawer;
+        newPrices.Shelf += cabinetPriceData.components.Shelf;
+        newPrices.Door += cabinetPriceData.components.Door;
+      }
+
+      console.log("✅ Recalculated prices:", newPrices);
+      setComputedPrice(newPrices);
+    };
+
+    window.addEventListener('recalculatePrices', handleRecalculatePrices);
+    return () => window.removeEventListener('recalculatePrices', handleRecalculatePrices);
+  }, [droppedModel, placedModels]);
+
+  // ✅ DEBUG: Überwache isCreated
+  useEffect(() => {
+    if (!isCreated) {
+      return;
+    }
+    
+    setTimeout(() => {
+      fetchPriceCreate();
+      setIsCreated(false);
+    }, 100);
+    
+  }, [isCreated]); // ENTFERNE isLoading aus dependencies!
+
   useEffect(() => {
     if (!isDeleted) return
     fetchPriceDelete();
   }, [isDeleted]);
-  useEffect(() => {
+
+  /*useEffect(() => {
     if (droppedModel.length > 0) {
-      setIsSidebarOpen(true);
+      //setIsSidebarOpen(true);
+
+      // Auto-open color panel and select Frame
+      //setActivePanel('color');
+
+      // Set first model as selected if none selected
+      if (droppedModel.length > 0) {
+        const setSeletedModel = useModelStore.getState().setSeletedModel;
+        setSeletedModel(droppedModel[droppedModel.length - 1]);
+      }
+
+      // Auto-select Frame
+      if (!selectedMesh) {
+        handleComponent("Frame");
+      }
     } else {
       setIsSidebarOpen(false);
     }
-  }, [droppedModel.length]);
+  }, [droppedModel.length]);*/
+
+  /*useEffect(() => {
+    if (droppedModel.length > 0 && activePanel !== 'color') {
+      setActivePanel('color');
+
+      // Frame automatisch vorauswählen
+      if (!selectedMesh) {
+        handleComponent("Frame");
+      }
+
+      triggerTourEvent('tour:cabinetPlaced');
+    }
+  }, [droppedModel.length]);*/
+
   useEffect(() => {
     if (computedPrice?.Total !== prevPriceRef.current) {
       setTimeout(() => {
@@ -785,7 +1293,6 @@ export function Configurator() {
       }, 600);
     }
   }, [computedPrice?.Total]);
-
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -831,6 +1338,12 @@ export function Configurator() {
   }, [activePanel]);
 
   useEffect(() => {
+    if (seletedModel && activePanel === 'color' && !selectedMesh) {
+      handleComponent("Frame");
+    }
+  }, [seletedModel, activePanel]);
+
+  useEffect(() => {
     function updateChatbotVisibility() {
       const chatbot = document.querySelector('.chatbot') as HTMLElement;
       const sidebar = document.querySelector('.sidebarR') as HTMLElement;
@@ -843,7 +1356,6 @@ export function Configurator() {
         }
       }
     }
-
 
     updateChatbotVisibility();
 
@@ -859,20 +1371,36 @@ export function Configurator() {
     // Aufräumen
     return () => observer.disconnect();
   }, []);
-  const togglePanel = (panelName: string) => {
-    if (activePanel === panelName) {
-      setActivePanel(null);
-      setClickedComponent("");
-      setSelectedMesh("");
-    } else {
-      setActivePanel(panelName);
-      
-      // ✅ NEU: Tour Event für Size-Anpassung
-      if (panelName === 'size') {
-        triggerTourEvent('tour:sizeAdjusted');
-      }
+
+  useEffect(() => {
+    if (isclickedMaterialCategory && price.component) {
+      const category = isclickedMaterialCategory === "Lux" ? "DAR LUX" :
+        isclickedMaterialCategory === "Plus" ? "DAR PLUS" : "DAR BASE";
+      loadMaterialPrices(category);
     }
-  };
+  }, [isclickedMaterialCategory, price.component, selectedMesh]);
+
+  useEffect(() => {
+    if (price.component && selectedMesh) {
+      loadPriceDifferences();
+    }
+  }, [price.component, selectedMesh]); // computedPrice entfernt - verursachte Endlos-Schleife
+
+  useEffect(() => {
+    if (seletedModel) {
+      const available = ['Frame', 'Shelf', 'Drawer', 'Door'].filter(component => {
+        const count = Number(CABINET_ITEMS.find((ele: any) => ele.id === seletedModel?.id)?.childObjInfo?.[component] || 0);
+        return count > 0;
+      });
+      setAvailableComponents(available);
+    }
+  }, [seletedModel?.id, seletedModel?.uuid]);
+
+  useEffect(() => {
+    if (seletedModel) {
+      const cabinetItem = CABINET_ITEMS.find((item: any) => item.id === seletedModel?.id);
+    }
+  }, [seletedModel?.id]);
 
   return (
     <>
@@ -897,7 +1425,7 @@ export function Configurator() {
       </div>
 
       {/* Icon Sidebar */}
-      <div className={`icon-sidebar ${iconsVisible ? 'visible' : ''}`}>
+      <div className={`icon-sidebar ${iconsVisible && seletedModel ? 'visible' : ''}`}>
         <div ref={sizeButtonRef} className={`icon-button size-button ${activePanel === 'size' ? 'active' : ''}`} onClick={() => togglePanel('size')}>
           <svg stroke="currentColor" fill="currentColor" strokeWidth="0" viewBox="0 0 24 24" height="24" width="24" xmlns="http://www.w3.org/2000/svg">
             <path d="M21 15h2v2h-2v-2zm0-4h2v2h-2v-2zm2 8h-2v2c1 0 2-1 2-2zM13 3h2v2h-2V3zm8 4h2v2h-2V7zm0-4v2h2c0-1-1-2-2-2zM1 7h2v2H1V7zm16-4h2v2h-2V3zm0 16h2v2h-2v-2zM3 3C2 3 1 4 1 5h2V3zm6 0h2v2H9V3zM5 3h2v2H5V3zm-4 8v8c0 1.1.9 2 2 2h12V11H1zm2 8 2.5-3.21 1.79 2.15 2.5-3.22L13 19H3z"></path>
@@ -911,9 +1439,15 @@ export function Configurator() {
             setCurrentIndex(0);
             setMaterialKind(`Metal`);
             setSelectedMaterial(MATERIAL_ITEMS[0].textures[0].textureSrc);
+
+            // Frame automatisch vorauswählen wenn Panel geöffnet wird
+            if (seletedModel && !selectedMesh) {
+              setTimeout(() => {
+                handleComponent("Frame");
+              }, 100);
+            }
           }
-        }}
-        >
+        }}>
           <svg stroke="currentColor" fill="currentColor" strokeWidth="0" viewBox="0 0 24 24" height="24" width="24" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"></path>
           </svg>
@@ -930,6 +1464,7 @@ export function Configurator() {
         </div>
         {droppedModel.length !== 0 && (
           <div className="slider-container">
+            {/* 
             <div className={`slider-row ${selectedLan !== "English" ? "flex-row-reverse" : ""}`}>
               <span className="slider-label">{letters[selectedLan].Width}</span>
               <div className="slider-input">
@@ -948,6 +1483,7 @@ export function Configurator() {
               </div>
               <span className="slider-value">{Math.floor(width * 100 + 0.5)}</span>
             </div>
+            */}
             <div className={`slider-row ${selectedLan !== "English" ? "flex-row-reverse" : ""}`}>
               <span className="slider-label">{letters[selectedLan].Height}</span>
               <div className="slider-input">
@@ -992,230 +1528,103 @@ export function Configurator() {
       <div ref={colorPanelRef} className={`sidebar-panel ${activePanel === 'color' ? 'active' : ''}`} id="colorPanel">
         {droppedModel.length !== 0 && (
           <>
-            <div className="color-panel-content">
-              {/* Vertikale Tabs auf der linken Seite */}
-
+            <div className={`color-panel-content ${activeCategory ? 'expanded' : ''}`}>
+              {/* Erste Spalte: Components */}
               <div className="component-tabs">
-                <div
-                  className={`component-tab ${selectedMesh === "Frame" ? "active" : ""}`}
-                  onClick={() => handleComponent("Frame")}
-                >
-                  <img
-                    src="/image/icon/frame.svg"
-                    alt={letters[selectedLan].Frame}
-                    className="tab-icon"
-                    width="30"
-                    height="30"
-                  />
-                </div>
-                <div
-                  className={`component-tab ${selectedMesh === "Shelf" ? "active" : ""}`}
-                  onClick={() => handleComponent("Shelf")}
-                >
-                  <img
-                    src="/image/icon/shelf.svg"
-                    alt={letters[selectedLan].Shelf}
-                    className="tab-icon"
-                    width="24"
-                    height="24"
-                  />
-                </div>
-                <div
-                  className={`component-tab ${selectedMesh === "Drawer" ? "active" : ""}`}
-                  onClick={() => handleComponent("Drawer")}
-                >
-                  <img
-                    src="/image/icon/drawer.svg"
-                    alt={letters[selectedLan].Drawer}
-                    className="tab-icon"
-                    width="24"
-                    height="24"
-                  />
-                </div>
-                <div
-                  className={`component-tab ${selectedMesh === "Door" ? "active" : ""}`}
-                  onClick={() => handleComponent("Door")}
-                >
-                  <img
-                    src="/image/icon/door.svg"
-                    alt={letters[selectedLan].Door}
-                    className="tab-icon"
-                    width="35"
-                    height="35"
-                  />
-                </div>
+                {['Frame', 'Shelf', 'Drawer', 'Door'].map((component) => {
+                  // Backend liefert lowercase Keys
+                  const lowerComponent = component.toLowerCase();
+                  const cabinetItem = CABINET_ITEMS.find((ele: any) => ele.id === seletedModel?.id);
+                  const available = seletedModel && Number(cabinetItem?.childObjInfo?.[lowerComponent] || cabinetItem?.childObjInfo?.[component] || 0) > 0;
+                  const locked = isTabLocked(component);
+
+                  if (!available) return null;
+
+                  return (
+                    <div
+                      key={component}
+                      className={`component-tab ${selectedMesh === component ? "active" : ""} ${locked ? 'locked' : ''}`}
+                      onClick={() => !locked && handleComponent(component)}
+                      title={locked ? 'Please complete the previous step first' : ''}
+                    >
+                      <img
+                        src={`/image/icon/${component.toLowerCase()}.svg`}
+                        alt={letters[selectedLan][component]}
+                        className="tab-icon"
+                        width={component === 'Frame' || component === 'Door' ? "30" : "24"}
+                        height={component === 'Frame' || component === 'Door' ? "30" : "24"}
+                      />
+                    </div>
+                  );
+                })}
               </div>
 
-              {/* Rechter Bereich mit Material-Vorschau und Color-Grid */}
-              <div className="color-content-area">
-                <div className="material-navigator">
-                  <div className="nav-arrow" onClick={() => handleNavigation(-1)}>
-                    <MdNavigateBefore size={30} />
-                  </div>
-                  <div className="material-preview">
-                    <img src={images[currentIndex]} width="100%" height="100%" alt="Material" />
-                  </div>
-                  <div className="nav-arrow" onClick={() => handleNavigation(1)}>
-                    <MdNavigateNext size={30} />
-                  </div>
-                </div>
+              {/* Zweite Spalte: Categories */}
+              <div className="category-column">
+                <button
+                  className={`category-button-vertical ${activeCategory === "Base" ? "active" : ""} ${categoryHasMaterials("Base") ? "has-materials" : ""}`}
+                  onClick={() => selectCategory('Base')}
+                >
+                  <img src={URLs.BASECATEGORY} alt="Base" style={{ width: '150px', height: 'auto' }} />
+                  <p>"💰 Smart. Everyday Style."</p>
+                </button>
+
+                <button
+                  className={`category-button-vertical ${activeCategory === "Plus" ? "active" : ""} ${categoryHasMaterials("Plus") ? "has-materials" : ""}`}
+                  onClick={() => selectCategory('Plus')}
+                >
+                  <img src={URLs.PLUSCATEGORY} alt="Plus" style={{ width: '150px', height: 'auto' }} />
+                  <p>"💰💰 Best-Selling. Trend-Ready."</p>
+                </button>
+
+                <button
+                  className={`category-button-vertical ${activeCategory === "Lux" ? "active" : ""} ${categoryHasMaterials("Lux") ? "has-materials" : ""}`}
+                  onClick={() => selectCategory('Lux')}
+                >
+                  <img src={URLs.LUXCATEGORY} alt="Lux" style={{ width: '150px', height: 'auto' }} />
+                  <p>"💰💰💰 Premium. Signature Feel."</p>
+                </button>
+              </div>
+
+              {/* Dritte Spalte: Materials */}
+              <div className={`materials-column ${activeCategory ? 'slide-in' : ''}`}>
                 <div className="color-grid">
-                  {isclickedMaterialCategory === "Base" ? (
-                    <>
-                      {MATERIAL_ITEMS.filter((item: any) => item.name === "DAR BASE")[0].textures.map((texture: any, index: number) => (
-                        <img
-                          key={index}
-                          src={texture.textureSrc}
-                          className="color-item"
-                          // BASE-Kategorie
-                          onClick={() => {
-                            // UI aktualisieren
-                            setSelectedMaterial(texture.textureSrc);
-
-                            // Kopie der Modelle erstellen
-                            const updatedModels = placedModels.map((item: any) => {
-                              if (item.uuid === price.uuid) {
-                                // Materials-Objekt initialisieren falls es nicht existiert
-                                if (!item.materials) item.materials = {};
-
-                                // WICHTIG: Nur das Material für die AKTUELLE Komponente aktualisieren
-                                item.materials[price.component] = {
-                                  name: texture.name || `${materialKind || 'Default'} Material`,
-                                  url: texture.textureSrc,
-                                  category: "DAR BASE"  // oder "DAR LUX" oder "DAR PLUS" je nach Kategorie
-                                };
-
-                                // ✅ DEBUG - FÜGE DAS HINZU:
-                                console.log("💾 Material gespeichert für:", item.id, price.component);
-                                console.log("💾 UUID Match:", item.uuid === price.uuid);
-                                console.log("💾 Updated item:", item);
-
-                                // Komponenten-Flag setzen
-                                if (!item.components) item.components = {};
-                                item.components[price.component] = 1;
-                              }
-                              return item;
-                            });
-
-                            // State aktualisieren
-                            setPlacedModels([...updatedModels]);
-
-                            // Preis-Berechnung aktualisieren
-                            setPrice({ ...price, material: "Atlas" });  // oder "Cleaf" oder "Egger" je nach Kategorie
-                            setIsSelectedMaterial(true);
-                            setFlagTexture(true);
-                          }}
-                        />
-                      ))}
-                    </>
-                  ) : isclickedMaterialCategory === "Lux" ? (
-                    <>
-                      {MATERIAL_ITEMS.filter((item: any) => item.name === "DAR LUX")[0].textures.map((texture: any, index: number) => (
-                        <img
-                          key={index}
-                          src={texture.textureSrc}
-                          className="color-item"
-                          // LUX-Kategorie
-                          onClick={() => {
-                            // UI aktualisieren
-                            setSelectedMaterial(texture.textureSrc);
-
-                            // Kopie der Modelle erstellen
-                            const updatedModels = placedModels.map((item: any) => {
-                              if (item.uuid === price.uuid) {
-                                // Materials-Objekt initialisieren falls es nicht existiert
-                                if (!item.materials) item.materials = {};
-
-                                // WICHTIG: Nur das Material für die AKTUELLE Komponente aktualisieren
-                                item.materials[price.component] = {
-                                  name: texture.name || `${materialKind || 'Default'} Material`,
-                                  url: texture.textureSrc,
-                                  category: "DAR LUX"  // oder "DAR LUX" oder "DAR PLUS" je nach Kategorie
-                                };
-
-                                // Komponenten-Flag setzen
-                                if (!item.components) item.components = {};
-                                item.components[price.component] = 1;
-                              }
-                              return item;
-                            });
-
-                            // State aktualisieren
-                            setPlacedModels([...updatedModels]);
-
-                            // Preis-Berechnung aktualisieren
-                            setPrice({ ...price, material: "Cleaf" });  // oder "Cleaf" oder "Egger" je nach Kategorie
-                            setIsSelectedMaterial(true);
-                            setFlagTexture(true);
-                          }}
-                        />
-                      ))}
-                    </>
-                  ) : isclickedMaterialCategory === "Plus" ? (
-                    <>
-                      {MATERIAL_ITEMS.filter((item: any) => item.name === "DAR PLUS")[0].textures.map((texture: any, index: number) => (
-                        <img
-                          key={index}
-                          src={texture.textureSrc}
-                          className="color-item"
-                          // PLUS-Kategorie
-                          onClick={() => {
-                            // UI aktualisieren
-                            setSelectedMaterial(texture.textureSrc);
-
-                            // Kopie der Modelle erstellen
-                            const updatedModels = placedModels.map((item: any) => {
-                              if (item.uuid === price.uuid) {
-                                // Materials-Objekt initialisieren falls es nicht existiert
-                                if (!item.materials) item.materials = {};
-
-                                // WICHTIG: Nur das Material für die AKTUELLE Komponente aktualisieren
-                                item.materials[price.component] = {
-                                  name: texture.name || `${materialKind || 'Default'} Material`,
-                                  url: texture.textureSrc,
-                                  category: "DAR PLUS"  // oder "DAR LUX" oder "DAR PLUS" je nach Kategorie
-                                };
-
-                                // Komponenten-Flag setzen
-                                if (!item.components) item.components = {};
-                                item.components[price.component] = 1;
-                              }
-                              return item;
-                            });
-
-                            // State aktualisieren
-                            setPlacedModels([...updatedModels]);
-
-                            // Preis-Berechnung aktualisieren
-                            setPrice({ ...price, material: "Egger" });  // oder "Cleaf" oder "Egger" je nach Kategorie
-                            setIsSelectedMaterial(true);
-                            setFlagTexture(true);
-                          }}
-                        />
-                      ))}
-                    </>
-                  ) : (
-                    <div className="component-tabs glass-plain-wooden">
-                      <div className={`component-tab ${materialKind === "Glass" ? "active" : ""}`}>
-                        {letters[selectedLan].Glass}
-                      </div>
-                      <div className={`component-tab ${materialKind === "Plain" ? "active" : ""}`}>
-                        {letters[selectedLan].Plain}
-                      </div>
-                      <div className={`component-tab ${materialKind === "Wooden" ? "active" : ""}`}>
-                        {letters[selectedLan].Wooden}
-                      </div>
+                  {activeCategory === "Base" && MATERIAL_ITEMS.filter((item: any) => item.name === "DAR BASE")[0]?.textures?.filter((texture: any) => texture.isVisible === true).map((texture: any, index: number) => (
+                    <div className="material" key={index}>
+                      <img src={texture.textureSrc} className="color-item" onClick={() => handleMaterialSelection(texture, "Atlas", "Base")} />
+                      <span>
+                        {(() => {
+                          const diff = priceDifferences["Base"] || 0;
+                          return diff > 0 ? `+${diff}KD` : diff < 0 ? `${diff}KD` : '±0KD';
+                        })()}
+                      </span>
                     </div>
-                  )}
+                  ))}
+
+                  {activeCategory === "Lux" && MATERIAL_ITEMS.filter((item: any) => item.name === "DAR LUX")[0]?.textures?.filter((texture: any) => texture.isVisible === true).map((texture: any, index: number) => (
+                    <div className="material" key={index}>
+                      <img key={index} src={texture.textureSrc} className="color-item" onClick={() => handleMaterialSelection(texture, "Cleaf", "Lux")} />
+                      <span>
+                        {(() => {
+                          const diff = priceDifferences["Lux"] || 0;
+                          return diff > 0 ? `+${diff}KD` : diff < 0 ? `${diff}KD` : '±0KD';
+                        })()}
+                      </span>
+                    </div>
+                  ))}
+
+                  {activeCategory === "Plus" && MATERIAL_ITEMS.filter((item: any) => item.name === "DAR PLUS")[0]?.textures?.filter((texture: any) => texture.isVisible === true).map((texture: any, index: number) => (
+                    <div className="material" key={index}>
+                      <img key={index} src={texture.textureSrc} className="color-item" onClick={() => handleMaterialSelection(texture, "Egger", "Plus")} />
+                      <span>
+                        {(() => {
+                          const diff = priceDifferences["Plus"] || 0;
+                          return diff > 0 ? `+${diff}KD` : diff < 0 ? `${diff}KD` : '±0KD';
+                        })()}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-                {(flagTexture && selectedMesh !== "null") && (
-                  <button
-                    onClick={applyToAllBtnClick}
-                    className="apply-all-button"
-                  >
-                    {letters[selectedLan].Apply_to_all} {selectedMesh}
-                  </button>
-                )}
               </div>
             </div>
           </>

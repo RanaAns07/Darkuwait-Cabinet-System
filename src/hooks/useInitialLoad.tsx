@@ -10,27 +10,44 @@ import { getUserData } from '../helpers/jwtHelper';
 export const useInitialLoad = (setComputedPrice?: (price: any) => void) => {
   const { loadLatestDraft, isLoaded } = useDraftStore();
   const isInitialLoadComplete = useRef(false);
-  
+
   // All stores to update when loading
   const setWidth = useConfiguratorStore((state: any) => state.setWidth);
   const setHeight = useConfiguratorStore((state: any) => state.setHeight);
   const setDepth = useConfiguratorStore((state: any) => state.setDepth);
   const setRoomSize = useConfiguratorStore((state: any) => state.setRoomSize);
   const setPrice = useConfiguratorStore((state: any) => state.setPrice);
-  
-  // ✅ FIX: Direkt aus Store holen ohne Bedingung
-  //const setComputedPrice = useConfiguratorStore((state: any) => state.setComputedPrice);
-  //const setComputedPrice = useConfiguratorStore((state: any) => state.setComputedPrice) || (() => {});
-  
+
   const setDroppedModel = useModelStore((state: any) => state.setDroppedModel);
   const setPlacedModels = useIndexStore((state: any) => state.setPlacedModels);
+  const MATERIAL_ITEMS = useIndexStore((state: any) => state.MATERIAL_ITEMS);
+
+  const regenerateMaterialUrls = (placedModels: any[]) => {
+    return placedModels.map((model: any) => {
+      if (model.materials) {
+        const newMaterials = { ...model.materials };
+        Object.keys(newMaterials).forEach(key => {
+          const material = newMaterials[key];
+          const materialCategory = MATERIAL_ITEMS?.find((item: any) => item.name === material.category);
+          const texture = materialCategory?.textures?.find((t: any) => t.name === material.name);
+          if (texture) {
+            newMaterials[key] = { ...material, url: texture.textureSrc };
+          }
+        });
+        return { ...model, materials: newMaterials };
+      }
+      return model;
+    });
+  };
+
+  //setPlacedModels(updatedPlacedModels);
   const setOrderData = useOrderStore((state: any) => state.setOrderData);
 
   // ✅ FIX: Funktion zur verzögerten 3D-Material-Aktualisierung
   const triggerMaterialUpdate = (placedModels: any[]) => {
     // Mehrere Versuche mit steigenden Delays
     const delays = [100, 500, 1000, 2000];
-    
+
     delays.forEach(delay => {
       setTimeout(() => {
         placedModels.forEach((model: any) => {
@@ -51,21 +68,21 @@ export const useInitialLoad = (setComputedPrice?: (price: any) => void) => {
     const loadInitialDesign = async () => {
       // Skip if already loaded
       if (isLoaded || isInitialLoadComplete.current) return;
-      
+
       isInitialLoadComplete.current = true;
 
       // Get user ID
       const userData = getUserData();
       const userId = userData?.sub;
-      
+
       if (!userId) {
         console.warn('No user ID found, skipping initial load');
         return;
       }
-      
+
       try {
         const orderData = await loadLatestDraft(userId);
-        
+
         if (orderData) {
           // ✅ FIX: Restore configuration
           if (orderData.designDetails?.sizeDetails) {
@@ -83,7 +100,7 @@ export const useInitialLoad = (setComputedPrice?: (price: any) => void) => {
           // ✅ FIX: Restore models
           if (orderData.fullModelData && Array.isArray(orderData.fullModelData)) {
             setDroppedModel(orderData.fullModelData);
-            
+
             // ✅ DAS HINZUFÜGEN: GLOBAL_OBJECT_POSITIONS beim Laden setzen
             orderData.fullModelData.forEach((model: any) => {
               if (model.uuid && model.position) {
@@ -96,23 +113,85 @@ export const useInitialLoad = (setComputedPrice?: (price: any) => void) => {
               }
             });
           }
- 
+
+          if (orderData.fullModelData && orderData.fullModelData.length > 0) {
+    console.log("🔄 Starting price recalculation for loaded draft");
+    
+    // Kurz warten bis alle Stores aktualisiert sind
+    setTimeout(async () => {
+      try {
+        let newPrices = {
+          Total: 0,
+          Frame: 0,
+          Drawer: 0,
+          Shelf: 0,
+          Door: 0
+        };
+
+        // Für jedes geladene Cabinet Preis berechnen
+        for (const cabinet of orderData.fullModelData) {
+          const model = orderData.placedModels?.find((m: any) => m.uuid === cabinet.uuid);
+          
+          if (model) {
+            const components = ['Frame', 'Shelf', 'Door', 'Drawer'];
+            
+            for (const component of components) {
+              if (model.materials?.[component]) {
+                const materialCategory = model.materials[component].category;
+                const materialType = materialCategory === "DAR LUX" ? "Cleaf" :
+                                   materialCategory === "DAR PLUS" ? "Egger" : "Atlas";
+                
+                // Hier musst du deine getPrice Funktion importieren
+                // oder eine vereinfachte Berechnung machen
+                console.log(`📦 Cabinet ${cabinet.id} ${component}: ${materialType}`);
+                // Temporär: Setze feste Preise für Test
+                if (component === "Frame") newPrices.Frame += 50;
+                if (component === "Shelf") newPrices.Shelf += 30;
+                if (component === "Door") newPrices.Door += 36;
+                newPrices.Total += 50; // Beispielwert
+              }
+            }
+          }
+        }
+
+        console.log("✅ Calculated new prices:", newPrices);
+        if (setComputedPrice) {
+          setComputedPrice(newPrices);
+        }
+      } catch (error) {
+        console.error("❌ Error recalculating prices:", error);
+      }
+    }, 1500);
+  }
+
           // ✅ FIX: Restore placed models MIT Materialien
           if (orderData.placedModels && Array.isArray(orderData.placedModels)) {
-            setPlacedModels(orderData.placedModels);
+            const updatedPlacedModels = regenerateMaterialUrls(orderData.placedModels);
+            setPlacedModels(updatedPlacedModels);
             
-            // Trigger 3D material updates nach kurzer Verzögerung
-            triggerMaterialUpdate(orderData.placedModels);
+            // Trigger 3D material updates
+            triggerMaterialUpdate(updatedPlacedModels);
+            
+            // ✅ NEU: Preise neu berechnen statt laden
+            if (orderData.fullModelData && orderData.fullModelData.length > 0) {
+              // Event senden um Preise neu zu berechnen
+              setTimeout(() => {
+                window.dispatchEvent(new CustomEvent('recalculatePrices', {
+                  detail: { droppedModels: orderData.fullModelData }
+                }));
+              }, 1000); // Kurz warten bis alles geladen ist
+            }
           }
-          
+
           // ✅ FIX: Restore computed price
           console.log("🔍 FULL orderData:", orderData);
           console.log("🔍 orderData.computedPrice:", orderData.computedPrice);
           console.log("🔍 setComputedPrice function exists:", !!setComputedPrice);
 
           if (setComputedPrice) {
+            console.log("🚨 CALLING setComputedPrice with:", orderData.computedPrice);
             setComputedPrice(orderData.computedPrice);
-            console.log("✅ setComputedPrice called with:", orderData.computedPrice); 
+            console.log("✅ setComputedPrice CALLED!");
           } else {
             console.log("❌ setComputedPrice function not provided!");
           }
@@ -124,7 +203,7 @@ export const useInitialLoad = (setComputedPrice?: (price: any) => void) => {
           orderData.fullModelData?.forEach((dropped: any) => {
             const placed = orderData.placedModels?.find((p: any) => p.uuid === dropped.uuid);
           });
-          
+
 
         } else {
           console.log('ℹ️ No previous design found - starting fresh');
@@ -137,7 +216,7 @@ export const useInitialLoad = (setComputedPrice?: (price: any) => void) => {
     loadInitialDesign();
   }, [isLoaded]); // NUR isLoaded als Dependency!
 
-  
+
 
   return {
     isLoading: !isLoaded

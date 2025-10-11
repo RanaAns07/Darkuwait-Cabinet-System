@@ -29,42 +29,51 @@ interface OrderedItemsProps {
 const OrderedItems: React.FC<OrderedItemsProps> = ({ lineItems, orderData }) => {
   // Render component materials function
   const renderComponentMaterials = (modelData: any, item: any) => {
-    if (!modelData?.components && !item) return null;
-    
-    const components = modelData?.components || {};
-    
+    if (!modelData && !item) return null;
+
     return ["Frame", "Shelf", "Door", "Drawer"].map((componentName) => {
-      // Verwende Preis aus dem API-Response oder fallback auf 0
+      // Get price from the item (added in Terms.tsx)
       const price = item?.[componentName.toLowerCase()]?.Price || 0;
-      
-      // Hole die Komponenten-Informationen aus dem modelData
-      const componentInfo = components[componentName];
-      
-      // Wenn keine Material-Informationen für diese Komponente vorhanden sind
-      if (!componentInfo || !componentInfo.materialCategory) {
+
+      // ✅ PRIORITY 1: Try to get material from components (handleOrderConfirm structure)
+      let materialInfo = null;
+      let materialCategory = null;
+      let materialName = null;
+
+      if (modelData?.components?.[componentName]) {
+        const comp = modelData.components[componentName];
+        materialCategory = comp.materialCategory;
+        materialName = comp.materialName || comp.textureName;
+      }
+      // ✅ PRIORITY 2: Try to get material from materials (useAutoSave structure)
+      else if (modelData?.materials?.[componentName]) {
+        materialInfo = modelData.materials[componentName];
+        materialCategory = materialInfo.category;
+        materialName = materialInfo.name;
+      }
+
+      // If no material information for this component
+      if (!materialCategory) {
         return (
           <div key={componentName} className="d-flex align-items-center mb-1">
             <span className="fw-bold me-2">{componentName}:</span>
             <span className="me-2 small text-muted">Not configured</span>
-            <span className="ms-auto">{price} KD</span>
+            <span className="ms-auto">{price.toFixed(2)} KD</span>
           </div>
         );
       }
-      
-      // Zeige nur die Materialkategorie an
+
+      // Display the material category and name
+      // Only show materialName if it's different from materialCategory
+      const displayName = (materialName && materialName !== materialCategory)
+        ? `${materialCategory} - ${materialName}`
+        : materialCategory;
+
       return (
         <div key={componentName} className="d-flex align-items-center mb-1">
           <span className="fw-bold me-2">{componentName}:</span>
-          {componentInfo.textureUrl && (
-            <img
-              src={componentInfo.textureUrl}
-              alt={componentInfo.materialCategory}
-              className="rounded me-2"
-              style={{ width: '20px', height: '20px', objectFit: 'cover' }}
-            />
-          )}
-          <span className="me-2 small">{componentInfo.materialCategory}</span>
-          <span className="ms-auto">{price} KD</span>
+          <span className="me-2 small">{displayName}</span>
+          <span className="ms-auto">{price.toFixed(2)} KD</span>
         </div>
       );
     });

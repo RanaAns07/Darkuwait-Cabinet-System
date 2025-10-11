@@ -10,8 +10,7 @@ import { useFrame } from "@react-three/fiber";
 import { useConfiguratorStore } from "../../store/configuratorSlice";
 import { useIndexStore } from "../../store/indexSlice";
 import { useThree } from "@react-three/fiber";
-import { findSnapTarget } from "../../utils/wallSnap";
-
+import { findSnapTarget, findNearestWallPoint } from "../../utils/wallSnap";
 const GLOBAL_OBJECT_POSITIONS: Record<string, THREE.Vector3> = {};
 
 export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedModelID, children, ...props }: any) {
@@ -21,15 +20,43 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
   const [activeObjectPositions, setActiveObjectPositions] = useState<Record<string, THREE.Vector3>>({});
   const [lastSnapUuid, setLastSnapUuid] = useState<string | null>(null);
   const [snapDirection, setSnapDirection] = useState<'left' | 'right' | null>(null);
+  const [hideButton, setHideButton] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [snapRestriction, setSnapRestriction] = useState<{x: number, direction: 'left' | 'right'} | null>(null);
   
   // ✅ NEUE Wall-Orientierungs-States
   const [baseWallRotation, setBaseWallRotation] = useState<THREE.Quaternion>(new THREE.Quaternion());
   const [currentWallType, setCurrentWallType] = useState<'front' | 'back' | 'left' | 'right'>('front');
   const [rotationSteps, setRotationSteps] = useState(0); // Relative Rotations-Schritte
+  const [initialDragWallType, setInitialDragWallType] = useState<'front' | 'back' | 'left' | 'right'>('front');
   
   // States für Snapping
   const { viewport, camera } = useThree();
   const [screenSize, setScreenSize] = useState('desktop');
+  
+  useEffect(() => {
+    const checkElements = () => {
+      const toggleBtn = document.querySelector('.toggleBtn.keybind');
+      const iconSidebar = document.querySelector('.icon-sidebar');
+      
+      const shouldHide = !!(toggleBtn?.classList.contains('visible') || 
+                     iconSidebar?.classList.contains('visible'));
+      
+      setHideButton(shouldHide);
+    };
+
+    const observer = new MutationObserver(checkElements);
+    
+    const toggleBtn = document.querySelector('.toggleBtn.keybind');
+    const iconSidebar = document.querySelector('.icon-sidebar');
+    
+    if (toggleBtn) observer.observe(toggleBtn, { attributes: true, attributeFilter: ['class'] });
+    if (iconSidebar) observer.observe(iconSidebar, { attributes: true, attributeFilter: ['class'] });
+    
+    checkElements(); // Initial check
+    
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const updateScreenSize = () => {
@@ -49,6 +76,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
   }, []);
 
   // Hilfsfunktion für Raumgrenzen
+  /*
   const getRoomBounds = () => {
     if (!roomSize) return null;
     return {
@@ -57,68 +85,21 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
       leftWallX: roomSize.width * 7.8 / 600 / 2 - 0.7,
       rightWallX: -1 * roomSize.width * 7.8 / 600 / 2 + 0.5
     };
-  };
+  };*/
 
   // Utility: return rotation so the object's front faces into the room
   const getWallRotation = (wallType: 'front' | 'back' | 'left' | 'right') => {
     const rotations = {
-      // Face away from the wall so the product fronts are visible
-      front: 0,            // front wall -> look toward room
-      back: Math.PI,       // back wall -> look toward room
-      left: Math.PI / 2,   // left wall -> look toward room
-      right: -Math.PI / 2  // right wall -> look toward room
+      // Models schauen rückwärts -> 180° drehen
+      front: Math.PI,            // front wall -> gedreht ins Zimmer
+      back: 0,                   // back wall -> gedreht ins Zimmer
+      left: -Math.PI / 2,        // left wall -> gedreht ins Zimmer
+      right: Math.PI / 2         // right wall -> gedreht ins Zimmer
     };
     return new THREE.Quaternion().setFromAxisAngle(
       new THREE.Vector3(0, 1, 0),
       rotations[wallType]
     );
-  };
-
-  const determineWallFromPosition = (position: THREE.Vector3): 'front' | 'back' | 'left' | 'right' => {
-    const bounds = getRoomBounds();
-    if (!bounds) return 'front';
-    
-    const distanceToFront = Math.abs(position.z - bounds.frontWallZ);
-    const distanceToBack = Math.abs(position.z - bounds.backWallZ);  
-    const distanceToLeft = Math.abs(position.x - bounds.leftWallX);
-    const distanceToRight = Math.abs(position.x - bounds.rightWallX);
-    
-    const minDistance = Math.min(distanceToFront, distanceToBack, distanceToLeft, distanceToRight);
-    
-    if (minDistance === distanceToFront) return 'front';
-    if (minDistance === distanceToBack) return 'back';
-    if (minDistance === distanceToLeft) return 'left';
-    return 'right';
-  };
-
-  const snapToNearestWall = (position: THREE.Vector3): { position: THREE.Vector3, wallType: 'front' | 'back' | 'left' | 'right' } => {
-    const bounds = getRoomBounds();
-    if (!bounds) return { position: position.clone(), wallType: 'front' };
-    
-    const wallType = determineWallFromPosition(position);
-    const snappedPosition = position.clone();
-    const objectDepth = 0.3; // Abstand zur Wand
-    
-    switch(wallType) {
-      case 'front':
-        snappedPosition.z = bounds.frontWallZ + objectDepth;
-        // X-Position beibehalten für Links/Rechts-Bewegung an Front-Wand
-        break;
-      case 'back':
-        snappedPosition.z = bounds.backWallZ - objectDepth;
-        // X-Position beibehalten für Links/Rechts-Bewegung an Back-Wand
-        break;
-      case 'left':
-        snappedPosition.x = bounds.leftWallX - objectDepth;
-        // Z-Position beibehalten für Vor/Zurück-Bewegung an linker Wand
-        break;
-      case 'right':
-        snappedPosition.x = bounds.rightWallX + objectDepth;
-        // Z-Position beibehalten für Vor/Zurück-Bewegung an rechter Wand
-        break;
-    }
-    
-    return { position: snappedPosition, wallType };
   };
 
   // ✅ ÜBERARBEITETES Initial Setup mit Wall-Snapping
@@ -132,26 +113,34 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     );
 
     // ✅ AUTOMATISCH an nächste Wand snappen
-    const { position: snappedPosition, wallType } = snapToNearestWall(initialPosition);
-    
+    const wallSnap = findNearestWallPoint(initialPosition, roomSize);
+    const snappedPosition = wallSnap ? wallSnap.position : initialPosition;
+    const wallType = wallSnap ? wallSnap.wallType : 'front';
+
     // ✅ Korrekte Wand-Rotation setzen
-    const wallRotation = getWallRotation(wallType);
+    setCurrentWallType(wallType as 'front' | 'back' | 'left' | 'right');
     
     // ✅ States setzen - FIX für clone() Error
-    setCurrentWallType(wallType);
+    setCurrentWallType(wallType as 'front' | 'back' | 'left' | 'right');
+    const wallRotation = getWallRotation(wallType as 'front' | 'back' | 'left' | 'right');
     setBaseWallRotation(new THREE.Quaternion().copy(wallRotation));
     setCurrentObjectRotation(new THREE.Quaternion().copy(wallRotation));
     setRotationSteps(0);
-    
+
     // ✅ Position und Rotation anwenden
     setActiveObjectPositions(prev => ({
       ...prev,
       [props.item.uuid]: snappedPosition
     }));
-    
+
     GLOBAL_OBJECT_POSITIONS[props.item.uuid] = snappedPosition;
-    
-    console.log(`🏠 Object placed at ${wallType} wall with rotation:`, wallRotation);
+
+    // ✅ WICHTIG: Rotation auch auf RigidBody anwenden!
+    setTimeout(() => {
+      if (obj.current) {
+        obj.current.setRotation(wallRotation, true);
+      }
+    }, 0);
 
     return () => {
       setActiveObjectPositions(prev => {
@@ -221,7 +210,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
   const cameraLockTimeout = useRef<NodeJS.Timeout | null>(null);
 
   // Konstanten für besseres Snapping
-  const LONG_PRESS_DURATION = 200;
+  const LONG_PRESS_DURATION = 500; // Erhöht von 200ms → weniger versehentliches Dragging
   const DRAG_SENSITIVITY = 1.2;
   const VELOCITY_DAMPING = 0.92;
   const MIN_VELOCITY = 0.001;
@@ -234,8 +223,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
   const [highlightScale, setHighlightScale] = useState(1);
 
   // Sichere Kamera-Lock Funktionen
-  const lockCamera = (reason: string, duration?: number) => {
-    console.log(`🔒 CAMERA LOCKED: ${reason}`);
+  /*const lockCamera = (reason: string, duration?: number) => {
     cameraLockActive.current = true;
     setIsOrbitState(false);
     
@@ -247,10 +235,9 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
         unlockCamera(`Auto-unlock after ${duration}ms`);
       }, duration);
     }
-  };
+  };*/
 
-  const unlockCamera = (reason: string) => {
-    console.log(`🔓 CAMERA UNLOCKED: ${reason}`);
+  /*const unlockCamera = (reason: string) => {
     cameraLockActive.current = false;
     setIsOrbitState(true);
     
@@ -258,7 +245,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
       clearTimeout(cameraLockTimeout.current);
       cameraLockTimeout.current = null;
     }
-  };
+  };*/
 
   useEffect(() => {
     return () => {
@@ -271,7 +258,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
   // Unlock the camera when this object is deselected
   useEffect(() => {
     if (selectedID !== id && cameraLockActive.current) {
-      unlockCamera("Object deselected - releasing camera");
+      //unlockCamera("Object deselected - releasing camera");
     }
   }, [selectedID, id]);
 
@@ -279,7 +266,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
   useEffect(() => {
     setHighlightScale(dragReady ? 1.05 : 1);
     if (dragReady) {
-      lockCamera("Drag ready - preventing camera movement");
+      //lockCamera("Drag ready - preventing camera movement");
     }
   }, [dragReady]);
 
@@ -300,9 +287,9 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     setSeletedModel(props.item);
     props.setClickedModel(e.eventObject.children[1]);
     setSelectedModelID(modelIndex);
-    setSelectedID(selectedID ? null : id);
-    
-    // Selecting an object should not lock the camera
+
+    const newSelectedID = selectedID ? null : id;
+    setSelectedID(newSelectedID);
   };
 
   const [currentSnapState, setCurrentSnapState] = useState<{
@@ -321,7 +308,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
   const handleRotateBtnClick = (degree: number) => {
     if (!obj.current) return;
 
-    lockCamera("Object rotation - camera locked", 500);
+    //lockCamera("Object rotation - camera locked", 500);
 
     // ✅ Relative Rotation basierend auf aktueller Wand
     const nextSteps = (rotationSteps + 1) % 4;
@@ -356,7 +343,6 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
       } else {
         setRotationSteps(nextSteps);
         setCurrentObjectRotation(new THREE.Quaternion().copy(finalRotation));
-        console.log(`🔄 Object rotated ${degree}° relative to ${currentWallType} wall`);
       }
     };
 
@@ -365,6 +351,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
 
   // Vereinfachtes aber effektives useFrame mit Kamera-Schutz
   useFrame((state, delta) => {
+    if (cameraLockActive.current) return;
     // Snap-Indikator Animation
     if (isSnapping && snapPoint && indicatorRef.current) {
       const material = indicatorRef.current.material as THREE.MeshBasicMaterial;
@@ -374,13 +361,8 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
       }
     }
 
-    // KRITISCH: Kein Momentum wenn gesnapped!
     if (isCurrentlySnapped.current) {
       const currentPos = obj.current?.translation();
-      if (currentPos && snapLockPosition.current.distanceTo(currentPos) > 0.001) {
-        console.log(`🔒 ENFORCING SNAP LOCK: Correcting position drift`);
-        pointer.current?.setNextKinematicTranslation(snapLockPosition.current);
-      }
       dragVelocity.current.set(0, 0, 0);
       return;
     }
@@ -391,54 +373,28 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
       return;
     }
 
-    // Momentum-basierte Nachbewegung
-    if (!isDragging.current && 
-        !isSnapping && 
-        !currentSnapState?.isSnapping && 
-        selectedID !== id &&
-        dragVelocity.current.length() > MIN_VELOCITY) {
-      
-      const currentPos = obj.current?.translation();
-      if (currentPos) {
-        dragVelocity.current.multiplyScalar(VELOCITY_DAMPING);
-        
-        const newPos = new THREE.Vector3(
-          currentPos.x + dragVelocity.current.x * delta,
-          currentPos.y,
-          currentPos.z + dragVelocity.current.z * delta
-        );
-        
-        // ✅ REDUZIERT: Wall-Snapping nur bei Momentum, nicht bei normaler Bewegung
-        if (dragVelocity.current.length() < MIN_VELOCITY) {
-          // Nur beim finalen Stopp zur Wand snappen
-          const { position: wallSnappedPos } = snapToNearestWall(newPos);
-          pointer.current?.setNextKinematicTranslation(wallSnappedPos);
-          dragVelocity.current.set(0, 0, 0);
-        } else {
-          // Normale Momentum-Bewegung ohne Wall-Snapping
-          pointer.current?.setNextKinematicTranslation(newPos);
-        }
-      }
-    }
+    // DEAKTIVIERT: Momentum-Bewegung verursacht unkontrolliertes Springen bei Clicks
+    // Die Velocity wird auch bei normalen Clicks gesetzt, was zu ungewollten Bewegungen führt
   });
 
   const handlePointerDown = (e: any) => {
+    setIsOrbitState(false);
     e.stopPropagation();
-    
-    lockCamera("Pointer down - interaction started");
-    
+
     if (id !== selectedID) {
       handleClick(e);
     }
-    
+
     setSnapDirection(null);
-    
+
     isCurrentlySnapped.current = false;
     snapLockPosition.current.set(0, 0, 0);
-    
+
     const pos = obj.current?.translation();
     if (!pos) return;
 
+    setInitialDragWallType(currentWallType);
+    
     const cameraDirection = new THREE.Vector3();
     camera.getWorldDirection(cameraDirection);
     
@@ -446,10 +402,8 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
       dragPlane.current.set(new THREE.Vector3(0, 1, 0), -pos.y);
     } else {
       if (currentWallType === 'left' || currentWallType === 'right') {
-        // For side walls allow movement along the wall (Z axis) by fixing X
         dragPlane.current.set(new THREE.Vector3(1, 0, 0), -pos.x);
       } else {
-        // Front/back walls use the default Z-normal plane
         dragPlane.current.set(new THREE.Vector3(0, 0, 1), -pos.z);
       }
     }
@@ -469,18 +423,14 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     dragTimeout.current = setTimeout(() => {
       isDragging.current = true;
       setDragReady(true);
-      lockCamera("Dragging started - camera locked during drag");
+      setIsOrbitState(false);
     }, LONG_PRESS_DURATION);
   };
 
   // ✅ ERWEITERTE handlePointerMove mit Wall-Snapping
   const handlePointerMove = (e: any) => {
     if (!isDragging.current) return;
-    
-    if (!cameraLockActive.current) {
-      lockCamera("Movement detected - ensuring camera lock");
-    }
-    
+
     e.stopPropagation();
 
     const currentTime = Date.now();
@@ -498,13 +448,19 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
       const deltaX = (targetPos.x - dragStartPos.current.x) * DRAG_SENSITIVITY;
       const deltaZ = (targetPos.z - dragStartPos.current.z) * DRAG_SENSITIVITY;
       
+      let newX = dragStartPos.current.x + deltaX;
+      
+      // ✅ EINFACHE BEWEGUNGSEINSCHRÄNKUNG - nur 3 Zeilen!
+      if (snapRestriction) {
+        if (snapRestriction.direction === 'left' && newX > snapRestriction.x) newX = snapRestriction.x;
+        if (snapRestriction.direction === 'right' && newX < snapRestriction.x) newX = snapRestriction.x;
+      }
+      
       rawPosition.set(
-        dragStartPos.current.x + deltaX,
+        newX, // Verwende die eingeschränkte X-Position
         dragStartPos.current.y,
         dragStartPos.current.z + deltaZ
       );
-    } else {
-      rawPosition.copy(targetPos);
     }
 
     let finalPosition = rawPosition.clone();
@@ -524,14 +480,13 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
         }
         
         if (snapDistance <= maxAllowedDistance) {
-          console.log(`🎯 SNAPPING ACCEPTED: ${snap.snapType} at position:`, snap.position);
           
           isCurrentlySnapped.current = true;
           snapLockPosition.current.copy(snap.position);
           finalPosition.copy(snap.position);
           
           dragVelocity.current.set(0, 0, 0);
-          lockCamera("Snapping active - camera locked");
+          //lockCamera("Snapping active - camera locked");
           
           setCurrentSnapState({
             isSnapping: true,
@@ -546,14 +501,24 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
           setSnapType(snap.snapType);
           const newWallType = snap.snapType.startsWith("wall-") ? snap.snapType.split("-")[1] : null;
           setCurrentWallTypeSnap(newWallType);
-          if (newWallType && newWallType !== currentWallType) {
+          /*if (newWallType && newWallType !== currentWallType) {
             setCurrentWallType(newWallType as 'front' | 'back' | 'left' | 'right');
             unlockCamera("Wall type changed");
-          }
+          }*/
           setSnapTargetId(snap.targetId ?? null);
           
           if (snap.targetId) {
             setLastSnapUuid(snap.targetId);
+            const targetPos = GLOBAL_OBJECT_POSITIONS[snap.targetId];
+            if (targetPos) {
+              const dx = rawPosition.x - targetPos.x;
+              const direction = dx > 0 ? 'right' : 'left';
+
+              // ✅ EINSCHRÄNKUNG SETZEN - nur 1 Zeile!
+              setSnapRestriction({ x: snap.position.x, direction });
+
+              setSnapDirection(direction);
+            }
           }
 
           if (snap.snapType.includes('left')) {
@@ -603,68 +568,52 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     }
 
     pointer.current?.setNextKinematicTranslation(finalPosition);
+    obj.current?.setTranslation(finalPosition, true); // ← VISUELL bewegen!
     vec.copy(finalPosition);
   };
 
   // ✅ ERWEITERTE handlePointerUp mit finaler Wall-Snapping
   const handlePointerUp = (e?: any) => {
+    if (e) {
+      e.stopPropagation(); // Verhindere Event-Bubbling
+    }
+
     if (dragTimeout.current) {
       clearTimeout(dragTimeout.current);
       dragTimeout.current = null;
     }
-    
+
     if (!isDragging.current) {
       setDragReady(false);
       setHighlightScale(1);
-      if (selectedID !== id) {
-        unlockCamera("Pointer up - no active interaction");
-      }
+      setIsOrbitState(true);
       return;
     }
-    
+
     isDragging.current = false;
     setDragReady(false);
     setHighlightScale(1);
-    
+
     dragVelocity.current.set(0, 0, 0);
-    
+
     let finalPosition = new THREE.Vector3();
-    
+
     if (isCurrentlySnapped.current && snapLockPosition.current) {
       finalPosition.copy(snapLockPosition.current);
-      console.log(`🔒 FINAL SNAP LOCK: Object locked at snap position`, finalPosition);
       pointer.current?.setNextKinematicTranslation(finalPosition);
+      obj.current?.setTranslation(finalPosition, true); // ← VISUELL bewegen!
+
+      // ✅ SOFORT hier hinzufügen:
+      isCurrentlySnapped.current = false;
+      snapLockPosition.current.set(0, 0, 0);
     } else {
       const currentPos = obj.current?.translation();
       if (currentPos) {
-        // ✅ FINALE Wall-Snapping
-        const { position: wallSnappedPos, wallType } = snapToNearestWall(currentPos);
-        finalPosition = wallSnappedPos;
-        
-        // ✅ Finale Rotation für neue Wand - FIX für clone() Error
-        if (wallType !== currentWallType) {
-          const newWallRotation = getWallRotation(wallType);
-          const relativeRotationRad = THREE.MathUtils.degToRad(rotationSteps * 90);
-          const relativeRotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), relativeRotationRad);
-          const newFinalRotation = new THREE.Quaternion().copy(newWallRotation).multiply(relativeRotation);
-          
-          setCurrentWallType(wallType);
-          setBaseWallRotation(new THREE.Quaternion().copy(newWallRotation));
-          setCurrentObjectRotation(new THREE.Quaternion().copy(newFinalRotation));
-          
-          obj.current?.setRotation(newFinalRotation);
-        }
-        
-        pointer.current?.setNextKinematicTranslation(finalPosition);
-        console.log(`📍 Object finalized at ${wallType} wall:`, finalPosition);
-      } else {
-        if (selectedID !== id) {
-          unlockCamera("Error - emergency camera unlock");
-        }
-        return;
+        // NUR Position kopieren, KEIN Wall-Snapping bei Clicks!
+        finalPosition.copy(currentPos);
       }
     }
-    
+
     setActiveObjectPositions(prev => ({
       ...prev,
       [props.item.uuid]: finalPosition
@@ -673,11 +622,9 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     GLOBAL_OBJECT_POSITIONS[props.item.uuid] = finalPosition;
     matrix.setPosition(finalPosition);
     pointer.current?.setNextKinematicTranslation(finalPosition);
+    obj.current?.setTranslation(finalPosition, true); // ← VISUELL bewegen!
 
     setTimeout(() => {
-      isCurrentlySnapped.current = false;
-      snapLockPosition.current.set(0, 0, 0);
-      
       setLastSnapUuid(null);
       setIsSnapping(false);
       setSnapPoint(null);
@@ -689,21 +636,17 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
       
       dragVelocity.current.set(0, 0, 0);
       
-      // Allow camera movement again after interaction ends
-      unlockCamera("Interaction completed");
-    }, 200);
+      setSnapRestriction(null);
+    }, 1000);
 
     if (e && e.target?.releasePointerCapture) {
       try {
         e.target.releasePointerCapture(e.pointerId);
       } catch (_) {}
     }
+    
+    setIsOrbitState(true);
   };
-
-  // ✅ DEBUG-LOGGING für Wall-States
-  useEffect(() => {
-    console.log(`🏠 Current Wall: ${currentWallType}, Rotation Steps: ${rotationSteps}`);
-  }, [currentWallType, rotationSteps]);
 
   return (
     <>
@@ -711,16 +654,17 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
         <Html
           distanceFactor={4}
           position={[
-            screenSize === 'mobile' ? +0.3 : screenSize === 'tablet' ? +0.3 : +0.2,
-            screenSize === 'mobile' ? 1.4 : screenSize === 'tablet' ? 1.4 : 2,
-            0,
+            (obj.current?.translation()?.x || 0) + (screenSize === 'mobile' ? 0.3 : 0.2),
+            screenSize === 'mobile' ? 1.4 : 2,
+            (obj.current?.translation()?.z || 0)
           ]}
           center
+          zIndexRange={[100, 105]}
         >
           <button className="htmlContent2" onClick={() => { handleRotateBtnClick(90); }}>90°</button>
         </Html>
       )}
-      {selectedID === id && !dragReady && null}
+      {selectedID === id && !dragReady && !hideButton && null}
       {dragReady && (
         <Html distanceFactor={4} position={[0, 1.6, 0]} center>
           <div className="dragReadyTag">Move</div>
@@ -833,7 +777,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
           <RigidBody canSleep={false} type="kinematicPosition" ref={pointer} />
           <RigidBody
             ref={obj}
-            {...(id !== selectedID ? { type: "fixed" } : { type: "dynamic" })}
+            type="fixed"
             ccd
             canSleep={false}
             colliders={false}

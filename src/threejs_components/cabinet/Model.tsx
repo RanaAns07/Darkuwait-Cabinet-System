@@ -56,16 +56,8 @@ export function Model(props: any) {
     return model?.materials?.[componentName]?.url || null;
   }, [placedModels]);
 
-  // Room-Model mit useMemo für bessere Performance
-  const room = useMemo(() => {
-    try {
-      const roomModel = useGLTF(URLs.ROOM_MODEL);
-      return roomModel;
-    } catch (error) {
-      console.log('=== ROOM MODEL ERROR ===', error);
-      return null;
-    }
-  }, []);
+  // Room-Model laden mit Error Boundary
+  const room = useGLTF(URLs.ROOM_MODEL, true);
 
   // Materialiendefinitionen mit useMemo
   const materials = useMemo(() => {
@@ -292,8 +284,11 @@ export function Model(props: any) {
       
       const cabinet = CABINET_ITEMS.find((ele: any) => ele.id == name);
       if (!cabinet) return;
-      
-      const count = Number(cabinet.childObjInfo[targetObject.name] || 0);
+
+      // Backend liefert lowercase Keys (frame, shelf, door, drawer)
+      const componentName = targetObject.name;
+      const lowerCaseName = componentName.toLowerCase();
+      const count = Number(cabinet.childObjInfo[lowerCaseName] || cabinet.childObjInfo[componentName] || 0);
       const newPrice = { 
         name, 
         uuid: targetObject.parent?.parent?.parent?.parent?.item?.uuid, 

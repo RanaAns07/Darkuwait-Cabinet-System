@@ -169,7 +169,7 @@ function Terms() {
     // Fallback auf aktuelles Datum
     return new Date().toISOString();
   };
-  
+
   // Helper function to get component price per cabinet
   const getComponentPriceForItem = (item: any, component: string): number => {
     const componentLower = component.toLowerCase();
@@ -197,8 +197,8 @@ function Terms() {
   };
 
   const lineItems: LineItem[] = designData.lineItems?.length > 0
-  ? designData.lineItems
-  : orderData?.fullModelData?.map((item: any, index: number) => {
+    ? designData.lineItems
+    : orderData?.fullModelData?.map((item: any, index: number) => {
       // Calculate component prices
       const framePrice = getComponentPriceForItem(item, 'Frame');
       const shelfPrice = getComponentPriceForItem(item, 'Shelf');
@@ -404,7 +404,7 @@ function Terms() {
       if (!isAgreed) {
         return; // Exit if terms not agreed to
       }
-      
+
       setIsLoading(true);
 
       if (!orderData || !orderData.apiResponse) {
@@ -414,12 +414,12 @@ function Terms() {
 
       // Validate required data
       const requiredFields = [
-        'customerId', 
-        'measurementId', 
+        'customerId',
+        'measurementId',
         '_id',
         'orderId'
       ];
-      
+
       // Check if all required fields exist
       for (const field of requiredFields) {
         if (field === 'customerId' && !orderData.apiResponse.customerId) {
@@ -438,38 +438,46 @@ function Terms() {
 
       // Calculate amount
       let calculatedAmount = 0;
-      
-      // Calculate from fullModelData (most reliable source)
+      interface ModelData {
+        id?: string | number;
+        totalPrice?: string | number | null;
+      };
+
       if (orderData?.fullModelData?.length > 0) {
-        calculatedAmount = orderData.fullModelData.reduce((sum, item) => {
-          const price = typeof item.totalPrice === 'string' ? 
-            parseFloat(item.totalPrice || '0') : 
-            (item.totalPrice || 0);
-          console.log(`Model ${item.id || 'unknown'} price: ${price}`);
-          return sum + price;
-        }, 0);
+        calculatedAmount = orderData.fullModelData.reduce(
+          (sum: number, item: ModelData) => {
+            const price =
+              typeof item.totalPrice === 'string'
+                ? parseFloat(item.totalPrice || '0')
+                : item.totalPrice || 0;
+
+            console.log(`Model ${item.id ?? 'unknown'} price: ${price}`);
+            return sum + price;
+          },
+          0
+        );
       }
-      
+
       // If that fails, try line items
       if (calculatedAmount === 0 && lineItems?.length > 0) {
         calculatedAmount = lineItems.reduce((sum, item) => {
-          const price = typeof item.price === 'string' ? 
-            parseFloat(item.price || '0') : 
+          const price = typeof item.price === 'string' ?
+            parseFloat(item.price || '0') :
             (item.price || 0);
           return sum + price;
         }, 0);
       }
-      
+
       // Apply discount if applicable
       if (discountCode?.discount > 0) {
         calculatedAmount = calculatedAmount * (1 - (discountCode.discount / 100));
       }
-      
+
       // Apply express service fee if selected
       if (expressService) {
         calculatedAmount = calculatedAmount * 1.25;
       }
-              
+
       const chargePayload = {
         amount: calculatedAmount, // Use calculated amount
         customerId: orderData.apiResponse.customerId,
@@ -477,7 +485,7 @@ function Terms() {
         orderId: orderData.orderInfo.orderId,
         invoiceType: orderData.apiResponse.type?.toString() || "1",
       };
-      
+
       console.log('Payment DEBUG:', {
         amount: chargePayload.amount,
         amountType: typeof chargePayload.amount,
@@ -489,7 +497,7 @@ function Terms() {
         expressService: expressService,
         discountApplied: discountCode.discount > 0
       });
-      
+
       // Make the charge API call with proper headers
       const chargeResponse = await axios({
         method: 'post',
@@ -499,21 +507,21 @@ function Terms() {
           'Content-Type': 'application/json'
         }
       });
-      
+
       console.log('Charge created successfully:', chargeResponse.status);
-      
+
       // Delete the draft after successful payment
       const { deleteDraft } = useDraftStore.getState();
       await deleteDraft(orderData.apiResponse.customerId);
-      
+
       // Redirect to payment URL
       if (chargeResponse.data && chargeResponse.data.transaction && chargeResponse.data.transaction.url) {
         // Save the URL for redirection after alert
         const redirectUrl = chargeResponse.data.transaction.url;
-        
+
         // Show alert and wait for user to click OK before redirecting
         alert("Invoice has been sent to you by SMS");
-        
+
         // Redirect after user acknowledges the alert
         window.location.href = redirectUrl;
       } else {

@@ -212,24 +212,88 @@ function Terms() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Recalculate totals whenever discount/express/order data changes
+  // Recalculate totals whenever price-related data changes
   useEffect(() => {
     calculateTotal();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [discountCode, orderData, expressService]);
+  }, [discountCode, expressService, orderData]);
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  // Add direct sessionStorage listener for price updates
+  useEffect(() => {
+    // Function to check for updated price data
+    const checkPriceUpdates = () => {
+      try {
+        const freshPriceData = sessionStorage.getItem('currentPriceData');
+        if (freshPriceData) {
+          const parsedPriceData = JSON.parse(freshPriceData);
+          console.log('Terms detected updated price data:', parsedPriceData.Total);
+          calculateTotal();
+        }
+      } catch (error) {
+        console.error('Error checking for price updates:', error);
+      }
+    };
+
+    // Create an event listener for storage changes
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'currentPriceData' || event.key === 'fullOrderData') {
+        console.log('Terms detected storage change:', event.key);
+        checkPriceUpdates();
+      }
+    };
+
+    // Listen for storage events (when another tab/component updates storage)
+    window.addEventListener('storage', handleStorageChange);
+
+    // Also set up a more efficient interval (every 3 seconds instead of 2)
+    const interval = setInterval(checkPriceUpdates, 3000);
+
+    // Initial check
+    checkPriceUpdates();
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      clearInterval(interval);
+    };
+  }, []);
 
   /**
-   * Calculate the total based on the SAME source we send to backend:
-   * orderData.apiResponse.lineItems (+ optional Express)
+   * Calculate the total based on the most up-to-date price data
+   * Prioritizing computed price if available
    */
   const calculateTotal = () => {
+    // First try to get fresh price data from sessionStorage
+    let computedTotal = 0;
+    try {
+      const freshPriceData = sessionStorage.getItem('currentPriceData');
+      if (freshPriceData) {
+        const parsedPriceData = JSON.parse(freshPriceData);
+        computedTotal = parsedPriceData.Total || 0;
+      }
+    } catch (e) {
+      console.error('Error reading price data from sessionStorage:', e);
+    }
+
+    // If no session data, check orderData
+    if (computedTotal === 0 && orderData?.computedPrice?.Total) {
+      computedTotal = orderData.computedPrice.Total;
+    }
+
+    // If still no computed price, fall back to line items
     const apiItems = orderData?.apiResponse?.lineItems || [];
-    const baseTotal = apiItems.reduce((sum: number, it: any) => sum + toNum(it.price), 0);
-    const discounted = baseTotal - (baseTotal * toNum(discountCode.discount)) / 100;
+    const baseTotal = apiItems.reduce((sum: number, it: { price: string | number }) => sum + toNum(it.price), 0);
+
+    // Use the best available price source
+    const totalBeforeDiscount = computedTotal > 0 ? computedTotal : baseTotal;
+
+    console.log('Terms calculating total:', {
+      apiItemsTotal: baseTotal,
+      computedTotal,
+      usingComputedPrice: computedTotal > 0,
+      totalBeforeDiscount,
+      discountRate: toNum(discountCode.discount)
+    });
+
+    const discounted = totalBeforeDiscount - (totalBeforeDiscount * toNum(discountCode.discount)) / 100;
     const finalTotal = expressService ? discounted * 1.25 : discounted;
     setTotalPrice(finalTotal);
   };
@@ -477,9 +541,23 @@ function Terms() {
         formData.append('files', file);
       });
 
-      // Charge payload — 80% of total
+      // Create charge payload using the SAME totalPrice that's displayed to the user
+      // This ensures consistency between what the user sees and what they're charged
+      const initialPaymentPercentage = 0.8; // 80% initial payment
+
+      // Use the totalPrice state which reflects the current calculated price displayed to user
+      // and already includes any applied discounts or express service fees
+      const initialPaymentAmount = totalPrice * initialPaymentPercentage;
+
+      console.log('Creating charge with payment amount:', {
+        displayedTotal: totalPrice,
+        initialPaymentPercentage,
+        initialPaymentAmount,
+      });
+
+      // Ensure the amount is properly formatted as a number with 3 decimal places
       const chargePayload = {
-        amount: Number((totalAmount * 0.8).toFixed(3)), // keep as number; adjust decimals if your gateway needs
+        amount: Number(initialPaymentAmount.toFixed(3)),
         customerId: orderData.apiResponse.customerId,
         designId: orderData.designDetails.designId,
         orderId: orderData.orderInfo.orderId,
@@ -591,6 +669,10 @@ function Terms() {
       </div>
     </>
   );
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div className="terms-wrapper w-100">

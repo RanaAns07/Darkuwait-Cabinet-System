@@ -1552,11 +1552,11 @@ export function Configurator() {
             {selectedLan && letters[selectedLan] ?
               (selectedLan === "English" ?
                 `${letters[selectedLan].Total_Price || 'Total Price'}:` :
-                `:${letters[selectedLan].Total_Price || 'السعر الاجمالي'}`
+                `${letters[selectedLan].Total_Price || ' :السعر الاجمالي '}`
               ) : "Total Price:"}
           </div>
           <div className={`price-value ${computedPrice?.Total !== prevPriceRef.current ? 'updating' : ''}`}>
-            <span>{animatedPrice}</span> <span>{selectedLan && letters[selectedLan] ? letters[selectedLan].KD || 'KD' : 'KD'}</span>
+            <span style={{margin: selectedLan === "English" ? "0 0 0 2px" : "0 2px 0 0"}}>{animatedPrice}</span> <span style={{margin: selectedLan === "Arabic" && "0 0 0 15px"}}>{selectedLan && letters[selectedLan] ? letters[selectedLan].KD || 'KD' : 'KD'}</span>
           </div>
         </div>
         <button className="payment-button" onClick={() => { handlePayBtn() }}>

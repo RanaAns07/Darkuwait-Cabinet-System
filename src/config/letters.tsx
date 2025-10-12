@@ -39,7 +39,7 @@ export const letters: any = {
         Leave_Object: "Leave Product"
     },
     Arabic: {
-        Total_Price: "السعر الاجمالي",
+        Total_Price: "السعر الاجمالي:",
         Finalize_Design_Payment: "الانتهاء من التصميم والدفع",
         EACH_PRICE_MATTERS: "كل سعر مهم",
         EACH_COLOR_MATTERS: "كل لون مهم",

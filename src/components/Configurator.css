@@ -536,13 +536,13 @@
 .price-container {
   display: flex;
   align-items: center;
-  margin-right: 15px;
+  margin-right: 10px;
 }
 
 .price-label {
   font-weight: 500;
-  margin-right: 8px;
-  font-size: 14px;
+  margin-right: 0px;
+  font-size: 12px;
   color: #302f2f;
   top: 1px;
   position: relative;
@@ -589,7 +589,6 @@
   white-space: nowrap;
   position: relative;
   overflow: hidden;
-  right: -12px;
 }
 
 .payment-button::before {
@@ -1311,7 +1310,7 @@
 
   .price-value,
   .price-label {
-    font-size: 19px;
+    font-size: 15px;
   }
 }
 

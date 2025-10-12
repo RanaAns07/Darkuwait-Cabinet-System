@@ -177,32 +177,32 @@ function Terms() {
   const lineItems: LineItem[] = designData.lineItems?.length > 0
     ? designData.lineItems
     : orderData?.fullModelData?.map((item: any) => {
-      const framePrice = getComponentPriceForItem(item, 'Frame');
-      const shelfPrice = getComponentPriceForItem(item, 'Shelf');
-      const doorPrice = getComponentPriceForItem(item, 'Door');
-      const drawerPrice = getComponentPriceForItem(item, 'Drawer');
+        const framePrice = getComponentPriceForItem(item, 'Frame');
+        const shelfPrice = getComponentPriceForItem(item, 'Shelf');
+        const doorPrice = getComponentPriceForItem(item, 'Door');
+        const drawerPrice = getComponentPriceForItem(item, 'Drawer');
 
-      const calculatedTotalPrice = framePrice + shelfPrice + doorPrice + drawerPrice;
-      const finalTotalPrice = (item.totalPrice && item.totalPrice > 0)
-        ? item.totalPrice
-        : calculatedTotalPrice;
+        const calculatedTotalPrice = framePrice + shelfPrice + doorPrice + drawerPrice;
+        const finalTotalPrice = (item.totalPrice && item.totalPrice > 0)
+          ? item.totalPrice
+          : calculatedTotalPrice;
 
-      return {
-        itemId: item.uuid,
-        amount: finalTotalPrice.toString(),
-        price: finalTotalPrice,
-        quantity: "1",
-        description: item.id,
-        name: item.id,
-        _id: item.uuid,
-        uuid: item.uuid,
-        frame: { Price: framePrice },
-        shelf: { Price: shelfPrice },
-        door: { Price: doorPrice },
-        drawer: { Price: drawerPrice },
-        ...item
-      };
-    }) || [];
+        return {
+          itemId: item.uuid,
+          amount: finalTotalPrice.toString(),
+          price: finalTotalPrice,
+          quantity: "1",
+          description: item.id,
+          name: item.id,
+          _id: item.uuid,
+          uuid: item.uuid,
+          frame: { Price: framePrice },
+          shelf: { Price: shelfPrice },
+          door: { Price: doorPrice },
+          drawer: { Price: drawerPrice },
+          ...item
+        };
+      }) || [];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -243,13 +243,13 @@ function Terms() {
 
     // Listen for storage events (when another tab/component updates storage)
     window.addEventListener('storage', handleStorageChange);
-
+    
     // Also set up a more efficient interval (every 3 seconds instead of 2)
     const interval = setInterval(checkPriceUpdates, 3000);
-
+    
     // Initial check
     checkPriceUpdates();
-
+    
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       clearInterval(interval);
@@ -281,10 +281,10 @@ function Terms() {
     // If still no computed price, fall back to line items
     const apiItems = orderData?.apiResponse?.lineItems || [];
     const baseTotal = apiItems.reduce((sum: number, it: { price: string | number }) => sum + toNum(it.price), 0);
-
+    
     // Use the best available price source
     const totalBeforeDiscount = computedTotal > 0 ? computedTotal : baseTotal;
-
+    
     const discounted = totalBeforeDiscount - (totalBeforeDiscount * toNum(discountCode.discount)) / 100;
     const finalTotal = expressService ? discounted * 1.25 : discounted;
     setTotalPrice(finalTotal);
@@ -447,37 +447,54 @@ function Terms() {
       const expressFee = expressService ? discounted * 0.25 : 0;
 
       const grossAmount = itemsTotal; // before discounts
-
-
+  
+      
       // Append DAR Express Service as a separate item (if selected)
       const itemsForPayload = expressService
         ? [
-          ...apiItems,
-          {
-            itemId: "68348e638d6d4aa7da291203",
-            item: "DAR Express Service",
-            description: "Expedited production and delivery (+25%)",
-            quantity: "1",
-            price: expressFee.toString(),
-            amount: expressFee.toString(),
-            status: "PENDING"
-          }
-        ]
+            ...apiItems,
+            {
+              itemId: "68348e638d6d4aa7da291203",
+              item: "DAR Express Service",
+              description: "Expedited production and delivery (+25%)",
+              quantity: "1",
+              price: expressFee.toString(),
+              amount: expressFee.toString(),
+              status: "PENDING"
+            }
+          ]
         : apiItems;
 
       // Screenshots → Files
       const screenshotFiles: File[] = [];
-      if (orderData?.designScreenshots?.back) {
-        screenshotFiles.push(base64ToFile(orderData.designScreenshots.back, 'design-back-view.jpg'));
+      
+      // Check if screenshots were omitted due to storage quota issues
+      const screenshotsOmitted = sessionStorage.getItem('screenshotsOmitted') === 'true';
+      const minimalDataOnly = sessionStorage.getItem('minimalDataOnly') === 'true';
+      
+      if (screenshotsOmitted || minimalDataOnly) {
+        console.log('Screenshots were omitted during save due to quota limits');
+        // Optionally show a warning to the user
+        // toast.info('Design previews are not available due to browser storage limitations');
       }
-      if (orderData?.designScreenshots?.front) {
-        screenshotFiles.push(base64ToFile(orderData.designScreenshots.front, 'design-front-view.jpg'));
-      }
-      if (orderData?.designScreenshots?.left) {
-        screenshotFiles.push(base64ToFile(orderData.designScreenshots.left, 'design-left-view.jpg'));
-      }
-      if (orderData?.designScreenshots?.right) {
-        screenshotFiles.push(base64ToFile(orderData.designScreenshots.right, 'design-right-view.jpg'));
+      
+      // Only process screenshots if they exist
+      try {
+        if (orderData?.designScreenshots?.back) {
+          screenshotFiles.push(base64ToFile(orderData.designScreenshots.back, 'design-back-view.jpg'));
+        }
+        if (orderData?.designScreenshots?.front) {
+          screenshotFiles.push(base64ToFile(orderData.designScreenshots.front, 'design-front-view.jpg'));
+        }
+        if (orderData?.designScreenshots?.left) {
+          screenshotFiles.push(base64ToFile(orderData.designScreenshots.left, 'design-left-view.jpg'));
+        }
+        if (orderData?.designScreenshots?.right) {
+          screenshotFiles.push(base64ToFile(orderData.designScreenshots.right, 'design-right-view.jpg'));
+        }
+      } catch (error) {
+        console.error('Error processing screenshots:', error);
+        // Continue without screenshots
       }
 
       // Order payload (without base64 screenshots)
@@ -536,12 +553,12 @@ function Terms() {
       // Create charge payload using the SAME totalPrice that's displayed to the user
       // This ensures consistency between what the user sees and what they're charged
       const initialPaymentPercentage = 0.8; // 80% initial payment
-
+      
       // Use the totalPrice state which reflects the current calculated price displayed to user
       // and already includes any applied discounts or express service fees
       const initialPaymentAmount = totalPrice * initialPaymentPercentage;
-
-
+    
+      
       // Ensure the amount is properly formatted as a number with 3 decimal places
       const chargePayload = {
         amount: Number(initialPaymentAmount.toFixed(3)),

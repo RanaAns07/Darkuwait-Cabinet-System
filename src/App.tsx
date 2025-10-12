@@ -18,6 +18,9 @@ import Tour from "./pages/ConfigPanel/Joyride";
 import "./components/Login.css";
 import "./components/Terms.css";
 import { useModelStore } from "./store/modelSlice";
+// Add the LanguageDirectionProvider and LanguageDropdown
+import LanguageDirectionProvider from "./components/LanguageDirectionProvider";
+import LanguageDropdown from "./components/LanguageDropdown";
 
 let flag = false;
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -41,11 +44,29 @@ function App() {
   const [pendingPayment, setPendingPayment] = useState<boolean>(false);
 
 
-  // ✅ NEU: Check für Language Selection
+  // Load language selection from localStorage
   useEffect(() => {
-    const selectedLan = useIndexStore.getState().selectedLan;
-    if (selectedLan && selectedLan !== "undefined") {
-      setIsSelectedLan(true);
+    // Check for first-time setup using only the dar-language-selected flag
+    const hasSelectedLanguage = localStorage.getItem('dar-language-selected');
+        
+    if (hasSelectedLanguage === 'true') {
+      // User has selected a language before
+      const savedLanguage = localStorage.getItem('dar-language');
+      
+      if (savedLanguage) {
+        // Update the store with saved language
+        const setSelectedLan = useIndexStore.getState().setSelectedLan;
+        setSelectedLan(savedLanguage);
+        
+        // Mark language as selected so selection screen doesn't show
+        setIsSelectedLan(true);
+      }
+    } else {      
+      // Clear any existing language data to ensure clean start
+      localStorage.removeItem('dar-language');
+      
+      // Force showing the language selection modal on first load
+      setIsSelectedLan(false);
     }
   }, []);
 
@@ -219,13 +240,23 @@ function App() {
 
   return (
     <BrowserRouter>
-      {/* Person-Icon oben rechts (unverändert) */}
+      {/* Add LanguageDirectionProvider to handle RTL/LTR */}
+      <LanguageDirectionProvider />
+      
+      {/* User controls (language dropdown and person icon) - always on right side */}
       <div style={{
         position: 'fixed',
         top: '20px',
-        right: '20px',
-        zIndex: 1000
+        right: '20px', // Use right instead of insetInlineEnd to keep position consistent
+        zIndex: 1000,
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px'
       }}>
+        {/* Language Dropdown */}
+        <LanguageDropdown />
+
+        {/* Person-Icon */}
         <button 
           onClick={handlePersonIconClick}
           style={{

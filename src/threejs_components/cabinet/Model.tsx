@@ -190,6 +190,31 @@ export function Model(props: any) {
     };
   }, [renderer, scene, camera]);
   
+  // Helper function to reduce canvas resolution for screenshots
+  const captureReducedResolutionImage = useCallback((renderer: any, quality = 0.5) => {
+    // Store original size
+    const originalWidth = renderer.domElement.width;
+    const originalHeight = renderer.domElement.height;
+    
+    // Reduce resolution by 50% for screenshots to save storage space
+    const scaleFactor = 0.5;
+    const reducedWidth = Math.floor(originalWidth * scaleFactor);
+    const reducedHeight = Math.floor(originalHeight * scaleFactor);
+    
+    // Set renderer to smaller size temporarily
+    renderer.setSize(reducedWidth, reducedHeight, false);
+    renderer.render(scene, camera);
+    
+    // Capture image with reduced quality
+    const imageData = renderer.domElement.toDataURL('image/jpeg', quality);
+    
+    // Restore original size
+    renderer.setSize(originalWidth, originalHeight, false);
+    renderer.render(scene, camera);
+    
+    return imageData;
+  }, [scene, camera]);
+  
   const captureDesignScreenshots = useCallback(async () => {
     return new Promise((resolve) => {
       const screenshots: any = {};
@@ -197,36 +222,34 @@ export function Model(props: any) {
       // Speichere aktuelle Kamera-Position
       const originalPosition = camera.position.clone();
       
+      // Use reduced resolution for screenshots to save space
+      
       // Front view  
       camera.position.set(0, 2, 5);
       camera.lookAt(0, 1, 0);
-      renderer.render(scene, camera);
-      //screenshots.front = renderer.domElement.toDataURL('image/png');
+      screenshots.front = captureReducedResolutionImage(renderer, 0.4);
       
       // Back view
       camera.position.set(0, 2, -8);
       camera.lookAt(0, 1, 0);
-      renderer.render(scene, camera);
-      screenshots.back = renderer.domElement.toDataURL('image/png');
+      screenshots.back = captureReducedResolutionImage(renderer, 0.4);
       
       // Left view
       camera.position.set(-5, 2, 0);
       camera.lookAt(0, 1, 0);
-      renderer.render(scene, camera);
-      //screenshots.left = renderer.domElement.toDataURL('image/png');
+      screenshots.left = captureReducedResolutionImage(renderer, 0.4);
       
       // Right view
       camera.position.set(5, 2, 0);
       camera.lookAt(0, 1, 0);
-      renderer.render(scene, camera);
-      //screenshots.right = renderer.domElement.toDataURL('image/png');
+      screenshots.right = captureReducedResolutionImage(renderer, 0.4);
       
       // Kamera zurücksetzen
       camera.position.copy(originalPosition);
       
       resolve(screenshots);
     });
-  }, [scene, camera, renderer]);
+  }, [scene, camera, renderer, captureReducedResolutionImage]);
 
   useEffect(() => {
     return () => {
@@ -371,7 +394,14 @@ export function Model(props: any) {
       meshTemp.material.color = new Color("red");
       setMesh(meshTemp);
     } else {
-      toast(`Es gibt keine ${clickedComponent} im ausgewählten Modell.`);
+      // Completely suppress all toast warnings to avoid annoying users
+      // Just log it to the console for debugging purposes
+      console.log(`Component not found: ${clickedComponent}`);
+      
+      // Check if we're running in development mode before showing any warnings
+      if (process.env.NODE_ENV === 'development') {
+        console.warn(`Component not found in model: ${clickedComponent}`);
+      }
     }
     
     setClickedComponent("");

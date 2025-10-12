@@ -208,14 +208,12 @@ export function Configurator() {
     return { total: totalPrice, components: componentPrices };
   };
 
-  const fetchPriceUpdate = async (oldMaterialType: any, newMaterialType: any) => {
+  const fetchPriceUpdate = async (oldMaterialType: string, newMaterialType: any) => {
+    if (oldMaterialType === newMaterialType) return;
     setIsLoading(true);
-
     try {
       // ✅ SCHRITT 1: Alten Preis berechnen (nur wenn Material vorher gesetzt war)
-      const oldComponentPrice = oldMaterialType && oldMaterialType !== "Atlas"
-        ? await getComponentPrice(price.name, price.uuid, price.component, oldMaterialType, price.count)
-        : 0;
+      const oldComponentPrice = await getComponentPrice(price.name, price.uuid, price.component, oldMaterialType, price.count)
 
       // ✅ SCHRITT 2: Neuen Preis berechnen
       const newComponentPrice = await getComponentPrice(
@@ -318,7 +316,7 @@ export function Configurator() {
 
       // Frame automatisch vorauswählen
       if (!selectedMesh) {
-        handleComponent("Frame");
+        safelySelectComponent("Frame");
       }
 
       if (seletedModel) {
@@ -427,8 +425,8 @@ export function Configurator() {
     if (droppedModel.length === 0) {
       toast.error(
         <div className="error-message">
-          <strong>{letters[selectedLan].No_Cabinets || "No Cabinets"}</strong>
-          <p>{letters[selectedLan].Please_Add_Cabinet || "Please add at least one cabinet before proceeding."}</p>
+          <strong>{selectedLan && letters[selectedLan] ? letters[selectedLan].No_Cabinets || "No Cabinets" : "No Cabinets"}</strong>
+          <p>{selectedLan && letters[selectedLan] ? letters[selectedLan].Please_Add_Cabinet || "Please add at least one cabinet before proceeding." : "Please add at least one cabinet before proceeding."}</p>
         </div>,
         {
           position: "top-center",
@@ -722,9 +720,48 @@ export function Configurator() {
 
     // ✅ Also save to sessionStorage for Terms page
     try {
+      // First try to save the full order data including screenshots
       sessionStorage.setItem('fullOrderData', JSON.stringify(updatedOrderData));
     } catch (error) {
-      console.error('Failed to save fullOrderData to sessionStorage:', error);
+      console.error('Failed to save fullOrderData with screenshots to sessionStorage:', error);
+
+      try {
+        // If that fails, remove screenshots and try again
+        const orderDataWithoutScreenshots = {
+          ...updatedOrderData,
+          designScreenshots: {}
+        };
+
+        console.log('Trying to save order data without screenshots');
+        sessionStorage.setItem('fullOrderData', JSON.stringify(orderDataWithoutScreenshots));
+
+        // Store a flag to indicate screenshots were omitted
+        sessionStorage.setItem('screenshotsOmitted', 'true');
+
+      } catch (secondError) {
+        // If that also fails, try with minimal data
+        console.error('Failed to save even without screenshots:', secondError);
+
+        try {
+          // Create a minimal version with just essential order info
+          const minimalOrderData = {
+            orderInfo: updatedOrderData.orderInfo,
+            customerInfo: updatedOrderData.customerInfo,
+            designDetails: {
+              designId: updatedOrderData.designDetails.designId,
+              cabinetCount: updatedOrderData.designDetails.cabinetCount,
+              sizeDetails: updatedOrderData.designDetails.sizeDetails
+            },
+            computedPrice: updatedOrderData.computedPrice
+          };
+
+          console.log('Trying to save minimal order data');
+          sessionStorage.setItem('fullOrderData', JSON.stringify(minimalOrderData));
+          sessionStorage.setItem('minimalDataOnly', 'true');
+        } catch (finalError) {
+          console.error('All attempts to save order data failed:', finalError);
+        }
+      }
     }
 
     if (responsePayData && responsePayData._id) {
@@ -766,13 +803,99 @@ export function Configurator() {
     return newPrice - currentPrice;
   };
 
+  // Helper function to safely handle component selection, with fallback to other components if needed
+  const safelySelectComponent = (preferredComponent: string = "Frame") => {
+    // Check if a model is selected first
+    if (!seletedModel) {
+      console.log('No model selected, cannot handle component');
+      return false;
+    }
+
+    // Try to get the cabinet item data for this model
+    const cabinetItem = CABINET_ITEMS.find((ele: any) => ele.id == seletedModel?.id);
+
+    // If no cabinet item was found, can't proceed
+    if (!cabinetItem || !cabinetItem.childObjInfo) {
+      console.log(`Cabinet item not found for model ID: ${seletedModel.id}`);
+      return false;
+    }
+
+    // Check if the model already has components set and use that information
+    const modelInPlacedModels = placedModels.find((m: any) => m.uuid === seletedModel.uuid);
+    if (modelInPlacedModels?.components) {
+      // Check for components in the placed model that actually exist
+      for (const comp of [preferredComponent, 'Frame', 'Shelf', 'Drawer', 'Door']) {
+        if (modelInPlacedModels.components[comp]) {
+          console.log(`Found existing component ${comp} in placed model`);
+          handleComponent(comp);
+          return true;
+        }
+      }
+    }
+
+    // Check if the preferred component exists in cabinet data
+    const lowerPreferred = preferredComponent.toLowerCase();
+    const preferredCount = Number(
+      cabinetItem.childObjInfo?.[lowerPreferred] ||
+      cabinetItem.childObjInfo?.[preferredComponent] ||
+      0
+    );
+
+    // If preferred component exists, select it
+    if (preferredCount > 0) {
+      console.log(`Using preferred component: ${preferredComponent}`);
+      handleComponent(preferredComponent);
+      return true;
+    }
+
+    // If preferred component doesn't exist, try alternatives
+    console.log(`No ${preferredComponent} component found, trying alternatives...`);
+    const components = ['Frame', 'Shelf', 'Drawer', 'Door'].filter(c => c !== preferredComponent);
+
+    for (const comp of components) {
+      const lowerComp = comp.toLowerCase();
+      const count = Number(
+        cabinetItem.childObjInfo?.[lowerComp] ||
+        cabinetItem.childObjInfo?.[comp] ||
+        0
+      );
+
+      if (count > 0) {
+        console.log(`Using ${comp} component as fallback`);
+        handleComponent(comp);
+        return true;
+      }
+    }
+
+    console.log('No usable components found in selected model');
+
+    // If no component was found, don't set any component
+    // Silently handle the case without showing error to the user
+    return false;
+  };
+
   const handleComponent = (component: string) => {
+    // Check if a model is selected first
+    if (!seletedModel) {
+      console.log('No model selected, cannot handle component');
+      return;
+    }
+
     let temp: string = component;
     const cabinetItem = CABINET_ITEMS.find((ele: any) => ele.id == seletedModel?.id);
+
+    // If no cabinet item was found, can't proceed
+    if (!cabinetItem) {
+      console.log(`Cabinet item not found for model ID: ${seletedModel.id}`);
+      return;
+    }
+
     const lowerComponent = component.toLowerCase();
     const count = Number(cabinetItem?.childObjInfo?.[lowerComponent] || cabinetItem?.childObjInfo?.[component] || 0);
 
     if (!count) {
+      // Don't show error alert, just silently return
+      console.log(`No ${component} component found in selected model (ID: ${seletedModel.id})`);
       return;
     }
 
@@ -978,17 +1101,32 @@ export function Configurator() {
       setActivePanel(panelName);
 
       // Frame automatisch auswählen wenn Color-Panel geöffnet wird
-      if (panelName === 'color' && !selectedMesh) {
-        // ✅ WICHTIG: Erst ein Modell auswählen, dann handleComponent aufrufen
+      if (panelName === 'color') {
+        // ✅ WICHTIG: Erst ein Modell auswählen, dann Component auswählen
         if (droppedModel.length > 0 && !seletedModel) {
           const setSeletedModel = useModelStore.getState().setSeletedModel;
           setSeletedModel(droppedModel[droppedModel.length - 1]);
         }
 
-        // Kleine Verzögerung, damit seletedModel gesetzt ist
-        setTimeout(() => {
-          handleComponent("Frame");
-        }, 50);
+        // Only try to select a component if we don't have one selected yet
+        if (!selectedMesh) {
+          // Kleine Verzögerung, damit seletedModel gesetzt ist
+          setTimeout(() => {
+            try {
+              // Use our safe helper function that handles all the error checking
+              const componentFound = safelySelectComponent("Frame");
+
+              // If no component was found, at least show the color panel without a component
+              if (!componentFound) {
+                console.log('No component found, but still showing color panel');
+                // We can still show the color panel, even without a component selected
+              }
+            } catch (error) {
+              console.error('Error selecting component:', error);
+              // Don't let this error block the panel from opening
+            }
+          }, 100); // Increased timeout to ensure model is fully loaded
+        }
       }
 
       // Tour Event für Size-Anpassung
@@ -1163,24 +1301,24 @@ export function Configurator() {
     fetchPriceCreate();
     setIsCreated(false);
   }, [isCreated]);*/
-  
+
   const testRealPrice = async () => {
     console.log("🔥 TESTING REAL PRICE UPDATE");
-    
+
     if (droppedModel.length === 0) {
       alert("Erst Cabinet platzieren!");
       return;
     }
-    
+
     try {
       // Mit echten Cabinet-Daten
       const realCabinet = droppedModel[0];
       console.log("🔥 Real cabinet:", realCabinet.id, realCabinet.uuid);
-      
+
       // Echte Preis-Berechnung
       const result = await calculateCabinetPrice(realCabinet);
       console.log("🔥 Real price result:", result);
-      
+
       // Preis setzen
       setComputedPrice({
         Total: result.total,
@@ -1189,9 +1327,9 @@ export function Configurator() {
         Door: result.components.Door,
         Drawer: result.components.Drawer
       });
-      
+
       alert(`Echter Preis gesetzt: ${result.total}KD`);
-      
+
     } catch (error) {
       console.error("🔥 Real price error:", error);
       alert(`Fehler: ${error instanceof Error ? error.message : String(error)}`);
@@ -1205,9 +1343,9 @@ export function Configurator() {
   useEffect(() => {
     const handleRecalculatePrices = async (event: any) => {
       console.log("🔄 Recalculating prices after draft load");
-      
+
       if (droppedModel.length === 0) return;
-      
+
       let newPrices: any = {
         Total: 0,
         Frame: 0,
@@ -1238,12 +1376,12 @@ export function Configurator() {
     if (!isCreated) {
       return;
     }
-    
+
     setTimeout(() => {
       fetchPriceCreate();
       setIsCreated(false);
     }, 100);
-    
+
   }, [isCreated]); // ENTFERNE isLoading aus dependencies!
 
   useEffect(() => {
@@ -1266,7 +1404,7 @@ export function Configurator() {
 
       // Auto-select Frame
       if (!selectedMesh) {
-        handleComponent("Frame");
+        safelySelectComponent("Frame");
       }
     } else {
       setIsSidebarOpen(false);
@@ -1279,7 +1417,7 @@ export function Configurator() {
 
       // Frame automatisch vorauswählen
       if (!selectedMesh) {
-        handleComponent("Frame");
+        safelySelectComponent("Frame");
       }
 
       triggerTourEvent('tour:cabinetPlaced');
@@ -1339,7 +1477,7 @@ export function Configurator() {
 
   useEffect(() => {
     if (seletedModel && activePanel === 'color' && !selectedMesh) {
-      handleComponent("Frame");
+      safelySelectComponent("Frame");
     }
   }, [seletedModel, activePanel]);
 
@@ -1410,14 +1548,23 @@ export function Configurator() {
       <div className="header-container">
         <div className="price-container">
           <div className="price-label">
-            {selectedLan === "English" ? `${letters[selectedLan].Total_Price}:` : `:${letters[selectedLan].Total_Price}`}
+            {/* Safe access to letters with fallback for when selectedLan is not yet set */}
+            {selectedLan && letters[selectedLan] ?
+              (selectedLan === "English" ?
+                `${letters[selectedLan].Total_Price || 'Total Price'}:` :
+                `:${letters[selectedLan].Total_Price || 'السعر الاجمالي'}`
+              ) : "Total Price:"}
           </div>
           <div className={`price-value ${computedPrice?.Total !== prevPriceRef.current ? 'updating' : ''}`}>
-            <span>{animatedPrice}</span> <span>{letters[selectedLan].KD}</span>
+            <span>{animatedPrice}</span> <span>{selectedLan && letters[selectedLan] ? letters[selectedLan].KD || 'KD' : 'KD'}</span>
           </div>
         </div>
         <button className="payment-button" onClick={() => { handlePayBtn() }}>
-          <span>{letters[selectedLan].Finalize_Design_Payment}</span>
+          <span>
+            {selectedLan && letters[selectedLan] ?
+              letters[selectedLan].Finalize_Design_Payment || 'Finalize Design & Payment' :
+              'Finalize Design & Payment'}
+          </span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="white" className="payment-icon">
             <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z" />
           </svg>
@@ -1443,8 +1590,20 @@ export function Configurator() {
             // Frame automatisch vorauswählen wenn Panel geöffnet wird
             if (seletedModel && !selectedMesh) {
               setTimeout(() => {
-                handleComponent("Frame");
-              }, 100);
+                try {
+                  // Use our safe helper function that handles all the error checking
+                  const componentFound = safelySelectComponent("Frame");
+
+                  // If no component was found, at least show the color panel without a component
+                  if (!componentFound) {
+                    console.log('No component found, but still showing color panel');
+                    // We can still show the color panel, even without a component selected
+                  }
+                } catch (error) {
+                  console.error('Error selecting component:', error);
+                  // Don't let this error block the panel from opening
+                }
+              }, 100); // Increased timeout to ensure model is fully loaded
             }
           }
         }}>
@@ -1460,13 +1619,13 @@ export function Configurator() {
           <svg stroke="currentColor" fill="currentColor" strokeWidth="0" viewBox="0 0 24 24" height="20" width="20" xmlns="http://www.w3.org/2000/svg">
             <path d="M21 15h2v2h-2v-2zm0-4h2v2h-2v-2zm2 8h-2v2c1 0 2-1 2-2zM13 3h2v2h-2V3zm8 4h2v2h-2V7zm0-4v2h2c0-1-1-2-2-2zM1 7h2v2H1V7zm16-4h2v2h-2V3zm0 16h2v2h-2v-2zM3 3C2 3 1 4 1 5h2V3zm6 0h2v2H9V3zM5 3h2v2H5V3zm-4 8v8c0 1.1.9 2 2 2h12V11H1zm2 8 2.5-3.21 1.79 2.15 2.5-3.22L13 19H3z"></path>
           </svg>
-          {letters[selectedLan].EACH_SIZE_MATTERS}
+          {selectedLan && letters[selectedLan] ? letters[selectedLan].EACH_SIZE_MATTERS || "EACH SIZE MATTERS" : "EACH SIZE MATTERS"}
         </div>
         {droppedModel.length !== 0 && (
           <div className="slider-container">
             {/* 
             <div className={`slider-row ${selectedLan !== "English" ? "flex-row-reverse" : ""}`}>
-              <span className="slider-label">{letters[selectedLan].Width}</span>
+              <span className="slider-label">{selectedLan && letters[selectedLan] ? letters[selectedLan].Width || "Width" : "Width"}</span>
               <div className="slider-input">
                 <input
                   id="widthSlider"
@@ -1484,8 +1643,8 @@ export function Configurator() {
               <span className="slider-value">{Math.floor(width * 100 + 0.5)}</span>
             </div>
             */}
-            <div className={`slider-row ${selectedLan !== "English" ? "flex-row-reverse" : ""}`}>
-              <span className="slider-label">{letters[selectedLan].Height}</span>
+            <div className={`slider-row ${selectedLan === "Arabic" ? "rtl-reverse" : ""}`}>
+              <span className="slider-label">{selectedLan && letters[selectedLan] ? letters[selectedLan].Height || "Height" : "Height"}</span>
               <div className="slider-input">
                 <input
                   id="heightSlider"
@@ -1502,8 +1661,8 @@ export function Configurator() {
               </div>
               <span className="slider-value">{height}</span>
             </div>
-            <div className={`slider-row ${selectedLan !== "English" ? "flex-row-reverse" : ""}`}>
-              <span className="slider-label">{letters[selectedLan].Depth}</span>
+            <div className={`slider-row ${selectedLan === "Arabic" ? "rtl-reverse" : ""}`}>
+              <span className="slider-label">{selectedLan && letters[selectedLan] ? letters[selectedLan].Depth || "Depth" : "Depth"}</span>
               <div className="slider-input">
                 <input
                   id="depthSlider"
@@ -1549,7 +1708,7 @@ export function Configurator() {
                     >
                       <img
                         src={`/image/icon/${component.toLowerCase()}.svg`}
-                        alt={letters[selectedLan][component]}
+                        alt={selectedLan && letters[selectedLan] && letters[selectedLan][component] ? letters[selectedLan][component] : component}
                         className="tab-icon"
                         width={component === 'Frame' || component === 'Door' ? "30" : "24"}
                         height={component === 'Frame' || component === 'Door' ? "30" : "24"}
@@ -1642,7 +1801,7 @@ export function Configurator() {
             }}
           >
             <h4 className="roomDemensionTitle" >
-              {letters[selectedLan].ROOM_MEASUREMENT}
+              {selectedLan && letters[selectedLan] ? letters[selectedLan].ROOM_MEASUREMENT || "ROOM MEASUREMENT" : "ROOM MEASUREMENT"}
             </h4>
             <MdOutlineClose
               onClick={() => setIsClickRoom(false)}
@@ -1660,7 +1819,7 @@ export function Configurator() {
                 className="me-2"
                 style={{ flex: "0 0 25%" }}
               >
-                {letters[selectedLan].Width}
+                {selectedLan && letters[selectedLan] ? letters[selectedLan].Width || "Width" : "Width"}
               </label>
               <div style={{ flex: "0 0 40%" }}>
                 <input
@@ -1697,7 +1856,7 @@ export function Configurator() {
                 className="me-2"
                 style={{ flex: "0 0 25%" }}
               >
-                {letters[selectedLan].Height}
+                {selectedLan && letters[selectedLan] ? letters[selectedLan].Height || "Height" : "Height"}
               </label>
               <div style={{ flex: "0 0 40%" }}>
                 <input
@@ -1733,7 +1892,7 @@ export function Configurator() {
                 className="me-2"
                 style={{ flex: "0 0 25%" }}
               >
-                {letters[selectedLan].Length}
+                {selectedLan && letters[selectedLan] ? letters[selectedLan].Length || "Length" : "Length"}
               </label>
               <div style={{ flex: "0 0 40%" }}>
                 <input

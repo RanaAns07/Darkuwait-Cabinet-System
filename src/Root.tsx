@@ -20,6 +20,31 @@ function Root({ isInitialLoading }: any) {
   const [showIntro, setShowIntro] = useState(false);
   const CABINET_ITEMS = useIndexStore((select: any) => select.CABINET_ITEMS);
   
+  // Check for saved language on component mount
+  useEffect(() => {
+    // Important: Only check the dar-language-selected flag
+    // Don't check for 'dar-language' directly as it can have a default value
+    const hasSelectedLanguage = localStorage.getItem('dar-language-selected');
+    
+    if (hasSelectedLanguage === 'true') {
+      console.log('Root: User has previously selected a language');
+      setIsSelectedLan(true);
+    } else {
+      // First time loading the app - force showing the language selection modal
+      console.log('Root: First app load, showing language selection modal');
+      setIsSelectedLan(false);
+      
+      // Clear any potentially incomplete language state to ensure modal shows
+      localStorage.removeItem('dar-language');
+      localStorage.removeItem('dar-language-selected');
+      
+      // Reset the language in the store too
+      const setSelectedLan = useIndexStore.getState().setSelectedLan;
+      setSelectedLan('');
+    }
+  }, []);
+  
+  // Show intro after language selection
   useEffect(() => {
     if (isSelectedLan) {
       const seen = localStorage.getItem('dar-intro-shown');
@@ -145,7 +170,7 @@ function Root({ isInitialLoading }: any) {
           <Loadpin />
           <LanguageSelection isSelectedLan={isSelectedLan} setIsSelectedLan={setIsSelectedLan} />
           
-          <Tour isSelectedLan={isSelectedLan} setIsSelectionLan={setIsSelectedLan} />
+          <Tour isSelectedLan={isSelectedLan} setIsSelectedLan={setIsSelectedLan} />
           <ConfigPanel />
           {/*
           <div className="chatbot" style={{ position: "absolute", right: "0%", bottom: "0%" }}>

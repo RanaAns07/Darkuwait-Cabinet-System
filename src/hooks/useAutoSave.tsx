@@ -184,7 +184,6 @@ export const useAutoSave = (computedPrice: any) => {
       console.log("Current droppedModel in force save:", droppedModel);
 
       const orderData = createOrderData();
-      console.log("Order data to save:", orderData.fullModelData);
 
       const userId = getUserId();
       if (userId) {

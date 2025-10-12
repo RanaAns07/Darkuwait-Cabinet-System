@@ -7,15 +7,15 @@ const designCache = new Map<string, {
   timestamp: number
 }>();
 
-// Cache expiration time (30 minutes)
-const CACHE_EXPIRATION = 30 * 60 * 1000;
+// Cache expiration time (15 minutes)
+const CACHE_EXPIRATION = 15 * 60 * 1000;
 
 // Track in-flight requests to prevent duplicate calls
 const pendingRequests = new Map<string, Promise<any>>();
 
 // Track last save timestamps by design ID to prevent rapid successive calls
 const lastSaveTimestamps = new Map<string, number>();
-const MIN_SAVE_INTERVAL = 2000; // Minimum 2 seconds between saves for the same design
+const MIN_SAVE_INTERVAL = 1000; // Minimum 1 second between saves for the same design
 
 interface DraftState {
   // Current Design State

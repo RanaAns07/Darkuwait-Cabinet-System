@@ -1,6 +1,6 @@
 // Movable.tsx - Komplette Version mit Wall-Orientierungs-Fix
 import { Html } from "@react-three/drei";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RigidBody, useFixedJoint } from "@react-three/rapier";
 import { v4 as uuidv4 } from "uuid";
 import * as THREE from "three";
@@ -10,11 +10,16 @@ import { useFrame } from "@react-three/fiber";
 import { useConfiguratorStore } from "../../store/configuratorSlice";
 import { useIndexStore } from "../../store/indexSlice";
 import { useThree } from "@react-three/fiber";
-import { findSnapTarget, findNearestWallPoint } from "../../utils/wallSnap";
+import { findSnapTarget, findNearestWallPoint, enforceRoomBoundaries, WALL_ADJUST } from "../../utils/wallSnap";
+import { adjustPositionToAvoidCollisions } from "../../utils/collisionDetection";
+import { useDraftStore } from "../../store/draftStore";
+
 const GLOBAL_OBJECT_POSITIONS: Record<string, THREE.Vector3> = {};
 
 export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedModelID, children, ...props }: any) {
   const setIsOrbitState = useIndexStore((select: any) => select.setIsOrbitState);
+  // Access the saveDraft function from the draft store
+  const { saveDraft } = useDraftStore();
   const setSeletedModel = useModelStore((select: any) => select.setSeletedModel);
   const roomSize = useConfiguratorStore((select: any) => select.roomSize);
   const [activeObjectPositions, setActiveObjectPositions] = useState<Record<string, THREE.Vector3>>({});
@@ -134,6 +139,58 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     }));
 
     GLOBAL_OBJECT_POSITIONS[props.item.uuid] = snappedPosition;
+    
+    // Prevent collisions on initialization with a short delay to ensure all positions are updated
+    setTimeout(() => {
+      // Only process if there are multiple items
+      if (Object.keys(GLOBAL_OBJECT_POSITIONS).length > 1) {
+        console.log(`Checking collisions for item ${props.item.uuid} on initialization`);
+        
+        // Create object sizes map
+        const objectSizes: Record<string, {width: number, depth: number, height: number}> = {};
+        objectSizes[props.item.uuid] = {
+          width: props.item?.width || 0.6,
+          depth: props.item?.depth || 0.4,
+          height: props.item?.height || 1.0
+        };
+        
+        // Clone positions without this item
+        const otherPositions: Record<string, THREE.Vector3> = {};
+        Object.entries(GLOBAL_OBJECT_POSITIONS).forEach(([uuid, position]) => {
+          if (uuid !== props.item.uuid) {
+            otherPositions[uuid] = position.clone();
+          }
+        });
+        
+        // Find a non-colliding position
+        if (Object.keys(otherPositions).length > 0) {
+          const adjustedPosition = adjustPositionToAvoidCollisions(
+            snappedPosition.clone(),
+            props.item.uuid,
+            props.item?.width || 0.6,
+            props.item?.depth || 0.4,
+            props.item?.height || 1.0,
+            otherPositions,
+            objectSizes
+          );
+          
+          // Only apply if position changed
+          if (!adjustedPosition.equals(snappedPosition)) {
+            console.log(`Adjusting initial position for ${props.item.uuid} to avoid collision`);
+            GLOBAL_OBJECT_POSITIONS[props.item.uuid] = adjustedPosition;
+            setActiveObjectPositions(prev => ({
+              ...prev,
+              [props.item.uuid]: adjustedPosition
+            }));
+            
+            // Apply the new position to the object
+            if (obj.current) {
+              obj.current.setTranslation(adjustedPosition, true);
+            }
+          }
+        }
+      }
+    }, 500); // Delay to ensure all items are loaded
 
     // ✅ WICHTIG: Rotation auch auf RigidBody anwenden!
     setTimeout(() => {
@@ -170,6 +227,10 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
   const [currentWallTypeSnap, setCurrentWallTypeSnap] = useState<string | null>(null);
   const [snapType, setSnapType] = useState<string | null>(null);
   const [snapTargetId, setSnapTargetId] = useState<string | null>(null);
+  
+  // Wall collision detection placeholder for future enhancement
+  // const [wallCollision, setWallCollision] = useState<{left: boolean, right: boolean, front: boolean, back: boolean} | null>(null);
+  // const collisionTimeout = useRef<NodeJS.Timeout | null>(null);
 
   // Standardstates
   const id = useMemo(() => uuidv4(), []);
@@ -300,11 +361,74 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     wallType: string | null;
   } | null>(null);
 
-  // State für die aktuelle Rotation
-  const [currentRotationStep, setCurrentRotationStep] = useState(0);
+  // useRef for wall types to track during drag operations
+  const currentWallTypeRef = useRef<string | null>(null);
+  const initialDragWallTypeRef = useRef<string | null>(null);
+  
+  // Rotation-related state (needed for the component to work)
+  const [currentRotationStep] = useState(0);
   const [currentObjectRotation, setCurrentObjectRotation] = useState(new THREE.Quaternion());
+  
+  // Function to trigger a draft save with the current state
+  const saveDraftWithCurrentState = useCallback(async () => {
+    try {
+      // Get current user ID (you might need to adapt this based on your user management)
+      const userId = localStorage.getItem('dar-user-id') || 'anonymous';
+      
+      // Get configurator store state
+      const state = useConfiguratorStore.getState();
+      
+      // Access the necessary properties with type checking
+      const roomSize = state.roomSize;
+      const width = state.width;
+      const height = state.height;
+      const depth = state.depth;
+      
+      // This is a simplified version - you may need to get this data differently
+      const cabinetCount = Object.keys(GLOBAL_OBJECT_POSITIONS).length;
+      
+      // Only save if we have models placed
+      if (cabinetCount === 0) return;
+      
+      // Create order data
+      const orderData = {
+        orderInfo: {
+          orderId: "draft",
+          orderDate: new Date().toLocaleDateString('de-DE'),
+          orderTime: new Date().toLocaleTimeString('de-DE'),
+          orderStatus: "Draft"
+        },
+        designDetails: {
+          designId: "draft",
+          cabinetCount: cabinetCount,
+          sizeDetails: {
+            width: width * 60 || 0,
+            height: height || 0,
+            depth: depth || 0
+          },
+          roomSize: roomSize || { width: 0, height: 0, length: 0 }
+        },
+        lastModified: new Date().toISOString(),
+        // Include furniture positions
+        furniturePositions: Object.entries(GLOBAL_OBJECT_POSITIONS).map(([uuid, position]) => ({
+          uuid,
+          position: {
+            x: position.x,
+            y: position.y,
+            z: position.z
+          }
+        }))
+      };
+      
+      // Call the saveDraft function
+      console.log('Saving draft during item movement...');
+      await saveDraft(userId, orderData);
+    } catch (error) {
+      console.error('Error saving draft during movement:', error);
+    }
+  }, [saveDraft]);
 
-  // ✅ ÜBERARBEITETER Rotation Handler mit Wall-Awareness
+  // Handles the rotation button click event
   const handleRotateBtnClick = (degree: number) => {
     if (!obj.current) return;
 
@@ -378,6 +502,9 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
   });
 
   const handlePointerDown = (e: any) => {
+    // Call saveDraft when mouse is down to ensure saving during movement
+    // saveDraftWithCurrentState();
+    
     setIsOrbitState(false);
     e.stopPropagation();
 
@@ -393,7 +520,9 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     const pos = obj.current?.translation();
     if (!pos) return;
 
-    setInitialDragWallType(currentWallType);
+    // Store the current wall type in our ref
+    currentWallTypeRef.current = currentWallType;
+    initialDragWallTypeRef.current = currentWallType;
     
     const cameraDirection = new THREE.Vector3();
     camera.getWorldDirection(cameraDirection);
@@ -463,10 +592,44 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
       );
     }
 
-    let finalPosition = rawPosition.clone();
+    // First, enforce room boundaries and handle collisions with other objects
+    // Clone all positions to ensure we're working with fresh data
+    const currentObjectPositions: Record<string, THREE.Vector3> = {};
+    Object.entries(GLOBAL_OBJECT_POSITIONS).forEach(([uuid, pos]) => {
+      currentObjectPositions[uuid] = pos.clone();
+    });
+    
+    // Create object sizes map with actual dimensions if available
+    const objectSizes: Record<string, {width: number, depth: number, height: number}> = {};
+    if (props.item?.uuid) {
+      objectSizes[props.item.uuid] = {
+        width: props.item?.width || 0.6,
+        depth: props.item?.depth || 0.4,
+        height: props.item?.height || 1.0
+      };
+    }
+    
+    // Apply robust collision detection with room boundaries
+    const boundaryResult = enforceRoomBoundaries(
+      rawPosition.clone(),
+      roomSize,
+      props.item?.width || 0.6,
+      props.item?.depth || 0.4,
+      props.item?.uuid, // Current object's UUID
+      currentObjectPositions, // Fresh clone of all object positions
+      objectSizes // Object sizes with accurate dimensions
+    );
+    
+    // Wall collision detection - temporarily disabled
+    // if (boundaryResult.exceededWalls) {
+    //   // Future enhancement: visual feedback for wall collisions
+    // }
+    
+    let constrainedPosition = boundaryResult.position;
+    let finalPosition = constrainedPosition.clone();
     
     if (roomSize) {
-      const snapTarget = new THREE.Vector3(rawPosition.x, dragStartPos.current.y, rawPosition.z);
+      const snapTarget = new THREE.Vector3(constrainedPosition.x, dragStartPos.current.y, constrainedPosition.z);
       const snap = findSnapTarget(snapTarget, roomSize, props.item.uuid, GLOBAL_OBJECT_POSITIONS);
 
       if (snap) {
@@ -600,6 +763,36 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
 
     if (isCurrentlySnapped.current && snapLockPosition.current) {
       finalPosition.copy(snapLockPosition.current);
+      // Clone all positions to ensure we're working with fresh data
+      const currentObjectPositions: Record<string, THREE.Vector3> = {};
+      Object.entries(GLOBAL_OBJECT_POSITIONS).forEach(([uuid, pos]) => {
+        if (uuid !== props.item?.uuid) { // Skip the current object
+          currentObjectPositions[uuid] = pos.clone();
+        }
+      });
+      
+      // Create object sizes map with actual dimensions if available
+      const objectSizes: Record<string, {width: number, depth: number, height: number}> = {};
+      if (props.item?.uuid) {
+        objectSizes[props.item.uuid] = {
+          width: props.item?.width || 0.6,
+          depth: props.item?.depth || 0.4,
+          height: props.item?.height || 1.0
+        };
+      }
+
+      // Ensure snap position is also within room boundaries with improved collision detection
+      const boundaryResult = enforceRoomBoundaries(
+        finalPosition,
+        roomSize,
+        props.item?.width || 0.6,
+        props.item?.depth || 0.4,
+        props.item?.uuid,
+        currentObjectPositions,
+        objectSizes
+      );
+      
+      finalPosition = boundaryResult.position;
       pointer.current?.setNextKinematicTranslation(finalPosition);
       obj.current?.setTranslation(finalPosition, true); // ← VISUELL bewegen!
 
@@ -609,8 +802,37 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     } else {
       const currentPos = obj.current?.translation();
       if (currentPos) {
-        // NUR Position kopieren, KEIN Wall-Snapping bei Clicks!
+        // Copy position and enforce room boundaries
         finalPosition.copy(currentPos);
+        // Clone all positions to ensure we're working with fresh data
+        const currentObjectPositions: Record<string, THREE.Vector3> = {};
+        Object.entries(GLOBAL_OBJECT_POSITIONS).forEach(([uuid, pos]) => {
+          if (uuid !== props.item?.uuid) { // Skip the current object
+            currentObjectPositions[uuid] = pos.clone();
+          }
+        });
+        
+        // Create object sizes map with actual dimensions if available
+        const objectSizes: Record<string, {width: number, depth: number, height: number}> = {};
+        if (props.item?.uuid) {
+          objectSizes[props.item.uuid] = {
+            width: props.item?.width || 0.6,
+            depth: props.item?.depth || 0.4,
+            height: props.item?.height || 1.0
+          };
+        }
+
+        // Apply improved collision detection when finalizing position
+        const boundaryResult = enforceRoomBoundaries(
+          finalPosition,
+          roomSize,
+          props.item?.width || 0.6,
+          props.item?.depth || 0.4,
+          props.item?.uuid,
+          currentObjectPositions,
+          objectSizes
+        );
+        finalPosition = boundaryResult.position;
       }
     }
 
@@ -646,6 +868,9 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     }
     
     setIsOrbitState(true);
+    
+    // Call saveDraft when pointer is released to save the final position
+    saveDraftWithCurrentState();
   };
 
   return (
@@ -683,7 +908,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
                 currentSnapState.targetUuid ? "#ff4444" : "#44ff44"
               }
               transparent
-              opacity={0.9}
+              opacity={0.7}
             />
           </mesh>
 
@@ -705,24 +930,37 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
                   currentSnapState.targetUuid ? "#ff4444" : "#44ff44"
                 }
                 transparent
-                opacity={0.6}
-                side={THREE.DoubleSide}
+                opacity={0.7}
               />
             </mesh>
 
-            {/* Animierter äußerer Ring */}
-            <mesh ref={indicatorRef}>
-              <ringGeometry args={[0.18, 0.22, 32]} />
+            {/* Innerer Ring */}
+            <mesh>
+              <ringGeometry args={[0.08, 0.10, 32]} />
               <meshBasicMaterial
                 color={
-                  currentSnapState.snapType?.startsWith('wall') ? "#66ccff" : 
-                  currentSnapState.targetUuid ? "#ff6666" : "#66ff66"
+                  currentSnapState.snapType?.startsWith('wall') ? "#88ccff" : 
+                  currentSnapState.targetUuid ? "#ff8888" : "#88ff88"
                 }
                 transparent
-                opacity={0.4}
-                side={THREE.DoubleSide}
+                opacity={0.5}
               />
             </mesh>
+          </group>
+
+          {/* Animierter äußerer Ring */}
+          <mesh ref={indicatorRef}>
+            <ringGeometry args={[0.18, 0.22, 32]} />
+            <meshBasicMaterial
+              color={
+                currentSnapState.snapType?.startsWith('wall') ? "#66ccff" : 
+                currentSnapState.targetUuid ? "#ff6666" : "#66ff66"
+              }
+              transparent
+              opacity={0.4}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
 
             {/* Zentrale Punkt-Markierung */}
             <mesh>
@@ -737,7 +975,6 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
                 side={THREE.DoubleSide}
               />
             </mesh>
-          </group>
 
           {/* Debug-Info für Entwicklung */}
           {currentSnapState.snapType && (
@@ -787,8 +1024,8 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
           </RigidBody>
         </group>
       </Select>
+      {/* Wall collision indicators - temporarily removed */}
+      {/* Visual feedback for wall collisions will be added in future enhancement */}
     </>
   );
 }
-
-  

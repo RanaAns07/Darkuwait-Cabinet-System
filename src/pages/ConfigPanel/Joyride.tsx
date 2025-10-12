@@ -4,8 +4,21 @@ import { useIndexStore } from "../../store/indexSlice";
 import Joyride from "react-joyride";
 import "./LanguageSelection.css";
 
+const TOUR_COMPLETED_KEY = 'dar_tour_completed';
+
 const Tour = ({ isSelectedLan, setIsSelectedLan }: any) => {
-  const [runTour, setRunTour] = useState(true);
+  // Check localStorage for tour completion status on component mount
+  const [runTour, setRunTour] = useState(() => {
+    try {
+      const tourCompleted = localStorage.getItem(TOUR_COMPLETED_KEY);
+      return tourCompleted !== 'true'; // Run tour only if it's not marked as completed
+    } catch (err) {
+      // In case of any localStorage error, default to showing the tour
+      console.warn('Error accessing localStorage:', err);
+      return true;
+    }
+  });
+  
   const setSelectedLan = useIndexStore((select) => select.setSelectedLan);
   const selectedLan = useIndexStore((select) => select.selectedLan);
   const [currentStepIndex, setCurrentStepIndex] = useState(-1);
@@ -15,6 +28,15 @@ const Tour = ({ isSelectedLan, setIsSelectedLan }: any) => {
     setSelectedLan(arg0);
     setIsSelectedLan(true)
   }
+
+  // Save tour completion status to localStorage
+  const saveTourStatus = (completed: boolean) => {
+    try {
+      localStorage.setItem(TOUR_COMPLETED_KEY, completed ? 'true' : 'false');
+    } catch (err) {
+      console.error('Failed to save tour status to localStorage:', err);
+    }
+  };
 
   // Cleanup-Funktion
   const cleanupTourClasses = () => {
@@ -165,8 +187,10 @@ const Tour = ({ isSelectedLan, setIsSelectedLan }: any) => {
             }
           }
 
+          // When tour is finished or skipped, mark as completed in localStorage
           if (status === 'finished' || status === 'skipped') {
             setRunTour(false);
+            saveTourStatus(true);
             
             // Sofortiges Cleanup
             setTimeout(() => {
@@ -177,6 +201,15 @@ const Tour = ({ isSelectedLan, setIsSelectedLan }: any) => {
       />
     )
   )
+};
+
+// Add a utility function to reset the tour if needed
+export const resetTour = () => {
+  try {
+    localStorage.removeItem(TOUR_COMPLETED_KEY);
+  } catch (err) {
+    console.error('Failed to reset tour status:', err);
+  }
 };
 
 export default Tour;

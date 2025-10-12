@@ -4,6 +4,7 @@ import { findNearestObject } from './objectSnap';
 
 // Einstellungen
 export const SNAP_THRESHOLD = 1.0; // Snap-Distanz in Einheiten (2D-Abstand)
+export const BOUNDARY_MARGIN = 0.1; // Margin from wall boundary to prevent items moving through walls
 
 // Feste Wand-Anpassungen
 export const WALL_ADJUST = {
@@ -78,6 +79,138 @@ export function findNearestWallPoint(
   }
 
   return null;
+}
+
+/**
+ * Calculate room boundary coordinates for constraint checking
+ */
+export function calculateRoomBoundaries(roomSize: any, objectWidth: number = 0.6, objectDepth: number = 0.4) {
+  if (!roomSize) return null;
+  
+  const halfWidth = objectWidth / 2;
+  const halfDepth = objectDepth / 2;
+  
+  return {
+    frontWallZ: 0 + WALL_ADJUST.front + BOUNDARY_MARGIN + halfDepth,
+    backWallZ: -roomSize.length * 7.8 / 600 + WALL_ADJUST.back - BOUNDARY_MARGIN - halfDepth,
+    leftWallX: roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.left - BOUNDARY_MARGIN - halfWidth,
+    rightWallX: -roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.right + BOUNDARY_MARGIN + halfWidth,
+  };
+}
+
+/**
+ * Check if a position exceeds room boundaries and returns the walls that are exceeded
+ */
+export function checkBoundaryExceeded(position: THREE.Vector3, boundaries: any) {
+  if (!boundaries) return { exceeded: false };
+  
+  return {
+    exceeded: 
+      position.x > boundaries.leftWallX ||
+      position.x < boundaries.rightWallX ||
+      position.z > boundaries.frontWallZ ||
+      position.z < boundaries.backWallZ,
+    walls: {
+      left: position.x > boundaries.leftWallX,
+      right: position.x < boundaries.rightWallX,
+      front: position.z > boundaries.frontWallZ,
+      back: position.z < boundaries.backWallZ
+    }
+  };
+}
+
+/**
+ * Import collision detection functions
+ */
+import { adjustPositionToAvoidCollisions } from './collisionDetection';
+
+
+/**
+ * Enforce room boundaries and prevent object collisions
+ * @param position Current position
+ * @param roomSize Room dimensions
+ * @param objectWidth Width of the object
+ * @param objectDepth Depth of the object
+ * @param objectUuid UUID of the object being moved
+ * @param allObjects All objects in the scene with positions
+ * @param objectSizes Optional map of object sizes by UUID
+ * @returns Adjusted position and wall collision info
+ */
+export function enforceRoomBoundaries(
+  position: THREE.Vector3,
+  roomSize: any,
+  objectWidth: number = 0.6,
+  objectDepth: number = 0.4,
+  objectUuid?: string,
+  allObjects?: Record<string, THREE.Vector3>,
+  objectSizes?: Record<string, {width: number, depth: number, height?: number}>
+): { position: THREE.Vector3, exceededWalls?: { left: boolean, right: boolean, front: boolean, back: boolean } } {
+  if (!roomSize) return { position };
+
+  // Get room boundaries
+  const boundaries = calculateRoomBoundaries(roomSize, objectWidth, objectDepth);
+  if (!boundaries) return { position };
+  
+  const constrainedPosition = new THREE.Vector3().copy(position);
+  
+  // Check which walls are exceeded
+  const boundaryCheck = checkBoundaryExceeded(constrainedPosition, boundaries);
+  
+  if (boundaryCheck.exceeded) {
+    // Constrain X position (left-right)
+    if (constrainedPosition.x > boundaries.leftWallX) constrainedPosition.x = boundaries.leftWallX;
+    if (constrainedPosition.x < boundaries.rightWallX) constrainedPosition.x = boundaries.rightWallX;
+    
+    // Constrain Z position (front-back)
+    if (constrainedPosition.z > boundaries.frontWallZ) constrainedPosition.z = boundaries.frontWallZ;
+    if (constrainedPosition.z < boundaries.backWallZ) constrainedPosition.z = boundaries.backWallZ;
+  }
+  
+  // Apply collision detection but only for real objects, allowing placement against walls
+  if (objectUuid && allObjects && Object.keys(allObjects).length > 1) {
+    // Only use real objects for collision detection, no artificial barriers
+    const objectsToUse = {...allObjects};
+    
+    // Apply standard collision avoidance
+    const adjustedPosition = adjustPositionToAvoidCollisions(
+      constrainedPosition,
+      objectUuid,
+      objectWidth,
+      objectDepth,
+      1.0, // Default height
+      objectsToUse,
+      objectSizes
+    );
+    
+    // Check if the collision-adjusted position is still within room boundaries
+    const adjustedPositionCheck = checkBoundaryExceeded(adjustedPosition, boundaries);
+    
+    if (!adjustedPositionCheck.exceeded) {
+      // If the adjusted position is within boundaries, use it
+      return { 
+        position: adjustedPosition,
+        exceededWalls: boundaryCheck.walls
+      };
+    }
+    
+    // If adjusted position exceeds boundaries, apply boundary constraints to it
+    const finalPosition = new THREE.Vector3().copy(adjustedPosition);
+    
+    if (finalPosition.x > boundaries.leftWallX) finalPosition.x = boundaries.leftWallX;
+    if (finalPosition.x < boundaries.rightWallX) finalPosition.x = boundaries.rightWallX;
+    if (finalPosition.z > boundaries.frontWallZ) finalPosition.z = boundaries.frontWallZ;
+    if (finalPosition.z < boundaries.backWallZ) finalPosition.z = boundaries.backWallZ;
+    
+    return {
+      position: finalPosition,
+      exceededWalls: adjustedPositionCheck.walls
+    };
+  }
+  
+  return { 
+    position: constrainedPosition,
+    exceededWalls: boundaryCheck.exceeded ? boundaryCheck.walls : undefined
+  };
 }
 
 /**

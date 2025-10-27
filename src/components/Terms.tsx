@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Form, Container, Row, Col, Card, Accordion } from "react-bootstrap";
+import { useTranslation } from '../hooks/useTranslation';
+import { getStorageItem } from '../utils/storageUtils';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useFullOrderData } from '../store/orderStore';
 import { useDraftStore } from '../store/draftStore';
@@ -89,11 +91,16 @@ async function compressImage(base64Image: string, maxWidth: number = 800, qualit
 }
 
 function Terms() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const designId = searchParams.get("designId");
   const orderData = useFullOrderData();
 
-  const [isAgreed, setIsAgreed] = useState(false);
+  const [isAgreed, setIsAgreed] = useState<boolean>(false);
+  const [termsProgress, setTermsProgress] = useState<number>(0);
+  const [hasScrolled, setHasScrolled] = useState<boolean>(false);
+  const [highlightedSection, setHighlightedSection] = useState<number | null>(null);
+  const [showReminderModal, setShowReminderModal] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState(false);
   const [discountCode, setDiscountCode] = useState({ name: "", discount: 0 });
   const [totalPrice, setTotalPrice] = useState(0);
@@ -217,15 +224,13 @@ function Terms() {
     calculateTotal();
   }, [discountCode, expressService, orderData]);
 
-  // Add direct sessionStorage listener for price updates
+  // Add direct storage listener for price updates
   useEffect(() => {
     // Function to check for updated price data
     const checkPriceUpdates = () => {
       try {
-        const freshPriceData = sessionStorage.getItem('currentPriceData');
+        const freshPriceData = getStorageItem('currentPriceData', null);
         if (freshPriceData) {
-          const parsedPriceData = JSON.parse(freshPriceData);
-          console.log('Terms detected updated price data:', parsedPriceData.Total);
           calculateTotal();
         }
       } catch (error) {
@@ -261,16 +266,18 @@ function Terms() {
    * Prioritizing computed price if available
    */
   const calculateTotal = () => {
-    // First try to get fresh price data from sessionStorage
+    // First try to get fresh price data using our cross-platform storage utility
     let computedTotal = 0;
     try {
-      const freshPriceData = sessionStorage.getItem('currentPriceData');
-      if (freshPriceData) {
-        const parsedPriceData = JSON.parse(freshPriceData);
-        computedTotal = parsedPriceData.Total || 0;
+      const parsedPriceData = getStorageItem<{ Total?: number }>('currentPriceData', {});
+      if (parsedPriceData && typeof parsedPriceData === 'object') {
+        // Convert to number and handle null/undefined
+        const totalValue = parsedPriceData?.Total;
+        computedTotal = typeof totalValue === 'number' ? totalValue : 
+                       typeof totalValue === 'string' ? parseFloat(totalValue) || 0 : 0;
       }
     } catch (e) {
-      console.error('Error reading price data from sessionStorage:', e);
+      console.error('Error reading price data from storage:', e);
     }
 
     // If no session data, check orderData
@@ -318,74 +325,74 @@ function Terms() {
 
   const terms = [
     {
-      title: "1. Payment Terms",
+      title: t('term_payment', '1. Payment Terms'),
       content: [
-        "80% Payment: Customers are required to pay 80% of the total price through the system upon finalizing their design and proceeding to payment.",
-        "20% Payment: The remaining 20% must be paid on the delivery day before final handover."
+        t('term_payment_1', '80% Payment: Customers are required to pay 80% of the total price through the system upon finalizing their design and proceeding to payment.'),
+        t('term_payment_2', '20% Payment: The remaining 20% must be paid on the delivery day before final handover.')
       ]
     },
     {
-      title: "2. Cancellations and Refunds",
+      title: t('term_cancellation', '2. Cancellations and Refunds'),
       content: [
-        "Cancellations are not allowed after payment has been processed due to the immediate purchase of materials.",
-        "Customers must confirm their designs and materials before proceeding to payment to avoid errors.",
-        "Refunds will not be issued once payment has been made."
+        t('term_cancellation_1', 'Cancellations are not allowed after payment has been processed due to the immediate purchase of materials.'),
+        t('term_cancellation_2', 'Customers must confirm their designs and materials before proceeding to payment to avoid errors.'),
+        t('term_cancellation_3', 'Refunds will not be issued once payment has been made.')
       ]
     },
     {
-      title: "3. Changes and Additions",
+      title: t('term_changes', '3. Changes and Additions'),
       content: [
-        "Any additional items or design changes requested after the initial confirmation will be handled separately through customer service.",
-        "Additional costs incurred due to changes will be communicated and must be approved by the customer before proceeding."
+        t('term_changes_1', 'Any additional items or design changes requested after the initial confirmation will be handled separately through customer service.'),
+        t('term_changes_2', 'Additional costs incurred due to changes will be communicated and must be approved by the customer before proceeding.')
       ]
     },
     {
-      title: "4. Materials and Stock Availability",
+      title: t('term_materials', '4. Materials and Stock Availability'),
       content: [
-        "DAR reserves the right to inform customers if selected materials are unavailable due to supplier constraints or stock issues.",
-        "In such cases, customers will be contacted promptly, and alternative options will be provided for approval before production."
+        t('term_materials_1', 'DAR reserves the right to inform customers if selected materials are unavailable due to supplier constraints or stock issues.'),
+        t('term_materials_2', 'In such cases, customers will be contacted promptly, and alternative options will be provided for approval before production.')
       ]
     },
     {
-      title: "5. Project Timeline",
+      title: t('term_timeline', '5. Project Timeline'),
       content: [
-        "Estimated timelines for design, production, and delivery will be provided upon payment.",
-        "Delays caused by unforeseen circumstances, including supplier issues or logistics, will be communicated to customers promptly."
+        t('term_timeline_1', 'Estimated timelines for design, production, and delivery will be provided upon payment.'),
+        t('term_timeline_2', 'Delays caused by unforeseen circumstances, including supplier issues or logistics, will be communicated to customers promptly.')
       ]
     },
     {
-      title: "6. Liability",
+      title: t('term_liability', '6. Liability'),
       content: [
-        "DAR is committed to delivering high-quality designs and materials. However, DAR is not liable for damages caused by:",
-        "Misuse or improper handling of delivered items.",
-        "Delays caused by events outside DAR's control (e.g., natural disasters, supplier delays)."
+        t('term_liability_1', 'DAR is committed to delivering high-quality designs and materials. However, DAR is not liable for damages caused by:'),
+        t('term_liability_2', 'Misuse or improper handling of delivered items.'),
+        t('term_liability_3', 'Delays caused by events outside DAR\'s control (e.g., natural disasters, supplier delays).')
       ]
     },
     {
-      title: "7. Legal Jurisdiction",
+      title: t('term_jurisdiction', '7. Legal Jurisdiction'),
       content: [
-        "These terms and conditions are governed by the laws of the State of Kuwait.",
-        "Any disputes arising from these terms will be resolved in Kuwait courts."
+        t('term_jurisdiction_1', 'These terms and conditions are governed by the laws of the State of Kuwait.'),
+        t('term_jurisdiction_2', 'Any disputes arising from these terms will be resolved in Kuwait courts.')
       ]
     },
     {
-      title: "8. Physical Contract",
+      title: t('term_contract', '8. Physical Contract'),
       content: [
-        "A physical contract containing these terms will be sent to customers after payment.",
-        "Customers must sign and return the contract before production begins."
+        t('term_contract_1', 'A physical contract containing these terms will be sent to customers after payment.'),
+        t('term_contract_2', 'Customers must sign and return the contract before production begins.')
       ]
     },
     {
-      title: "9. Customer Responsibilities",
+      title: t('term_responsibilities', '9. Customer Responsibilities'),
       content: [
-        "Customers are responsible for ensuring that the dimensions and materials selected during the design process meet their requirements.",
-        "Customers are required to review their final design thoroughly before proceeding to payment."
+        t('term_responsibilities_1', 'Customers are responsible for ensuring that the dimensions and materials selected during the design process meet their requirements.'),
+        t('term_responsibilities_2', 'Customers are required to review their final design thoroughly before proceeding to payment.')
       ]
     },
     {
-      title: "10. DAR Express Service (Optional)",
+      title: t('term_express', '10. DAR Express Service (Optional)'),
       content: [
-        "Customers can opt for DAR Express Service for expedited production and delivery at an additional cost of 25% of the total price."
+        t('term_express_1', 'Customers can opt for DAR Express Service for expedited production and delivery at an additional cost of 25% of the total price.')
       ]
     }
   ];
@@ -469,13 +476,13 @@ function Terms() {
       const screenshotFiles: File[] = [];
       
       // Check if screenshots were omitted due to storage quota issues
-      const screenshotsOmitted = sessionStorage.getItem('screenshotsOmitted') === 'true';
-      const minimalDataOnly = sessionStorage.getItem('minimalDataOnly') === 'true';
+      const screenshotsOmitted = getStorageItem('screenshotsOmitted', false);
+      const minimalDataOnly = getStorageItem('minimalDataOnly', false);
       
       if (screenshotsOmitted || minimalDataOnly) {
         console.log('Screenshots were omitted during save due to quota limits');
         // Optionally show a warning to the user
-        // toast.info('Design previews are not available due to browser storage limitations');
+        // toast.info(t('design_preview_unavailable', 'Design previews are not available due to browser storage limitations'));
       }
       
       // Only process screenshots if they exist
@@ -619,7 +626,7 @@ function Terms() {
       <Accordion className="mb-4">
         <Accordion.Item eventKey="0">
           <Accordion.Header>
-            Ordered Items ({lineItems?.length || 0})
+            {t('ordered_items', 'Ordered Items')} ({lineItems?.length || 0})
           </Accordion.Header>
           <Accordion.Body className="p-4">
             <OrderedItems
@@ -662,14 +669,19 @@ function Terms() {
       </Accordion>
 
       <div className="mt-4 pt-3 border-top">
-        <Form.Check
-          type="checkbox"
-          id="terms-checkbox"
-          className="mb-3"
-          checked={isAgreed}
-          onChange={(e) => setIsAgreed(e.target.checked)}
-          label={<span className="fw-bold">I agree to the Terms and Conditions</span>}
-        />
+        <div 
+          className={`terms-checkbox-wrapper ${isAgreed ? 'agreed' : ''}`}
+          data-status={t('pending_acceptance', 'Pending acceptance')}>
+
+          <Form.Check
+            type="checkbox"
+            id="terms-checkbox"
+            className="mb-3"
+            checked={isAgreed}
+            onChange={(e) => setIsAgreed(e.target.checked)}
+            label={<span className="fw-bold">{t('agree_to_terms', 'I agree to the Terms and Conditions')}</span>}
+          />
+        </div>
       </div>
     </>
   );
@@ -684,7 +696,16 @@ function Terms() {
       <div className="mb-3 backbtn">
         <button
           className="btn btn-outline-primary"
-          onClick={handleGoBack}
+          onClick={() => {
+            // If user has scrolled but not agreed to terms, show reminder
+            if (hasScrolled && termsProgress > 30 && !isAgreed) {
+              setShowReminderModal(true);
+            } else {
+              // Otherwise proceed with navigation
+              const userId = searchParams.get("userid") || orderData?.apiResponse?.customerId;
+              window.location.href = `/?userid=${userId}`;
+            }
+          }}
         >
           Back
         </button>
@@ -704,7 +725,7 @@ function Terms() {
           <Accordion defaultActiveKey="summary" alwaysOpen>
             <Accordion.Item eventKey="summary">
               <Accordion.Header className="main-accordion-header">
-                <h4 className="mb-0 fs-5">Order Summary</h4>
+                <h4 className="mb-0 fs-5">{t('order_summary', 'Order Summary')}</h4>
               </Accordion.Header>
               <Accordion.Body>
                 {renderOrderSummaryContent()}
@@ -713,7 +734,7 @@ function Terms() {
 
             <Accordion.Item eventKey="terms">
               <Accordion.Header className="main-accordion-header">
-                <h4 className="mb-0 fs-5">Terms and Conditions</h4>
+                <h4 className="mb-0 fs-5">{t('terms_and_conditions', 'Terms and Conditions')}</h4>
               </Accordion.Header>
               <Accordion.Body>
                 {renderTermsContent()}
@@ -728,7 +749,7 @@ function Terms() {
           <Col lg={4} className="mb-4 px-md-3">
             <Card className="shadow-sm border-0 terms-card">
               <Card.Header className="bg-primary text-white py-3">
-                <h4 className="mb-0">Order Summary</h4>
+                <h4 className="mb-0">{t('order_summary', 'Order Summary')}</h4>
               </Card.Header>
               <Card.Body className="d-flex flex-column order-body">
                 <DesignPreview
@@ -772,37 +793,140 @@ function Terms() {
           <Col lg={8} className="px-md-3">
             <Card className="shadow-sm border-0 terms-card">
               <Card.Header className="bg-primary text-white py-3">
-                <h4 className="mb-0">Terms and Conditions</h4>
+                <h4 className="mb-0">{t('terms_and_conditions', 'Terms and Conditions')}</h4>
               </Card.Header>
               <Card.Body className="terms-card-body">
-                <div className="terms-scroll-container">
-                  {terms.map((section, index) => (
-                    <div key={index} className="mb-4">
-                      <h5 className="fw-bold text-primary">{section.title}</h5>
-                      <ul className="ps-3">
-                        {section.content.map((point, idx) => (
-                          <li key={idx} className="mb-2">{point}</li>
-                        ))}
-                      </ul>
+                <div className="terms-progress-container mb-3">
+                  <div className="terms-progress-heading">
+                    <i className="fas fa-clipboard-check"></i>
+                    {t('terms_progress', 'Your Progress')}
+                  </div>
+                  <div className="terms-progress-bar">
+                    <div className="terms-progress-fill" style={{ width: `${termsProgress}%` }}></div>
+                  </div>
+                  <div className="terms-progress-steps">
+                    <div className={`terms-progress-step ${hasScrolled ? 'completed' : 'active'}`}>
+                      <span>{t('read_terms', 'Read Terms')}</span>
                     </div>
-                  ))}
+                    <div className={`terms-progress-step ${hasScrolled && termsProgress >= 50 ? 'completed' : (hasScrolled ? 'active' : '')}`}>
+                      <span>{t('review_details', 'Review Details')}</span>
+                    </div>
+                    <div className={`terms-progress-step ${isAgreed ? 'completed' : (termsProgress >= 80 ? 'active' : '')}`}>
+                      <span>{t('accept_terms', 'Accept & Continue')}</span>
+                    </div>
+                  </div>
+                </div>
+                <div 
+                  className="terms-scroll-container"
+                  onScroll={(e) => {
+                    const container = e.currentTarget;
+                    const scrollPercentage = (container.scrollTop / (container.scrollHeight - container.clientHeight)) * 100;
+                    setTermsProgress(Math.min(Math.round(scrollPercentage), 100));
+                    
+                    if (!hasScrolled && scrollPercentage > 10) {
+                      setHasScrolled(true);
+                    }
+                    
+                    // Highlight important sections as user scrolls
+                    // Only highlight if user hasn't agreed yet to draw attention
+                    if (!isAgreed) {
+                      // Find important sections (indexes 0, 1, and 8)
+                      const importantSectionIndexes = [0, 1, 8]; 
+                      
+                      // Check if we should highlight a section based on scroll position
+                      // This randomly highlights sections as user scrolls to draw attention
+                      if (scrollPercentage > 30 && Math.random() > 0.7) {
+                        // Randomly pick one of the important sections
+                        const randomIndex = importantSectionIndexes[Math.floor(Math.random() * importantSectionIndexes.length)];
+                        
+                        if (highlightedSection !== randomIndex) {
+                          // Set the new highlighted section
+                          setHighlightedSection(randomIndex);
+                          
+                          // Remove highlight after a delay
+                          setTimeout(() => {
+                            setHighlightedSection(null);
+                          }, 2000);
+                        }
+                      }
+                    }
+                  }}>
+                  {terms.map((section, index) => {
+                    // Highlight important sections for Payment Terms and Cancellations
+                    const isImportantSection = index === 0 || index === 1 || index === 8;
+                    const isCurrentlyHighlighted = highlightedSection === index;
+                    return (
+                      <div key={index} className={`mb-4 ${isImportantSection ? 'terms-important-section' : ''} ${isCurrentlyHighlighted ? 'highlight' : ''}`}>
+                        <h5 className="fw-bold text-primary">{section.title}</h5>
+                        <ul className="ps-3">
+                          {section.content.map((point, idx) => (
+                            <li key={idx} className="mb-2">{point}</li>
+                          ))}
+                        </ul>
+                        {isImportantSection && (
+                          <div className="mt-2 small text-muted">
+                            <i className="fas fa-info-circle me-1"></i>
+                            {t('important_section', 'This section is especially important. Please review carefully.')}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
 
                 <div className="mt-4 pt-3 border-top">
-                  <Form.Check
-                    type="checkbox"
-                    id="terms-checkbox-desktop"
-                    className="mb-3"
-                    checked={isAgreed}
-                    onChange={(e) => setIsAgreed(e.target.checked)}
-                    label={<span className="fw-bold">I agree to the Terms and Conditions</span>}
-                  />
+                  <div 
+                    className={`terms-checkbox-wrapper ${isAgreed ? 'agreed' : ''}`}
+                    data-status={t('pending_acceptance', 'Pending acceptance')}>
+                    <Form.Check
+                      type="checkbox"
+                      id="terms-checkbox-desktop"
+                      className="mb-3"
+                      checked={isAgreed}
+                      onChange={(e) => setIsAgreed(e.target.checked)}
+                      label={<span className="fw-bold">{t('agree_to_terms', 'I agree to the Terms and Conditions')}</span>}
+                    />
+                  </div>
                 </div>
               </Card.Body>
             </Card>
           </Col>
         </Row>
       </Container>
+
+      {/* Removed Floating Accept Button */}
+      
+      {/* Terms Reminder Modal */}
+      {showReminderModal && (
+        <div className="terms-reminder-modal" onClick={() => setShowReminderModal(false)}>
+          <div className="terms-reminder-content" onClick={(e) => e.stopPropagation()}>
+            <div className="terms-reminder-header">
+              <i className="fas fa-exclamation-triangle"></i>
+              <h4>{t('reminder_title', 'Wait! You haven\'t agreed to terms yet')}</h4>
+            </div>
+            <p>
+              {t('reminder_message', 'It looks like you\'ve been reviewing our terms but haven\'t agreed to them yet. To continue with your purchase, please agree to the terms and conditions.')}
+            </p>
+            <div className="terms-reminder-buttons">
+              <button 
+                className="btn btn-secondary" 
+                onClick={() => {
+                  const userId = searchParams.get("userid") || orderData?.apiResponse?.customerId;
+                  window.location.href = `/?userid=${userId}`;
+                }}
+              >
+                {t('leave_anyway', 'Leave Anyway')}
+              </button>
+              <button 
+                className="btn btn-primary" 
+                onClick={() => setShowReminderModal(false)}
+              >
+                {t('continue_reviewing', 'Continue Reviewing')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Lightbox */}
       {showLightbox && (
@@ -846,20 +970,34 @@ function Terms() {
         </button>
       )}
 
+      {/* Hint to agree to terms when scrolled enough but not agreed yet */}
+      <div className={`terms-agreement-hint ${(termsProgress > 50 && !isAgreed) ? 'visible' : ''}`}>
+        <i className="fas fa-info-circle me-2"></i>
+        {t('terms_hint', 'Please agree to the terms and conditions to proceed')}
+      </div>
+
       {/* Sticky proceed button */}
-      <div className="sticky-proceed-container">
+      <div className={`sticky-proceed-container ${isAgreed ? 'payment-ready' : ''}`}>
         <Container>
           <div className="d-flex align-items-center sticky-proceed-content">
             <div className="me-3">
               <div className="fw-bold">{totalPrice.toFixed(2)} KD</div>
-              <div className="small text-white-50">Initial: {(totalPrice * 0.8).toFixed(2)} KD</div>
+              <div className="small text-white-50">{t('initial_payment')}: {(totalPrice * 0.8).toFixed(2)} KD</div>
             </div>
             <button
               onClick={handleProceed}
               disabled={!isAgreed}
-              className={`btn flex-grow-1 ${isAgreed ? 'btn-light' : 'btn-light opacity-50'}`}
+              className={`btn flex-grow-1 ${isAgreed ? 'btn-light payment-button-enabled' : 'btn-light opacity-50'}`}
+              aria-label={isAgreed ? t('ready_to_proceed', 'Ready to proceed to payment') : t('agree_to_terms_first', 'Please agree to terms first')}
             >
-              Proceed to Payment
+              {isAgreed ? (
+                <>
+                  <i className="fas fa-check-circle me-2"></i>
+                  {t('proceed_to_payment')}
+                </>
+              ) : (
+                t('proceed_to_payment')
+              )}
             </button>
           </div>
         </Container>

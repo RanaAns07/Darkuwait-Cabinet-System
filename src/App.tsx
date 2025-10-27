@@ -11,7 +11,7 @@ import { Loader } from "./threejs_components/loader/Loader";
 import OrientationLock from "./components/OrientationLock"; 
 import AuthModal from "./components/AuthModal";
 import AccountPanel from "./components/AccountPanel";
-import { getUserData } from "./helpers/jwtHelper";
+import { getToken, getUserData } from "./helpers/jwtHelper";
 import Terms from "./components/Terms";
 // ✅ GEÄNDERT: Import von Tour statt Joyride
 import Tour from "./pages/ConfigPanel/Joyride";
@@ -21,6 +21,9 @@ import { useModelStore } from "./store/modelSlice";
 // Add the LanguageDirectionProvider and LanguageDropdown
 import LanguageDirectionProvider from "./components/LanguageDirectionProvider";
 import LanguageDropdown from "./components/LanguageDropdown";
+import WhatsAppButton from "./components/WhatsAppButton";
+import { setStorageItem, getStorageItem, removeStorageItem } from "./utils/storageUtils";
+import { CapacitorCookies } from "@capacitor/core";
 
 let flag = false;
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -63,7 +66,7 @@ function App() {
       }
     } else {      
       // Clear any existing language data to ensure clean start
-      localStorage.removeItem('dar-language');
+      removeStorageItem('dar-language');
       
       // Force showing the language selection modal on first load
       setIsSelectedLan(false);
@@ -81,7 +84,8 @@ function App() {
     };
 
     
-    sessionStorage.setItem('paymentBackup', JSON.stringify(backupData));
+    // Use cross-platform storage utility instead of directly using sessionStorage
+    setStorageItem('paymentBackup', backupData, true);
     
     setPendingPayment(true);
     setShowAuthModal(true);
@@ -102,22 +106,37 @@ function App() {
     if (pendingPayment) {
       setPendingPayment(false);
       
-      const backup = sessionStorage.getItem('paymentBackup');
+      // Define the type for our backup data structure based on the actual types in the stores
+      interface BackupData {
+        models: object[];
+        placed: unknown;
+      }
       
+      // Use cross-platform storage utility instead of directly using sessionStorage
+      const backup = getStorageItem<BackupData | null>('paymentBackup', null);
       if (backup) {
-        const data = JSON.parse(backup);
-        
-        const setDroppedModel = useModelStore.getState().setDroppedModel;
-        const setPlacedModels = useIndexStore.getState().setPlacedModels;
-        
-        setDroppedModel(data.models);
-        setPlacedModels(data.placed);
-        
-        setTimeout(() => {
-          const currentModels = useModelStore.getState().droppedModel;
-        }, 100);
-        
-        sessionStorage.removeItem('paymentBackup');
+        try {
+          // Validate backup data structure before using it
+          if (backup && 
+              typeof backup === 'object' && 
+              'models' in backup && 
+              'placed' in backup && 
+              Array.isArray(backup.models) && 
+              Array.isArray(backup.placed)) {
+            // Restore backup data with proper typecasting
+            useModelStore.getState().setDroppedModel(backup.models);
+            
+            // Need to handle the empty array type in a special way
+            const placedModels = backup.placed as unknown;
+            useIndexStore.getState().setPlacedModels(placedModels as any);
+          } else {
+            console.warn("Invalid backup data structure:", backup);
+          }
+          // Clear backup regardless of validation result
+          removeStorageItem('paymentBackup');
+        } catch (error) {
+          console.error("Error restoring backup data:", error);
+        }
       }
       
       setTimeout(() => {
@@ -127,11 +146,13 @@ function App() {
     }
   };
 
-  const handleLogout = () => {
-    document.cookie = "jwt=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  const handleLogout = async () => {
+    //document.cookie = "jwt=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    await CapacitorCookies.clearAllCookies();
     setUser(null);
     setShowAccountPanel(false);
   };
+
 
   // ALLE EXISTING useEffects BLEIBEN UNVERÄNDERT:
   useEffect(() => {
@@ -139,29 +160,25 @@ function App() {
       const urlParams = new URLSearchParams(window.location.search);
       const urlUserId = urlParams.get('userid');
       
-      const userData = getUserData();
-      
-      if (userData) {
-        const token = document.cookie
-          .split("; ")
-          .find(row => row.startsWith("jwt="))
-          ?.split("=")[1];
+      getUserData().then(data => {
+        let userData = data?.decoded;
+        if (data?.decoded) {
         
-        if (!urlUserId || urlUserId !== userData.sub) {
-          window.location.href = window.location.pathname + "?userid=" + userData.sub;
+        if (!urlUserId || urlUserId !== userData!.sub) {
+          window.location.href = window.location.pathname + "?userid=" + userData!.sub;
           return;
         }
         
         setUser({
-          token,
-          userId: userData.sub,
-          name: (userData as any).name || (userData as any).userName || userData.sub
+          token: data?.token,
+          userId: userData!.sub,
+          name: (userData as any).name || (userData as any).userName || userData!.sub
         });
-      } else if (urlUserId) {
+        } else if (urlUserId) {
         window.location.href = window.location.pathname;
         return;
       }
-      
+      });
       setIsAuthChecking(false);
     };
 
@@ -315,6 +332,9 @@ function App() {
           <Route path="/" element={<Root isInitialLoading={isInitialLoading} />} />
         </Routes>
       </OrientationLock>
+      
+      {/* WhatsApp floating button */}
+      <WhatsAppButton phoneNumber="+96565964302" user={user} />
     </BrowserRouter>
   );
 }

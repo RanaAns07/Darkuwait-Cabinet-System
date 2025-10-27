@@ -14,6 +14,7 @@ import { findSnapTarget, findNearestWallPoint, WALL_ADJUST} from '../utils/wallS
 import { Vector3 } from "three";
 import { ModelLoader } from "./../threejs_components/loader/ModelLoader"
 import { Bloom, DepthOfField, EffectComposer } from "@react-three/postprocessing";
+import { toast } from "react-toastify";
 
 const Scene = () => {
   const { scene, camera } = useThree();
@@ -46,49 +47,103 @@ const Scene = () => {
   const MATERIAL_ITEMS = useIndexStore((select: any) => select.MATERIAL_ITEMS);
 
   const adjustPrice = (uuid: any) => {
-    const cabinetDataByName: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel);
-
-    const priceDataToSet = {
-      name: draggedModel,
-      uuid: uuid,
-      frame: {
-        count: Number(cabinetDataByName.childObjInfo.frame || cabinetDataByName.childObjInfo.Frame || 0),
-        material: cabinetDataByName.materialInfo.Frame || "Atlas"
-      },
-      shelf: {
-        count: Number(cabinetDataByName.childObjInfo.shelf || cabinetDataByName.childObjInfo.Shelf || 0),
-        material: cabinetDataByName.materialInfo.Shelf || "Atlas"
-      },
-      door: {
-        count: Number(cabinetDataByName.childObjInfo.door || cabinetDataByName.childObjInfo.Door || 0),
-        material: cabinetDataByName.materialInfo.Door || "Atlas"
-      },
-      drawer: {
-        count: Number(cabinetDataByName.childObjInfo.drawer || cabinetDataByName.childObjInfo.Drawer || 0),
-        material: cabinetDataByName.materialInfo.Drawer || "Atlas"
+    try {
+      // Check for valid uuid
+      if (!uuid) {
+        console.error('Invalid UUID provided to adjustPrice');
+        return;
       }
-    };
+      
+      const cabinetDataByName: any = CABINET_ITEMS.find((ele: any) => ele.id == draggedModel);
+      
+      // Check if cabinet data exists
+      if (!cabinetDataByName) {
+        console.error(`No cabinet data found for model ID: ${draggedModel}`);
+        return;
+      }
+      
+      // Ensure childObjInfo and materialInfo exist
+      if (!cabinetDataByName.childObjInfo || !cabinetDataByName.materialInfo) {
+        console.error('Missing childObjInfo or materialInfo in cabinet data', cabinetDataByName);
+        return;
+      }
 
-    setPriceData(priceDataToSet);
-    setIsCreated(true);
+      const priceDataToSet = {
+        name: draggedModel,
+        uuid: uuid,
+        frame: {
+          count: Number(cabinetDataByName.childObjInfo.frame || cabinetDataByName.childObjInfo.Frame || 0),
+          material: cabinetDataByName.materialInfo.Frame || "Atlas"
+        },
+        shelf: {
+          count: Number(cabinetDataByName.childObjInfo.shelf || cabinetDataByName.childObjInfo.Shelf || 0),
+          material: cabinetDataByName.materialInfo.Shelf || "Atlas"
+        },
+        door: {
+          count: Number(cabinetDataByName.childObjInfo.door || cabinetDataByName.childObjInfo.Door || 0),
+          material: cabinetDataByName.materialInfo.Door || "Atlas"
+        },
+        drawer: {
+          count: Number(cabinetDataByName.childObjInfo.drawer || cabinetDataByName.childObjInfo.Drawer || 0),
+          material: cabinetDataByName.materialInfo.Drawer || "Atlas"
+        }
+      };
+
+      setPriceData(priceDataToSet);
+      setIsCreated(true);
+    } catch (error) {
+      console.error('Error in adjustPrice:', error);
+    }
     setClickOutline([...clickOutline, false]);
   }
 
   function RaycastToPoint(point: any) {
-    const targetPoint = new THREE.Vector3(...point);
-    const rayOrigin = camera.position;
-    const direction = targetPoint.clone().sub(rayOrigin).normalize();
-    raycaster.current.ray.origin.copy(rayOrigin);
-    raycaster.current.ray.direction.copy(direction);
-    raycaster.current.camera = camera;
-    const validObjects = scene.children.filter(obj => !(obj instanceof THREE.LineSegments));
-    const intersects = raycaster.current.intersectObjects(scene.children, true);
-    return intersects;
+    try {
+      if (!Array.isArray(point) || point.length !== 3) {
+        console.error('Invalid point format:', point);
+        return [];
+      }
+      
+      if (!camera || !scene) {
+        console.error('Camera or scene not available');
+        return [];
+      }
+      
+      const targetPoint = new THREE.Vector3(...point);
+      const rayOrigin = camera.position;
+      const direction = targetPoint.clone().sub(rayOrigin).normalize();
+      
+      raycaster.current.ray.origin.copy(rayOrigin);
+      raycaster.current.ray.direction.copy(direction);
+      raycaster.current.camera = camera;
+      
+      const validObjects = scene.children.filter(obj => !(obj instanceof THREE.LineSegments));
+      // Use the validObjects for intersection testing, not all scene.children
+      const intersects = raycaster.current.intersectObjects(validObjects, true);
+      
+      return intersects;
+    } catch (error) {
+      console.error('RaycastToPoint error:', error);
+      return [];
+    }
   }
 
   const handleDrop = (event: any) => {
-    if (!camera || !scene) return;
-    raycaster.current.camera = camera;
+    try {
+      if (!camera || !scene) {
+        console.error('Camera or scene not available');
+        return;
+      }
+      
+      // Validate roomSize to prevent calculations with undefined values
+      if (!roomSize || typeof roomSize.width !== 'number' || 
+          typeof roomSize.length !== 'number' || 
+          typeof roomSize.height !== 'number') {
+        console.error('Invalid room size:', roomSize);
+        return;
+      }
+      
+      raycaster.current.camera = camera;
 
     if (event.type === "touchend") {
       event.stopImmediatePropagation();
@@ -149,19 +204,41 @@ const Scene = () => {
 
         // ✅ Materials vom Backend verwenden (materialInfo)
         const getBackendMaterial = (componentKey: string) => {
-          const materialType = droppedModelInfo.materialInfo?.[componentKey] || "Atlas";
-          const category = materialType === "Cleaf" ? "DAR LUX" :
-                          materialType === "Egger" ? "DAR PLUS" : "DAR BASE";
-
-          // Finde entsprechende Material-Kategorie
-          const materialCategory = MATERIAL_ITEMS.find((cat: any) => cat.name === category);
-          const defaultTexture = materialCategory?.textures?.[0];
-
+          // Get material ID from model info
+          const materialId = droppedModelInfo.materialInfo?.[componentKey];
+          
+          // Find the texture in all material categories
+          let foundTexture = null;
+          let foundCategory = null;
+          
+          // Search through all material categories to find the texture by ID
+          for (const category of MATERIAL_ITEMS || []) {
+            const texture = category.textures?.find((t: any) => t._id === materialId);
+            if (texture) {
+              foundTexture = texture;
+              foundCategory = category;
+              break;
+            }
+          }
+          
+          // If no specific texture found, use the first available texture as default
+          if (!foundTexture && MATERIAL_ITEMS && MATERIAL_ITEMS.length > 0) {
+            foundCategory = MATERIAL_ITEMS[0];
+            foundTexture = foundCategory.textures?.[0];
+          }
+          
+          // Return the material data with additional properties from the API
           return {
-            name: defaultTexture?.name || materialType,
-            url: defaultTexture?.textureSrc || "",
-            category: category,
-            materialType: materialType
+            name: foundTexture?.name || 'Default',
+            url: foundTexture?.textureSrc || '',
+            category: foundCategory?.name || 'Default',
+            materialType: foundTexture?.materialType || 'Default',
+            description: foundTexture?.description,
+            surfaceFinish: foundTexture?.surfaceFinish,
+            thickness: foundTexture?.thickness,
+            resistance: foundTexture?.resistance,
+            features: foundTexture?.features || [],
+            technicalSpecifications: foundTexture?.technicalSpecifications || {}
           };
         };
 
@@ -187,43 +264,78 @@ const Scene = () => {
 
         setPlacedModels([...placedModels, newPlacedModel]);
 
-        switch (flagWall) {
-          case 0: // Front Wall
-            if (RaycastToPoint([info.position - 0.5, 1, -1]).length === 1 && RaycastToPoint([info.position + 0.5, 1, -1]).length === 1) {
-              // ✅ ANGEPASST: Einheitlicher Abstand 0.14
-              const [safeX, safeY, safeZ] = [info.position, 0, WALL_ADJUST.front];
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
-              adjustPrice(uuid);
-            }
-            break;
+        try {
+          // Calculate room dimensions once to avoid repetition and potential errors
+          const frontWallZ = 0;
+          const backWallZ = -roomSize.length * 7.8 / 600;
+          const leftWallX = roomSize.width * 7.8 / 600 / 2;
+          const rightWallX = -roomSize.width * 7.8 / 600 / 2;
+          
+          // Validate dimensions to prevent NaN values
+          if (isNaN(backWallZ) || isNaN(leftWallX) || isNaN(rightWallX)) {
+            console.error('Invalid room dimensions calculated:', { backWallZ, leftWallX, rightWallX });
+            toast.error('Failed to add item due to invalid room dimensions');
+            return;
+          }
+          
+          switch (flagWall) {
+            case 0: // Front Wall
+              if (RaycastToPoint([info.position - 0.5, 1, -1]).length === 1 && RaycastToPoint([info.position + 0.5, 1, -1]).length === 1) {
+                const [safeX, safeY, safeZ] = [info.position, 0, WALL_ADJUST.front];
+                // Validate position before setting
+                if (!isNaN(safeX) && !isNaN(safeY) && !isNaN(safeZ)) {
+                  setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
+                  adjustPrice(uuid);
+                } else {
+                  console.error('Invalid position calculated for front wall:', { safeX, safeY, safeZ });
+                }
+              }
+              break;
 
-          case 1: // Back Wall
-            if (RaycastToPoint([info.position - 0.5, 1, -1 * roomSize.length * 7.8 / 600 + 0.5]).length === 1 && RaycastToPoint([info.position + 0.5, 1, -1 * roomSize.length * 7.8 / 600 + 0.5]).length === 1) {
-              // ✅ ANGEPASST: Von 0.57 auf 0.14
-              const [safeX, safeY, safeZ] = [info.position, 0, -roomSize.length * 7.8 / 600 + WALL_ADJUST.back];
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
-              adjustPrice(uuid);
-            }
-            break;
+            case 1: // Back Wall
+              if (RaycastToPoint([info.position - 0.5, 1, backWallZ + 0.5]).length === 1 && RaycastToPoint([info.position + 0.5, 1, backWallZ + 0.5]).length === 1) {
+                const [safeX, safeY, safeZ] = [info.position, 0, backWallZ + WALL_ADJUST.back];
+                // Validate position before setting
+                if (!isNaN(safeX) && !isNaN(safeY) && !isNaN(safeZ)) {
+                  setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
+                  adjustPrice(uuid);
+                } else {
+                  console.error('Invalid position calculated for back wall:', { safeX, safeY, safeZ });
+                }
+              }
+              break;
 
-          case 2: // Left Wall
-            console.log(`🔍 RAYCAST CHECK: [${roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.left}, 1, ${info.position - 0.5}]`);
-            if (RaycastToPoint([roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.left, 1, info.position - 0.5]).length === 1 && RaycastToPoint([roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.left, 1, info.position + 0.5]).length === 1) {
-              const [safeX, safeY, safeZ] = [roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.left, 0, info.position];
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
-              console.log(`📍 SCENE SENDS: [${safeX}, ${safeY}, ${safeZ}]`);
-              adjustPrice(uuid);
-            }
-            break;
+            case 2: // Left Wall
+              if (RaycastToPoint([leftWallX + WALL_ADJUST.left, 1, info.position - 0.5]).length === 1 && RaycastToPoint([leftWallX + WALL_ADJUST.left, 1, info.position + 0.5]).length === 1) {
+                const [safeX, safeY, safeZ] = [leftWallX + WALL_ADJUST.left, 0, info.position];
+                // Validate position before setting
+                if (!isNaN(safeX) && !isNaN(safeY) && !isNaN(safeZ)) {
+                  setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
+                  console.log(`📍 SCENE SENDS: [${safeX}, ${safeY}, ${safeZ}]`);
+                  adjustPrice(uuid);
+                } else {
+                  console.error('Invalid position calculated for left wall:', { safeX, safeY, safeZ });
+                }
+              }
+              break;
 
-          default: // Right Wall (case 3)
-            if (RaycastToPoint([-1 * roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.right, 1, info.position - 0.5]).length === 1 && RaycastToPoint([-1 * roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.right, 1, info.position + 0.5]).length === 1) {
-              // ✅ ANGEPASST: Von 0.5 auf 0.14
-              const [safeX, safeY, safeZ] = [-1 * roomSize.width * 7.8 / 600 / 2 + WALL_ADJUST.right, 0, info.position];
-              setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
-              adjustPrice(uuid);
-            }
-            break;
+            default: // Right Wall (case 3)
+              if (RaycastToPoint([rightWallX + WALL_ADJUST.right, 1, info.position - 0.5]).length === 1 && RaycastToPoint([rightWallX + WALL_ADJUST.right, 1, info.position + 0.5]).length === 1) {
+                const [safeX, safeY, safeZ] = [rightWallX + WALL_ADJUST.right, 0, info.position];
+                // Validate position before setting
+                if (!isNaN(safeX) && !isNaN(safeY) && !isNaN(safeZ)) {
+                  setDroppedModel([...droppedModel, { id: draggedModel, position: [safeX, safeY, safeZ], rotation: info.rotation, uuid: uuid }]);
+                  adjustPrice(uuid);
+                } else {
+                  console.error('Invalid position calculated for right wall:', { safeX, safeY, safeZ });
+                }
+              }
+              break;
+          }
+        } catch (error) {
+          console.error('Error in wall placement logic:', error);
+          toast.error('Failed to place item correctly');
+          return;
         }
 
         setShowCuboidCollider([...showCuboidCollider, true]);
@@ -233,6 +345,11 @@ const Scene = () => {
         setSeletedMesh("undefined");
       }
     }
+  } catch (error) {
+    console.error('Error in handleDrop:', error);
+    // Notify user of error
+    toast.error('Failed to add item. Please try again.');
+  }
   };
   const handleDragOver = (event: any) => {
     if (event.type === "touchmove") {

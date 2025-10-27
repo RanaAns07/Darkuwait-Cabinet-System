@@ -1,19 +1,39 @@
-import { jwtDecode } from "jwt-decode";
+import { CapacitorCookies } from '@capacitor/core';
+import {jwtDecode} from 'jwt-decode';
 
-export function getUserData() {
-  const token = document.cookie
-    .split("; ")
-    .find(row => row.startsWith("jwt="))
-    ?.split("=")[1];
-
-  if (token) {
-    try {
-      const decoded = jwtDecode(token);
-      return decoded;
-    } catch (error) {
-      console.error("Invalid token:", error);
-      return null;
+export async function getUserData() {
+  try {
+    
+    const currentUrl = window.location.origin;
+    const  cookies  = await CapacitorCookies.getCookies({ url: currentUrl });
+    const token = cookies['jwt'];
+    if (token) {
+      try {
+        const decoded = jwtDecode(token);
+        return {decoded, token};
+      } catch (error) {
+        console.error("Invalid token:", error);
+        return null;
+      }
     }
+
+    return null;
+  } catch (error) {
+    console.error("Error accessing", error);
+    return null;
+  } 
+}
+
+
+export async function getToken() {
+  try {
+    const currentUrl = window.location.origin;
+    const  cookies  = await CapacitorCookies.getCookies({ url: currentUrl });
+    console.log("Accessing cookies...", cookies);
+    const token = cookies['jwt'];
+    return token || null;
+  } catch (error) {
+    console.error("Error accessing cookies:", error);
+    return null;
   }
-  return null;
 }

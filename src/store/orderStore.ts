@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist, PersistStorage } from 'zustand/middleware';
+import { setStorageItem, getStorageItem, removeStorageItem } from '../utils/storageUtils';
 
 interface OrderStore {
   orderData: any | null;
@@ -117,23 +118,23 @@ export const useOrderStore = create<OrderStore>()(
       setOrderData: (data) => {
         set({ orderData: data });
         
-        // Also save to sessionStorage as backup
+        // Also save as backup using our cross-platform storage utility
         try {
-          sessionStorage.setItem('orderBackup', JSON.stringify(data));
+          setStorageItem('orderBackup', data, true);
         } catch (error) {
-          console.warn('Failed to save backup to sessionStorage:', error);
+          console.warn('Failed to save backup to storage:', error);
         }
       },
       
       clearOrderData: () => {
         set({ orderData: null });
         
-        // Clear both storages
+        // Clear both storages using our cross-platform storage utility
         try {
-          sessionStorage.removeItem('orderBackup');
-          sessionStorage.removeItem('fullOrderData');
+          removeStorageItem('orderBackup');
+          removeStorageItem('fullOrderData');
         } catch (error) {
-          console.error('Error clearing sessionStorage:', error);
+          console.error('Error clearing storage:', error);
         }
       },
     }),
@@ -145,10 +146,9 @@ export const useOrderStore = create<OrderStore>()(
           console.error('Error during hydration:', error);
           
           try {
-            const backup = sessionStorage.getItem('orderBackup');
+            const backup = getStorageItem('orderBackup', null);
             if (backup) {
-              const backupData = JSON.parse(backup);
-              state?.setOrderData(backupData);
+              state?.setOrderData(backup);
             }
           } catch (backupError) {
             console.error('Failed to restore from backup:', backupError);
@@ -163,24 +163,24 @@ export const useOrderStore = create<OrderStore>()(
 export const useFullOrderData = () => {
   const orderData = useOrderStore((state) => state.orderData);
   
-  // Try to get full data from sessionStorage first
+  // Try to get full data from storage first using our cross-platform storage utility
   try {
-    const fullData = sessionStorage.getItem('fullOrderData');
+    const fullData = getStorageItem('fullOrderData', null);
     if (fullData) {
-      return JSON.parse(fullData);
+      return fullData;
     }
   } catch (error) {
-    console.warn('Failed to get fullOrderData from sessionStorage:', error);
+    console.warn('Failed to get fullOrderData from storage:', error);
   }
   
-  // Try backup from sessionStorage
+  // Try backup from storage
   try {
-    const backup = sessionStorage.getItem('orderBackup');
+    const backup = getStorageItem('orderBackup', null);
     if (backup) {
-      return JSON.parse(backup);
+      return backup;
     }
   } catch (error) {
-    console.warn('Failed to get backup from sessionStorage:', error);
+    console.warn('Failed to get backup from storage:', error);
   }
   
   return orderData;

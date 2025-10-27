@@ -12,8 +12,15 @@ export function useTranslation() {
   
   // Return a memoized translation function
   const translate = useCallback(
-    (key: string, fallback?: string): string => {
-      return getTranslation(key, selectedLanguage, fallback);
+    (key: string, fallbackOrVars?: string | Record<string, string>, variables?: Record<string, string>): string => {
+      // Handle both function signatures:
+      // t(key, fallback)
+      // t(key, variables)
+      if (typeof fallbackOrVars === 'string') {
+        return getTranslation(key, selectedLanguage, fallbackOrVars, variables);
+      } else {
+        return getTranslation(key, selectedLanguage, undefined, fallbackOrVars);
+      }
     },
     [selectedLanguage]
   );

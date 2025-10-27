@@ -23,8 +23,8 @@ export interface ConfiguratorSlice {
 
 export const useConfiguratorStore = create<ConfiguratorSlice>((set: any) => ({
   width: 1,
-  height: 240,
-  depth: 60,
+  height: 220,
+  depth: 50,
   price: {},
   roomSize: {
     width: 600,

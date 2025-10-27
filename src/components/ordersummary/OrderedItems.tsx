@@ -1,5 +1,6 @@
 import React from 'react';
 import { ListGroup, Badge } from 'react-bootstrap';
+import { useTranslation } from '../../hooks/useTranslation';
 
 interface LineItem {
   itemId: string;
@@ -27,6 +28,7 @@ interface OrderedItemsProps {
 }
 
 const OrderedItems: React.FC<OrderedItemsProps> = ({ lineItems, orderData }) => {
+  const { t } = useTranslation();
   // Render component materials function
   const renderComponentMaterials = (modelData: any, item: any) => {
     if (!modelData && !item) return null;
@@ -81,7 +83,7 @@ const OrderedItems: React.FC<OrderedItemsProps> = ({ lineItems, orderData }) => 
 
   return (
     <div className="mb-4 flex-grow-1">
-      <h5 className="border-bottom pb-2 mb-3">Ordered Items</h5>
+      <h5 className="border-bottom pb-2 mb-3">{t('ordered_items', 'Ordered Items')}</h5>
       <div className="items-container">
         {lineItems && lineItems.length > 0 ? (
           <ListGroup variant="flush">
@@ -111,7 +113,7 @@ const OrderedItems: React.FC<OrderedItemsProps> = ({ lineItems, orderData }) => 
             })}
           </ListGroup>
         ) : (
-          <p className="text-muted">No items found</p>
+          <p className="text-muted">{t('no_items', 'No items in this order.')}</p>
         )}
       </div>
     </div>

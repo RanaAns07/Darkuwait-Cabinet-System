@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Form, Alert } from 'react-bootstrap';
+import { useTranslation } from '../../hooks/useTranslation';
 
 // Hilfsfunktion für das Check-Icon
 const CheckIcon = ({ color = 'currentColor' }) => (
@@ -44,6 +45,7 @@ const PriceSummary: React.FC<PriceSummaryProps> = ({
   expressService = false,
   setExpressService
 }) => {
+  const { t } = useTranslation();
   // Berechnung basierend auf dem Originalpreis
   const originalPrice = discountCode.discount > 0 
     ? totalPrice / (1 - (discountCode.discount / 100)) 
@@ -63,12 +65,12 @@ const PriceSummary: React.FC<PriceSummaryProps> = ({
   const initialPayment = finalTotal;
   const remainingPayment = 0;
 
-  // Die Express Service Features Liste
+  // Express Service Features List
   const expressFeatures = [
-    "Priority Production Queue",
-    "Expedited Manufacturing",
-    "Faster Delivery Timeline",
-    "Dedicated Support Contact"
+    t('priority_production', 'Priority Production Queue'),
+    t('expedited_manufacturing', 'Expedited Manufacturing'),
+    t('faster_delivery', 'Faster Delivery Timeline'),
+    t('dedicated_support', 'Dedicated Support Contact')
   ];
 
   // Custom Styling für Express Service (aus der ersten Variante)
@@ -88,11 +90,11 @@ const PriceSummary: React.FC<PriceSummaryProps> = ({
     <div className="mt-auto">
       <div className="discount-section mb-3">
         <Form.Group className="mb-2">
-          <Form.Label>Discount Code</Form.Label>
+          <Form.Label>{t('discount_code', 'Discount Code')}</Form.Label>
           <div className="d-flex">
             <Form.Control
               type="text"
-              placeholder="Enter code"
+              placeholder={t('enter_code', 'Enter code')}
               value={discountCode.name}
               onChange={(e) => setDiscountCode({...discountCode, name: e.target.value})}
             />
@@ -100,13 +102,13 @@ const PriceSummary: React.FC<PriceSummaryProps> = ({
               className="btn btn-outline-primary ms-2"
               onClick={() => ApplyDiscount(discountCode.name)}
             >
-              Apply
+              {t('apply', 'Apply')}
             </button>
           </div>
         </Form.Group>
         {discountCode.discount > 0 && (
           <Alert variant="success" className="py-2 px-3 mb-2">
-            <small>Discount of {discountCode.discount}% applied!</small>
+            <small>{t('discount_applied', 'Discount of')} {discountCode.discount}% {t('applied', 'applied!')}</small>
           </Alert>
         )}
       </div>
@@ -132,7 +134,7 @@ const PriceSummary: React.FC<PriceSummaryProps> = ({
             <div className="flex-grow-1">
               <div className="d-flex align-items-center justify-content-between mb-2">
                 <div>
-                  <span className="fw-bold fs-5">DAR Express Service</span>
+                  <span className="fw-bold fs-5">{t('express_service', 'DAR Express Service')}</span>
                   {expressService && (
                     <span 
                       className="ms-2 badge" 
@@ -143,14 +145,14 @@ const PriceSummary: React.FC<PriceSummaryProps> = ({
                         padding: '0.25em 0.6em'
                       }}
                     >
-                      SELECTED
+                      {t('selected', 'SELECTED')}
                     </span>
                   )}
                 </div>
               </div>
               
               <p className="mb-3" style={{ color: expressService ? 'rgba(255,255,255,0.9)' : 'inherit' }}>
-                Get expedited production and priority delivery for your order
+                {t('expedited_description', 'Get expedited production and priority delivery for your order')}
               </p>
               
               {/* Features List */}
@@ -190,41 +192,41 @@ const PriceSummary: React.FC<PriceSummaryProps> = ({
       )}
       
       <div className="price-summary border-top pt-3">
-        {/* Grundpreis */}
+        {/* Subtotal */}
         <div className="d-flex justify-content-between mb-2">
-          <span>Subtotal:</span>
+          <span>{t('subtotal', 'Subtotal')}:</span>
           <span>{originalPrice.toFixed(2)} KD</span>
         </div>
         
-        {/* Rabatt, wenn angewendet */}
+        {/* Discount, if applied */}
         {discountCode.discount > 0 && (
           <div className="d-flex justify-content-between mb-2">
-            <span>Discount ({discountCode.discount}%):</span>
+            <span>{t('discount', 'Discount')} ({discountCode.discount}%):</span>
             <span className="text-danger">-{discountAmount.toFixed(2)} KD</span>
           </div>
         )}
         
-        {/* Express Service, wenn aktiviert */}
+        {/* Express Service, if activated */}
         {expressService && (
           <div className="d-flex justify-content-between mb-2 fw-bold" style={{ color: '#0d5362' }}>
-            <span>Express Service (25%):</span>
+            <span>{t('express_service', 'Express Service')} (25%):</span>
             <span>+{expressAmount.toFixed(2)} KD</span>
           </div>
         )}
         
-        {/* Gesamtbetrag */}
+        {/* Total amount */}
         <div className="d-flex justify-content-between fw-bold fs-5">
-          <span>Total Amount:</span>
+          <span>{t('total', 'Total Amount')}:</span>
           <span>{finalTotal.toFixed(2)} KD</span>
         </div>
         
-        {/* Zahlungsinformationen */}
+        {/* Payment information */}
         <div className="d-flex justify-content-between mt-2 text-muted small">
-          <span>Initial Payment:</span>
+          <span>{t('initial_payment', 'Initial Payment')}:</span>
           <span>{initialPayment.toFixed(2)} KD</span>
         </div>
         <div className="d-flex justify-content-between text-muted small">
-          <span>Remaining Payment:</span>
+          <span>{t('remaining_payment', 'Remaining Payment')}:</span>
           <span>{remainingPayment.toFixed(2)} KD</span>
         </div>
       </div>

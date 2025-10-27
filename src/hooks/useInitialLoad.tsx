@@ -75,8 +75,8 @@ export const useInitialLoad = (setComputedPrice?: (price: any) => void) => {
       isInitialLoadComplete.current = true;
 
       // Get user ID
-      const userData = getUserData();
-      const userId = userData?.sub;
+      const userData = await getUserData();
+      const userId = userData?.decoded?.sub;
 
       if (!userId) {
         console.warn('No user ID found, skipping initial load');

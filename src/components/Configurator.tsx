@@ -13,13 +13,16 @@ import { useConfiguratorStore } from "../store/configuratorSlice";
 import { useTopBarStore } from "../store/topBarSlice";
 import { useIndexStore } from "../store/indexSlice";
 import { useModelStore } from "../store/modelSlice";
-import { getUserData } from "../helpers/jwtHelper";
+import { getToken, getUserData } from "../helpers/jwtHelper";
 import { useEffect, useState, useRef } from 'react';
 import { getBaseModelPrice, getPrice, delPrice } from "../api/priceApi";
 import { getPaymentDetail } from "../api/measurementApi";
 import { COUNTBYCATEGORY } from "../config/cabinetConfig";
 import { letters } from "../config/letters";
 import { ToastContainer, toast } from 'react-toastify';
+import { useTranslation } from '../hooks/useTranslation';
+import { setStorageItem, removeStorageItem } from '../utils/storageUtils';
+import MaterialInfoModal from './MaterialInfoModal';
 import { useNavigate } from 'react-router-dom';
 import { useOrderStore } from '../store/orderStore';
 import axios, { AxiosError } from "axios";
@@ -88,10 +91,13 @@ export function Configurator() {
   const prevPriceRef = useRef(0);
   const [animatedPrice, setAnimatedPrice] = useState(0);
   const { isAutoSaving } = useAutoSave(computedPrice);
+  const { t, isRTL } = useTranslation();
   const { isLoading } = useInitialLoad(setComputedPrice);
   const [materialPrices, setMaterialPrices] = useState<{ [key: string]: number }>({});
   const [showCategoryButtons, setShowCategoryButtons] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [showMaterialInfoModal, setShowMaterialInfoModal] = useState(false);
+  const [selectedMaterialInfo, setSelectedMaterialInfo] = useState<any>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<string>("");
   const [activeCategory, setActiveCategory] = useState<string>("");
@@ -208,12 +214,20 @@ export function Configurator() {
     return { total: totalPrice, components: componentPrices };
   };
 
-  const fetchPriceUpdate = async (oldMaterialType: string, newMaterialType: any) => {
-    if (oldMaterialType === newMaterialType) return;
+  const fetchPriceUpdate = async (oldMaterialType: any, newMaterialType: any) => {
+    // If clicking on the same material type, don't update price to prevent accumulation
+    if (oldMaterialType === newMaterialType) {
+      return;
+    }
+
     setIsLoading(true);
+
     try {
+
       // ✅ SCHRITT 1: Alten Preis berechnen (nur wenn Material vorher gesetzt war)
-      const oldComponentPrice = await getComponentPrice(price.name, price.uuid, price.component, oldMaterialType, price.count)
+      const oldComponentPrice = oldMaterialType && oldMaterialType !== "Atlas"
+        ? await getComponentPrice(price.name, price.uuid, price.component, oldMaterialType, price.count)
+        : 0;
 
       // ✅ SCHRITT 2: Neuen Preis berechnen
       const newComponentPrice = await getComponentPrice(
@@ -227,17 +241,70 @@ export function Configurator() {
       // ✅ SCHRITT 3: Differenz anwenden
       const priceDifference = newComponentPrice - oldComponentPrice;
 
-      setComputedPrice((prev: any) => ({
-        ...prev,
-        Total: (prev?.Total || 0) + priceDifference,
-        [price.component]: (prev?.[price.component] || 0) + priceDifference
-      }));
+      console.log(`💰 Price calculation: ${oldComponentPrice}KD → ${newComponentPrice}KD (diff: ${priceDifference}KD)`);
+
+      setComputedPrice((prev: any) => {
+        const newTotal = (prev?.Total || 0) + priceDifference;
+        const newComponentTotal = (prev?.[price.component] || 0) + priceDifference;
+
+        console.log(`💰 New totals: Total=${newTotal}KD, ${price.component}=${newComponentTotal}KD`);
+
+        return {
+          ...prev,
+          Total: newTotal,
+          [price.component]: newComponentTotal
+        };
+      });
 
     } catch (error) {
       console.error("Error in fetchPriceUpdate:", error);
     }
 
     setIsLoading(false);
+  };
+
+  // Function to reset and recalculate the total price from scratch
+  const resetAndRecalculatePrice = async () => {
+    console.log('🔄 Resetting and recalculating total price from scratch');
+    setIsLoading(true);
+
+    try {
+      // Reset the price state
+      setComputedPrice({
+        Total: 0,
+        Frame: 0,
+        Door: 0,
+        Drawer: 0,
+        Shelf: 0
+      });
+
+      // Recalculate price for all cabinets
+      let newPrices = {
+        Total: 0,
+        Frame: 0,
+        Door: 0,
+        Drawer: 0,
+        Shelf: 0
+      };
+
+      // Calculate price for each cabinet
+      for (const cabinet of droppedModel) {
+        const cabinetPriceData = await calculateCabinetPrice(cabinet);
+        newPrices.Total += cabinetPriceData.total;
+        newPrices.Frame += cabinetPriceData.components.Frame;
+        newPrices.Drawer += cabinetPriceData.components.Drawer;
+        newPrices.Shelf += cabinetPriceData.components.Shelf;
+        newPrices.Door += cabinetPriceData.components.Door;
+      }
+
+      // Set the recalculated price
+      setComputedPrice(newPrices);
+      console.log('💰 Recalculated total price:', newPrices.Total);
+    } catch (error) {
+      console.error('Error in resetAndRecalculatePrice:', error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const fetchPriceDelete = async () => {
@@ -405,17 +472,8 @@ export function Configurator() {
   }
 
   const handlePayBtn = async () => {
-
-    const getToken = () => {
-      const cookies = document.cookie.split('; ');
-      const tokenCookie = cookies.find(cookie => cookie.startsWith('jwt='));
-      if (tokenCookie) {
-        return tokenCookie.split('=')[1];
-      }
-      return null;
-    };
-
-    const jwtToken = getToken();
+    const jwtToken = await getToken();
+    console.log("JWT Token:", jwtToken);
     if (!jwtToken) {
       const event = new CustomEvent('paymentAuthRequired');
       window.dispatchEvent(event);
@@ -425,8 +483,8 @@ export function Configurator() {
     if (droppedModel.length === 0) {
       toast.error(
         <div className="error-message">
-          <strong>{selectedLan && letters[selectedLan] ? letters[selectedLan].No_Cabinets || "No Cabinets" : "No Cabinets"}</strong>
-          <p>{selectedLan && letters[selectedLan] ? letters[selectedLan].Please_Add_Cabinet || "Please add at least one cabinet before proceeding." : "Please add at least one cabinet before proceeding."}</p>
+          <strong>{t('no_cabinets', 'No Cabinets')}</strong>
+          <p>{t('please_add_cabinet', 'Please add at least one cabinet before proceeding.')}</p>
         </div>,
         {
           position: "top-center",
@@ -545,7 +603,8 @@ export function Configurator() {
 
     const materialDetail = MATERIAL_ITEMS.find((m: any) => m.name === selectedMaterialCategory);
 
-    const userData = getUserData();
+    const userTocken = await getUserData();
+    let userData = userTocken?.decoded;
     const userId = userData?.sub;
 
     let userPhone = 'Not available';
@@ -718,12 +777,12 @@ export function Configurator() {
     };
     setOrderData(updatedOrderData);
 
-    // ✅ Also save to sessionStorage for Terms page
+    // ✅ Also save order data for Terms page using our cross-platform storage utility
     try {
       // First try to save the full order data including screenshots
-      sessionStorage.setItem('fullOrderData', JSON.stringify(updatedOrderData));
+      setStorageItem('fullOrderData', updatedOrderData, true);
     } catch (error) {
-      console.error('Failed to save fullOrderData with screenshots to sessionStorage:', error);
+      console.error('Failed to save fullOrderData with screenshots to storage:', error);
 
       try {
         // If that fails, remove screenshots and try again
@@ -733,10 +792,10 @@ export function Configurator() {
         };
 
         console.log('Trying to save order data without screenshots');
-        sessionStorage.setItem('fullOrderData', JSON.stringify(orderDataWithoutScreenshots));
+        setStorageItem('fullOrderData', orderDataWithoutScreenshots, true);
 
         // Store a flag to indicate screenshots were omitted
-        sessionStorage.setItem('screenshotsOmitted', 'true');
+        setStorageItem('screenshotsOmitted', true, true);
 
       } catch (secondError) {
         // If that also fails, try with minimal data
@@ -756,8 +815,8 @@ export function Configurator() {
           };
 
           console.log('Trying to save minimal order data');
-          sessionStorage.setItem('fullOrderData', JSON.stringify(minimalOrderData));
-          sessionStorage.setItem('minimalDataOnly', 'true');
+          setStorageItem('fullOrderData', minimalOrderData, true);
+          setStorageItem('minimalDataOnly', true, true);
         } catch (finalError) {
           console.error('All attempts to save order data failed:', finalError);
         }
@@ -953,33 +1012,54 @@ export function Configurator() {
   };
 
   // Erweiterte Material-Auswahl Funktion
-  const handleMaterialSelection = (texture: any, materialType: string, category: string) => {
-    // ✅ WICHTIG: Altes Material VORHER auslesen
-    const selectedModel = placedModels.find((m: any) => m.uuid === price.uuid);
+  // Apply texture to a single item
+  const handleMaterialSelection = (texture: any, materialType: string, category: string, targetUuid?: string) => {
+    // Get the currently selected model
+    const selectedModel = placedModels.find((m: any) => m.uuid === (targetUuid || price.uuid));
+    if (!selectedModel) {
+      console.error('No selected model found');
+      return;
+    }
+
+    // Extract current material information
     let oldMaterialType = "Atlas"; // Default
+    let currentTextureUrl = "";
 
     if (selectedModel?.materials?.[price.component]) {
       const oldCategory = selectedModel.materials[price.component].category;
       oldMaterialType = oldCategory === "DAR LUX" ? "Cleaf" :
         oldCategory === "DAR PLUS" ? "Egger" : "Atlas";
+      currentTextureUrl = selectedModel.materials[price.component].url;
     }
 
-    console.log(`🔄 Material change: ${oldMaterialType} → ${materialType}`);
+    // Check if trying to apply the exact same texture
+    if (currentTextureUrl === texture.textureSrc) {
+      console.log(`⚠️ Same texture already applied (${texture.name}), skipping update`);
+      return;
+    }
 
-    // UI aktualisieren
+    console.log(`🔄 Material change: ${oldMaterialType} → ${materialType} (Texture: ${texture.name})`);
+
+    // Update UI
     setSelectedMaterial(texture.textureSrc);
 
-    // Modelle aktualisieren
+    // Update models
     const updatedModels = placedModels.map((item: any) => {
-      if (item.uuid === price.uuid) {
+      if (item.uuid === (targetUuid || price.uuid)) {
+        // Create materials object if it doesn't exist
         if (!item.materials) item.materials = {};
+
+        // Set the new material
+        const categoryStr = category === "Base" ? "DAR BASE" :
+          category === "Lux" ? "DAR LUX" : "DAR PLUS";
+
         item.materials[price.component] = {
           name: texture.name || `${materialKind || 'Default'} Material`,
           url: texture.textureSrc,
-          category: category === "Base" ? "DAR BASE" :
-            category === "Lux" ? "DAR LUX" : "DAR PLUS"
+          category: categoryStr
         };
 
+        // Ensure components entry exists
         if (!item.components) item.components = {};
         item.components[price.component] = 1;
       }
@@ -988,8 +1068,20 @@ export function Configurator() {
 
     setPlacedModels([...updatedModels]);
 
-    // ✅ Direkter Preisupdate mit beiden Material-Typen
-    fetchPriceUpdate(oldMaterialType, materialType);
+    // First, update price using the standard mechanism if material type changed
+    if (oldMaterialType !== materialType) {
+      console.log(`💰 Material type changed, updating price: ${oldMaterialType} → ${materialType}`);
+      fetchPriceUpdate(oldMaterialType, materialType);
+    } else {
+      console.log(`ℹ️ Same material type (${materialType}), different texture - no price change needed`);
+    }
+
+    // Always perform a full price recalculation after applying any material
+    // This ensures price accuracy regardless of material changes
+    console.log('🔄 Recalculating full price after material application');
+    setTimeout(() => {
+      resetAndRecalculatePrice();
+    }, 300); // Short delay to allow UI update first
 
     // Step Progress aktualisieren
     setStepProgress((prev) => ({ ...prev, [price.component as keyof typeof prev]: true }));
@@ -1552,11 +1644,11 @@ export function Configurator() {
             {selectedLan && letters[selectedLan] ?
               (selectedLan === "English" ?
                 `${letters[selectedLan].Total_Price || 'Total Price'}:` :
-                `${letters[selectedLan].Total_Price || ' :السعر الاجمالي '}`
+                `:${letters[selectedLan].Total_Price || 'السعر الاجمالي'}`
               ) : "Total Price:"}
           </div>
           <div className={`price-value ${computedPrice?.Total !== prevPriceRef.current ? 'updating' : ''}`}>
-            <span style={{margin: selectedLan === "English" ? "0 0 0 2px" : "0 2px 0 0"}}>{animatedPrice}</span> <span style={{margin: selectedLan === "Arabic" ? "0 0 0 15px": "0"}}>{selectedLan && letters[selectedLan] ? letters[selectedLan].KD || 'KD' : 'KD'}</span>
+            <span>{animatedPrice}</span> <span>{selectedLan && letters[selectedLan] ? letters[selectedLan].KD || 'KD' : 'KD'}</span>
           </div>
         </div>
         <button className="payment-button" onClick={() => { handlePayBtn() }}>
@@ -1643,6 +1735,7 @@ export function Configurator() {
               <span className="slider-value">{Math.floor(width * 100 + 0.5)}</span>
             </div>
             */}
+
             <div className={`slider-row ${selectedLan === "Arabic" ? "rtl-reverse" : ""}`}>
               <span className="slider-label">{selectedLan && letters[selectedLan] ? letters[selectedLan].Height || "Height" : "Height"}</span>
               <div className="slider-input">
@@ -1650,8 +1743,8 @@ export function Configurator() {
                   id="heightSlider"
                   type="range"
                   step={5}
-                  min={220}
-                  max={260}
+                  min={210}
+                  max={240}
                   value={height}
                   className="range-slider"
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1685,6 +1778,7 @@ export function Configurator() {
 
       {/* Color Panel */}
       <div ref={colorPanelRef} className={`sidebar-panel ${activePanel === 'color' ? 'active' : ''}`} id="colorPanel">
+
         {droppedModel.length !== 0 && (
           <>
             <div className={`color-panel-content ${activeCategory ? 'expanded' : ''}`}>
@@ -1749,42 +1843,197 @@ export function Configurator() {
               <div className={`materials-column ${activeCategory ? 'slide-in' : ''}`}>
                 <div className="color-grid">
                   {activeCategory === "Base" && MATERIAL_ITEMS.filter((item: any) => item.name === "DAR BASE")[0]?.textures?.filter((texture: any) => texture.isVisible === true).map((texture: any, index: number) => (
-                    <div className="material" key={index}>
-                      <img src={texture.textureSrc} className="color-item" onClick={() => handleMaterialSelection(texture, "Atlas", "Base")} />
-                      <span>
-                        {(() => {
-                          const diff = priceDifferences["Base"] || 0;
-                          return diff > 0 ? `+${diff}KD` : diff < 0 ? `${diff}KD` : '±0KD';
-                        })()}
-                      </span>
+                    <div>
+                      <button
+                        className="apply-all-btn-above"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          placedModels.forEach((model: { uuid: string }) => {
+                            handleMaterialSelection(texture, "Atlas", "Base", model.uuid);
+                          });
+                        }}
+                        title={t('apply_to_all_items', 'Apply this texture to all items')}
+                      >
+                        <i className="fas fa-layer-group"></i>
+                        <span style={{ color: "#fff" }}>{t('apply_to_all', 'Apply to all')}</span>
+                      </button>
+                      <div className="material" key={index}>
+                        <div className="material-item-container">
+                          <img
+                            src={texture.textureSrc}
+                            className="color-item"
+                            onClick={() => handleMaterialSelection(texture, "Atlas", "Base")}
+                          />
+                        </div>
+                        <div
+                          className={`material-info-icon ${isRTL ? 'rtl-info-icon' : ''}`}
+                          title={t('view_material_details')}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            // Add descriptive information for DAR BASE materials
+                            setSelectedMaterialInfo({
+                              ...texture,
+                              category: "DAR BASE",
+                              price: materialPrices[texture.textureSrc] || 0,
+                              description: texture.description || t('base_material_description', 'DAR BASE offers economical and durable materials for everyday use. These materials provide reliable performance and a clean look for standard cabinetry.'),
+                              features: texture.features || [],
+                              specifications: {
+                                material: texture.materialType || '_',
+                                finish: texture.surfaceFinish || '_',
+                                thickness: texture.thickness  || '_',
+                                resistance: texture.resistance || '_',
+                                application: texture.typicalApplication || '_'
+                              }
+                            });
+                            setShowMaterialInfoModal(true);
+                          }}
+                        >
+                          <i className="fas fa-info"></i>
+                        </div>
+                        <span>
+                          {(() => {
+                            const diff = priceDifferences["Base"] || 0;
+                            return diff > 0 ? `+${diff}KD` : diff < 0 ? `${diff}KD` : '±0KD';
+                          })()}
+                        </span>
+                      </div>
                     </div>
+
                   ))}
 
                   {activeCategory === "Lux" && MATERIAL_ITEMS.filter((item: any) => item.name === "DAR LUX")[0]?.textures?.filter((texture: any) => texture.isVisible === true).map((texture: any, index: number) => (
-                    <div className="material" key={index}>
-                      <img key={index} src={texture.textureSrc} className="color-item" onClick={() => handleMaterialSelection(texture, "Cleaf", "Lux")} />
-                      <span>
-                        {(() => {
-                          const diff = priceDifferences["Lux"] || 0;
-                          return diff > 0 ? `+${diff}KD` : diff < 0 ? `${diff}KD` : '±0KD';
-                        })()}
-                      </span>
+                    <div>
+                      <button
+                        className="apply-all-btn-above"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          placedModels.forEach((model: { uuid: string }) => {
+                            handleMaterialSelection(texture, "Cleaf", "Lux", model.uuid);
+                          });
+                        }}
+                        title={t('apply_to_all_items', 'Apply this texture to all items')}
+                      >
+                        <i className="fas fa-layer-group"></i>
+                        <span style={{ color: "#fff" }}>{t('apply_to_all', 'Apply to all')}</span>
+                      </button>
+                      <div className="material" key={index}>
+                        <div className="material-item-container">
+                          <img
+                            src={texture.textureSrc}
+                            className="color-item"
+                            onClick={() => handleMaterialSelection(texture, "Cleaf", "Lux")}
+                          />
+                        </div>
+                        <div
+                          className={`material-info-icon ${isRTL ? 'rtl-info-icon' : ''}`}
+                          title={t('view_material_details')}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            // Add descriptive information for DAR LUX materials
+                            setSelectedMaterialInfo({
+                              ...texture,
+                              category: "DAR LUX",
+                              price: materialPrices[texture.textureSrc] || 0,
+                              description: texture.description || t('lux_material_description', 'DAR LUX represents our premium line of high-end materials. These exclusive finishes offer superior quality and a sophisticated aesthetic for the discerning customer.'),
+                              features: texture.features || [],
+                              specifications: {
+                                material: texture.materialType || '_',
+                                finish: texture.surfaceFinish || '_',
+                                thickness: texture.thickness || '_',
+                                resistance: texture.resistance || '_',
+                                application: texture.typicalApplication || '_'
+                              }
+                            });
+                            setShowMaterialInfoModal(true);
+                          }}
+                        >
+                          <i className="fas fa-info"></i>
+                        </div>
+                        <span>
+                          {(() => {
+                            const diff = priceDifferences["Lux"] || 0;
+                            return diff > 0 ? `+${diff}KD` : diff < 0 ? `${diff}KD` : '±0KD';
+                          })()}
+                        </span>
+                      </div>
                     </div>
+
                   ))}
 
                   {activeCategory === "Plus" && MATERIAL_ITEMS.filter((item: any) => item.name === "DAR PLUS")[0]?.textures?.filter((texture: any) => texture.isVisible === true).map((texture: any, index: number) => (
-                    <div className="material" key={index}>
-                      <img key={index} src={texture.textureSrc} className="color-item" onClick={() => handleMaterialSelection(texture, "Egger", "Plus")} />
-                      <span>
-                        {(() => {
-                          const diff = priceDifferences["Plus"] || 0;
-                          return diff > 0 ? `+${diff}KD` : diff < 0 ? `${diff}KD` : '±0KD';
-                        })()}
-                      </span>
+                    <div>
+                      <button
+                        className="apply-all-btn-above"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          placedModels.forEach((model: { uuid: string }) => {
+                            handleMaterialSelection(texture, "Egger", "Plus", model.uuid);
+                          });
+                        }}
+                        title={t('apply_to_all_items', 'Apply this texture to all items')}
+                      >
+                        <i className="fas fa-layer-group"></i>
+                        <span style={{ color: "#fff" }}>{t('apply_to_all', 'Apply to all')}</span>
+                      </button>
+
+                      <div className="material" key={index}>
+                        <div className="material-item-container">
+                          <img
+                            src={texture.textureSrc}
+                            className="color-item"
+                            onClick={() => handleMaterialSelection(texture, "Egger", "Plus")}
+                          />
+
+
+                          <div
+                            className={`material-info-icon ${isRTL ? 'rtl-info-icon' : ''}`}
+                            title={t('view_material_details')}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // Add descriptive information for DAR PLUS materials
+                              console.log('DAR PLUS Texture Data:', texture);
+                              setSelectedMaterialInfo({
+                                ...texture,
+                                category: "DAR PLUS",
+                                price: materialPrices[texture.textureSrc] || 0,
+                                description: texture.description || t('plus_material_description', 'DAR PLUS offers mid-range materials with enhanced features and aesthetics. These materials provide an excellent balance of quality and value for your cabinetry needs.'),
+                                features: texture.features || [],
+                                specifications: {
+                                  material: texture.materialType || '_',
+                                  finish: texture.surfaceFinish || '_',
+                                  thickness: texture.thickness || '_',
+                                  resistance: texture.resistance || '_',
+                                  application: texture.typicalApplication || '_'
+                                }
+                              });
+                              setShowMaterialInfoModal(true);
+                            }}
+                          >
+                            <i className="fas fa-info"></i>
+                          </div>
+                        </div>
+
+                        <span>
+                          {(() => {
+                            const diff = priceDifferences["Plus"] || 0;
+                            return diff > 0 ? `+${diff}KD` : diff < 0 ? `${diff}KD` : '±0KD';
+                          })()}
+                        </span>
+                      </div>
                     </div>
+
                   ))}
                 </div>
               </div>
+
+              {/* Material Info Modal */}
+              {showMaterialInfoModal && selectedMaterialInfo && (
+                <MaterialInfoModal
+                  show={showMaterialInfoModal}
+                  onHide={() => setShowMaterialInfoModal(false)}
+                  materialInfo={selectedMaterialInfo}
+                />
+              )}
             </div>
           </>
         )}

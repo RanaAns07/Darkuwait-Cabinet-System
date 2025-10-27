@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import Login from "./Login";
 import axios, { AxiosError } from "axios";
+import { useTranslation } from "../hooks/useTranslation";
+import ConfirmPhoneModal from "./ConfirmPhoneModal";
 
 interface AuthModalProps {
   onRedirect: () => void;
@@ -10,9 +12,11 @@ interface AuthModalProps {
 }
 
 const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
+  const { t } = useTranslation();
   const [userName, setUserName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [preferredLanguage, setPreferredLanguage] = useState("");
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
@@ -20,19 +24,23 @@ const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!userName || userName.length < 2) {
-      setError("Name must be at least 2 characters");
+      setError(t('error_name_length', 'Name must be at least 2 characters'));
       return;
     }
     if (!email.includes("@")) {
-      setError("Please enter a valid email address");
+      setError(t('error_invalid_email', 'Please enter a valid email address'));
       return;
     }
     if (password.length < 8) {
-      setError("Password must be at least 8 characters");
+      setError(t('error_password_length', 'Password must be at least 8 characters'));
       return;
     }
+   if (password !== confirmPassword) {
+      setError("Passwords do not match. Please try again.");
+      return;
+   }
     if (phone.length < 8) {
-      setError("Phone must be at least 8 characters");
+      setError(t('error_phone_length', 'Phone must be at least 8 characters'));
       return;
     }
 
@@ -53,45 +61,52 @@ const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
         { headers: { "Content-Type": "application/json" } }
       );
       if (response.data) {
-        alert("User created successfully, login to continue");
+        alert(t('user_created', 'User created successfully, login to continue'));
         onLoginClick();
       }
     } catch (err) {
       const error = err as AxiosError<any>;
-      setError(error.response?.data?.message || "Registration failed");
+      setError(error.response?.data?.message || t('registration_failed', 'Registration failed'));
     }
   }
 
   return (
     <div className="login-container register">
       <div className="login-form-box">
-        <h1 className="login-title">Create an Account</h1>
-        <p className="login-subtitle">Please fill in the details below to sign up</p>
+        <h1 className="login-title">{t('create_account', 'Create an Account')}</h1>
+        <p className="login-subtitle">{t('create_account_subtitle', 'Please fill in the details below to sign up')}</p>
         {error && <div className="login-error">{error}</div>}
         <form onSubmit={handleSubmit} className="login-form">
           <input
-            placeholder="Name"
+            placeholder={t('name', 'Name')}
             value={userName}
             onChange={(e) => setUserName(e.target.value)}
             className="login-input"
             type="text"
           />
           <input
-            placeholder="Email"
+            placeholder={t('email', 'Email')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="login-input"
             type="email"
           />
           <input
-            placeholder="Password"
+            placeholder={t('password', 'Password')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="login-input"
             type="password"
           />
           <input
-            placeholder="Phone Number"
+            placeholder={t("confirm_password","Confirm Password")}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className="login-input"
+            type="password"
+          />
+          <input
+            placeholder={t('phone', 'Phone Number')}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             className="login-input"
@@ -102,18 +117,18 @@ const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
             onChange={(e) => setPreferredLanguage(e.target.value)}
             className="login-input"
           >
-            <option value="" disabled>Select Preferred Language</option>
-            <option value="English">English</option>
-            <option value="Arabic">Arabic</option>
+            <option value="" disabled>{t('preferred_language', 'Select Preferred Language')}</option>
+            <option value="English">{t('language_english', 'English')}</option>
+            <option value="Arabic">{t('language_arabic', 'Arabic')}</option>
           </select>
           <button type="submit" className="login-button">
-            Sign Up
+            {t('signup', 'Sign Up')}
           </button>
         </form>
         <p className="login-footer">
-          Already have an account? {" "}
+          {t('has_account', 'Already have an account?')} {" "}
           <button onClick={onLoginClick} className="login-signup-link">
-            Login
+            {t('login', 'Login')}
           </button>
         </p>
       </div>
@@ -122,7 +137,8 @@ const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
 };
 
 const AuthModal: React.FC<AuthModalProps> = ({ onRedirect, onClose, onLoginSuccess, showPaymentMessage = false }) => {
-  const [view, setView] = useState<"login" | "signup">("login");
+  const { t } = useTranslation();
+  const [view, setView] = useState<"login" | "signup" | "confirmPhone">("login");
 
   return (
     <div style={{
@@ -146,7 +162,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onRedirect, onClose, onLoginSucce
         position: 'relative'
       }}>
 
-        {/* NEU: Payment-Meldung oben */}
+        {/* Payment message at the top */}
         {showPaymentMessage && (
           <div style={{
             backgroundColor: '#286d7c',
@@ -157,7 +173,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onRedirect, onClose, onLoginSucce
             fontSize: '14px',
             fontWeight: 'bold'
           }}>
-            🔒 Account required for payment. Please login or create an account to continue.
+            {t('account_required', '🔒 Account required for payment. Please login or create an account to continue.')}
           </div>
         )}
 
@@ -178,12 +194,16 @@ const AuthModal: React.FC<AuthModalProps> = ({ onRedirect, onClose, onLoginSucce
           ×
         </button>
 
-        {view === 'login' ? (
+       {view === 'login' ? (
           <Login 
             onSignupClick={() => setView("signup")} 
             onLoginSuccess={onLoginSuccess}
           />
-        ) : (
+        ) :
+        view === "confirmPhone" ?(
+          <ConfirmPhoneModal phone={""} onClose={onClose} />
+        ):
+        (
           <Signup onLoginClick={() => setView("login")} />
         )}
       </div>

@@ -1,8 +1,10 @@
 // src/pages/Register.tsx
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from '../../hooks/useTranslation';
 
 const Register = () => {
+  const { t } = useTranslation();
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     userName: '',
@@ -25,7 +27,7 @@ const Register = () => {
     
     // Validierung
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwörter stimmen nicht überein');
+      setError(t('passwords_not_match', 'Passwords do not match'));
       return;
     }
     
@@ -80,7 +82,7 @@ const Register = () => {
       // const data = await response.json();
       
       // Zum Login navigieren
-      navigate('/login', { state: { message: 'Registrierung erfolgreich! Bitte melde dich an.' } });
+      navigate('/login', { state: { message: t('registration_success', 'Registration successful! Please log in.') } });
     } catch (err: any) {
       setError(err.message);
     }
@@ -90,11 +92,11 @@ const Register = () => {
     <div className="container-fluid vh-100 d-flex align-items-center justify-content-center bg-light">
       <div className="card shadow-sm" style={{ maxWidth: '400px', width: '100%' }}>
         <div className="card-body p-4">
-          <h2 className="text-center mb-4">Konto erstellen</h2>
+          <h2 className="text-center mb-4">{t('create_account', 'Create Account')}</h2>
           <p className="text-center text-muted mb-4">
             {step === 1
-              ? 'Bitte gib deine Daten ein'
-              : 'Bitte gib den Verifizierungscode ein, den wir an deine Telefonnummer gesendet haben'}
+              ? t('enter_details', 'Please enter your details')
+              : t('enter_verification_code', 'Please enter the verification code sent to your phone number')}
           </p>
           
           {error && (
@@ -106,7 +108,7 @@ const Register = () => {
           {step === 1 ? (
             <form onSubmit={handleSubmitDetails}>
               <div className="mb-3">
-                <label htmlFor="userName" className="form-label">Name</label>
+                <label htmlFor="userName" className="form-label">{t('name', 'Name')}</label>
                 <input
                   type="text"
                   className="form-control"
@@ -119,7 +121,7 @@ const Register = () => {
               </div>
               
               <div className="mb-3">
-                <label htmlFor="email" className="form-label">E-Mail</label>
+                <label htmlFor="email" className="form-label">{t('email', 'Email')}</label>
                 <input
                   type="email"
                   className="form-control"
@@ -132,7 +134,7 @@ const Register = () => {
               </div>
               
               <div className="mb-3">
-                <label htmlFor="phone" className="form-label">Telefonnummer</label>
+                <label htmlFor="phone" className="form-label">{t('phone', 'Phone Number')}</label>
                 <input
                   type="tel"
                   className="form-control"
@@ -145,7 +147,7 @@ const Register = () => {
               </div>
               
               <div className="mb-3">
-                <label htmlFor="password" className="form-label">Passwort</label>
+                <label htmlFor="password" className="form-label">{t('password', 'Password')}</label>
                 <input
                   type="password"
                   className="form-control"
@@ -158,7 +160,7 @@ const Register = () => {
               </div>
               
               <div className="mb-3">
-                <label htmlFor="confirmPassword" className="form-label">Passwort bestätigen</label>
+                <label htmlFor="confirmPassword" className="form-label">{t('confirm_password', 'Confirm Password')}</label>
                 <input
                   type="password"
                   className="form-control"
@@ -172,20 +174,20 @@ const Register = () => {
               
               <div className="d-grid gap-2">
                 <button type="submit" className="btn btn-primary">
-                  Weiter
+                  {t('next', 'Next')}
                 </button>
               </div>
               
               <div className="text-center mt-3">
                 <Link to="/login" className="text-decoration-none">
-                  Bereits ein Konto? Anmelden
+                  {t('has_account', 'Already have an account?')} {t('login', 'Login')}
                 </Link>
               </div>
             </form>
           ) : (
             <form onSubmit={handleVerifyCode}>
               <div className="mb-3">
-                <label htmlFor="verificationCode" className="form-label">Verifizierungscode</label>
+                <label htmlFor="verificationCode" className="form-label">{t('verification_code', 'Verification Code')}</label>
                 <input
                   type="text"
                   className="form-control"
@@ -203,13 +205,13 @@ const Register = () => {
                   onClick={() => setStep(1)}
                   className="btn btn-outline-secondary flex-fill"
                 >
-                  Zurück
+                  {t('back', 'Back')}
                 </button>
                 <button
                   type="submit"
                   className="btn btn-primary flex-fill"
                 >
-                  Registrieren
+                  {t('register', 'Register')}
                 </button>
               </div>
               
@@ -219,7 +221,7 @@ const Register = () => {
                   onClick={() => handleSubmitDetails}
                   className="btn btn-link text-decoration-none"
                 >
-                  Code nicht erhalten? Erneut senden
+                  {t('code_not_received', "Didn't receive the code? Send again")}
                 </button>
               </div>
             </form>

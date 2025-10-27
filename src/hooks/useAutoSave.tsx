@@ -1,5 +1,5 @@
 // hooks/useAutoSave.ts
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useState } from 'react';
 import { useDraftStore } from '../store/draftStore';
 import { useConfiguratorStore } from '../store/configuratorSlice';
 import { useModelStore } from '../store/modelSlice';
@@ -11,6 +11,7 @@ const SAVE_DELAY = 500;
 
 export const useAutoSave = (computedPrice: any) => {
   const saveTimeoutRef = useRef<NodeJS.Timeout>();
+  const [userId, setUserId] = useState<string | null>(null);
 
   // Draft Store
   const { saveDraft, isAutoSaving } = useDraftStore();
@@ -28,21 +29,25 @@ export const useAutoSave = (computedPrice: any) => {
   // Index Store
   const placedModels = useIndexStore((state: any) => state.placedModels);
 
-  // Get current user ID
-  const getUserId = useCallback(() => {
-    const userData = getUserData();
-    return userData?.sub || null;
+  // ✅ Load user ID once on mount
+  useEffect(() => {
+    const loadUserId = async () => {
+      try {
+        const userData = await getUserData();
+        setUserId(userData?.decoded?.sub || null);
+      } catch (error) {
+        console.error('Failed to get user data:', error);
+        setUserId(null);
+      }
+    };
+    loadUserId();
   }, []);
 
   // useAutoSave.ts - createOrderData Funktion anpassen
   const createOrderData = useCallback(() => {
-    const userData = getUserData();
-    const userId = userData?.sub;
-
     // ✅ Aktuelle Positionen aus GLOBAL_OBJECT_POSITIONS holen
     const modelsWithCurrentPositions = droppedModel?.map((model: any) => {
       const globalPos = (window as any).GLOBAL_OBJECT_POSITIONS?.[model.uuid];
-
 
       if (globalPos) {
         return {
@@ -62,9 +67,9 @@ export const useAutoSave = (computedPrice: any) => {
         orderStatus: "Draft"
       },
       customerInfo: {
-        fullName: (userData as any)?.fullName || (userData as any)?.name || "Draft User",
+        fullName: "Draft User",
         phoneNumber: "N/A",
-        email: (userData as any)?.email || (userData as any)?.mail || "N/A",
+        email: "N/A",
       },
       designDetails: {
         designId: "draft",
@@ -114,7 +119,6 @@ export const useAutoSave = (computedPrice: any) => {
 
   // Debounced save function
   const debouncedSave = useCallback(() => {
-    const userId = getUserId();
     if (!userId) {
       console.warn('No user ID found, skipping auto-save');
       return;
@@ -136,17 +140,9 @@ export const useAutoSave = (computedPrice: any) => {
     // Set new timeout
     saveTimeoutRef.current = setTimeout(async () => {
       const orderData = createOrderData();
-      /*console.log('🔄 Auto-saving design...', {
-        userId,
-        cabinetCount: droppedModel?.length || 0,
-        totalPrice: computedPrice?.Total || 0,
-        placedModelsWithMaterials: placedModels?.filter((m: any) => m.materials).length || 0
-      });*/
       await saveDraft(userId, orderData);
     }, SAVE_DELAY);
-  }, [getUserId, createOrderData, saveDraft, droppedModel?.length, computedPrice?.Total, placedModels]);
-
-
+  }, [userId, createOrderData, saveDraft, droppedModel?.length, computedPrice?.Total]);
 
   // Watch for changes and trigger auto-save
   useEffect(() => {
@@ -156,7 +152,7 @@ export const useAutoSave = (computedPrice: any) => {
       height !== 240 ||
       depth !== 55;
 
-    if (hasData && !isAutoSaving) {
+    if (hasData && !isAutoSaving && userId) {
       debouncedSave();
     }
 
@@ -169,23 +165,21 @@ export const useAutoSave = (computedPrice: any) => {
   }, [
     // Configuration changes
     width, height, depth, roomSize,
-    // Model changes  
+    // Model changes
     droppedModel, placedModels,
     // Price changes
     computedPrice,
     // Dependencies
-    debouncedSave, isAutoSaving
+    debouncedSave, isAutoSaving, userId
   ]);
 
   useEffect(() => {
-    // In useAutoSave.tsx im handleForceAutoSave:
     const handleForceAutoSave = () => {
       console.log("🚀 FORCED AUTO-SAVE triggered");
       console.log("Current droppedModel in force save:", droppedModel);
 
       const orderData = createOrderData();
 
-      const userId = getUserId();
       if (userId) {
         saveDraft(userId, orderData);
       }
@@ -193,17 +187,16 @@ export const useAutoSave = (computedPrice: any) => {
 
     window.addEventListener('forceAutoSave', handleForceAutoSave);
     return () => window.removeEventListener('forceAutoSave', handleForceAutoSave);
-  }, [createOrderData, getUserId, saveDraft]);
+  }, [createOrderData, userId, saveDraft, droppedModel]);
 
   // Manual save function
   const manualSave = useCallback(async () => {
-    const userId = getUserId();
     if (!userId) return false;
 
     const orderData = createOrderData();
     const designId = await saveDraft(userId, orderData);
     return !!designId;
-  }, [getUserId, createOrderData, saveDraft]);
+  }, [userId, createOrderData, saveDraft]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -218,5 +211,5 @@ export const useAutoSave = (computedPrice: any) => {
     isAutoSaving,
     manualSave,
     hasUnsavedChanges: !!saveTimeoutRef.current
-  };
+  };
 };

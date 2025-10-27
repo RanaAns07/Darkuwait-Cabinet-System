@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useIndexStore } from '../store/indexSlice';
 import { setDocumentDirection, saveLanguagePreference, getSavedLanguage, detectBrowserLanguage } from '../utils/languageUtils';
+import { setStorageItem, getStorageItem } from '../utils/storageUtils';
 
 /**
  * Component that handles language direction (RTL/LTR) based on the selected language
@@ -14,11 +15,9 @@ const LanguageDirectionProvider: React.FC = () => {
   useEffect(() => {
     const savedLanguage = getSavedLanguage();
     const hasSelectedLanguage = localStorage.getItem('dar-language-selected');
-    console.log('LanguageDirectionProvider: Loading saved language:', savedLanguage);
     
     if (savedLanguage && hasSelectedLanguage === 'true') {
       // User has previously selected a language - use it
-      console.log('Using saved language preference:', savedLanguage);
       setSelectedLan(savedLanguage);
       
       // Set the document direction
@@ -29,9 +28,9 @@ const LanguageDirectionProvider: React.FC = () => {
       const detectedLanguage = detectBrowserLanguage();
       console.log('Detected browser language:', detectedLanguage);
       
-      // Store the detected language in sessionStorage for the language selection modal
-      // but don't save it to localStorage until user explicitly selects it
-      sessionStorage.setItem('detected-language', detectedLanguage);
+      // Store the detected language for the language selection modal
+      // but don't save it to permanent storage until user explicitly selects it
+      setStorageItem('detected-language', detectedLanguage, true);
     }
   }, []);
 

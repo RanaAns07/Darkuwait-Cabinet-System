@@ -1,4 +1,7 @@
 import React, { useState } from "react";
+import { useTranslation } from '../hooks/useTranslation';
+import { isRTL } from '../utils/languageUtils';
+import { getUserData } from "../helpers/jwtHelper";
 
 interface AccountPanelProps {
   user: any;
@@ -8,17 +11,15 @@ interface AccountPanelProps {
 
 const AccountPanel: React.FC<AccountPanelProps> = ({ user, onClose, onLogout }) => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const { t, isRTL: isRtl } = useTranslation();
 
   const handleDeleteAccount = async () => {
     try {
       // JWT Token aus Cookies holen
-      const token = document.cookie
-        .split("; ")
-        .find(row => row.startsWith("jwt="))
-        ?.split("=")[1];
-
+      const userInfo = await getUserData();
+      const token = userInfo?.token;
       if (!token) {
-        alert("Authentication error. Please login again.");
+        alert(t('auth_error'));
         return;
       }
 
@@ -32,16 +33,16 @@ const AccountPanel: React.FC<AccountPanelProps> = ({ user, onClose, onLogout }) 
       });
 
       if (response.ok) {
-        alert("Account successfully deleted!");
+        alert(t('account_deleted'));
         setShowDeleteConfirm(false);
         onLogout(); // Logout nach erfolgreicher Löschung
       } else {
         const errorData = await response.json().catch(() => ({}));
-        alert(`Failed to delete account: ${errorData.message || 'Unknown error'}`);
+        alert(t('delete_error', { error: errorData.message || t('error_generic') }));
       }
     } catch (error) {
       console.error("Error deleting account:", error);
-      alert("Network error. Please try again.");
+      alert(t('network_error'));
     }
   };
 
@@ -56,7 +57,8 @@ const AccountPanel: React.FC<AccountPanelProps> = ({ user, onClose, onLogout }) 
       display: 'flex',
       justifyContent: 'center',
       alignItems: 'center',
-      zIndex: 1000
+      zIndex: 1000,
+      direction: isRtl ? 'rtl' : 'ltr'
     }}>
       <div style={{
         backgroundColor: 'white',
@@ -65,20 +67,23 @@ const AccountPanel: React.FC<AccountPanelProps> = ({ user, onClose, onLogout }) 
         maxWidth: '90%',
         width: '400px',
         boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-        position: 'relative'
+        position: 'relative',
+        direction: isRtl ? 'rtl' : 'ltr',
+        textAlign: isRtl ? 'right' : 'left'
       }}>
         {/* X-Button zum Schließen */}
         <button 
           onClick={onClose}
           style={{
             position: 'absolute',
+            [isRtl ? 'left' : 'right']: '15px',
             top: '10px',
-            right: '15px',
             background: 'none',
             border: 'none',
             fontSize: '24px',
             cursor: 'pointer',
-            color: '#666'
+            color: '#666',
+            transform: isRtl ? 'scaleX(-1)' : 'none'
           }}
         >
           ×
@@ -92,7 +97,7 @@ const AccountPanel: React.FC<AccountPanelProps> = ({ user, onClose, onLogout }) 
               marginBottom: '20px',
               textAlign: 'center'
             }}>
-              Welcome!
+              {t('welcome')}
             </h2>
             
             <p style={{ 
@@ -100,7 +105,7 @@ const AccountPanel: React.FC<AccountPanelProps> = ({ user, onClose, onLogout }) 
               textAlign: 'center',
               color: '#666'
             }}>
-              Hello {user?.name || user?.userId || 'User'}
+              {t('hello_user', { name: user?.name || user?.userId || t('user') })}
             </p>
 
             <div style={{ 
@@ -121,7 +126,7 @@ const AccountPanel: React.FC<AccountPanelProps> = ({ user, onClose, onLogout }) 
                   fontSize: '16px'
                 }}
               >
-                Logout
+                {t('logout')}
               </button>
 
               {/* Delete Account Button */}
@@ -137,7 +142,7 @@ const AccountPanel: React.FC<AccountPanelProps> = ({ user, onClose, onLogout }) 
                   fontSize: '16px'
                 }}
               >
-                Delete Account
+                {t('delete_account')}
               </button>
             </div>
           </>
@@ -149,18 +154,19 @@ const AccountPanel: React.FC<AccountPanelProps> = ({ user, onClose, onLogout }) 
               marginBottom: '20px',
               textAlign: 'center'
             }}>
-              Delete Account?
+              {t('delete_account_confirm')}
             </h2>
             
-            <p style={{ 
-              marginBottom: '30px', 
-              textAlign: 'center',
-              color: '#666',
-              lineHeight: '1.5'
-            }}>
-              <strong>Warning:</strong> This action cannot be undone.<br/>
-              All your data will be permanently deleted.
-            </p>
+            <p 
+              style={{ 
+                marginBottom: '30px', 
+                textAlign: 'center',
+                color: '#666',
+                lineHeight: '1.5',
+                direction: isRtl ? 'rtl' : 'ltr'
+              }}
+              dangerouslySetInnerHTML={{ __html: t('delete_warning') }}
+            />
 
             <div style={{ 
               display: 'flex', 
@@ -180,7 +186,7 @@ const AccountPanel: React.FC<AccountPanelProps> = ({ user, onClose, onLogout }) 
                   fontSize: '16px'
                 }}
               >
-                Cancel
+                {t('cancel')}
               </button>
 
               {/* Bestätigen */}
@@ -196,7 +202,7 @@ const AccountPanel: React.FC<AccountPanelProps> = ({ user, onClose, onLogout }) 
                   fontSize: '16px'
                 }}
               >
-                Yes, Delete
+                {t('yes_delete')}
               </button>
             </div>
           </>

@@ -1682,7 +1682,7 @@ input[type="range"]::-webkit-slider-thumb {
   }
 
   .color-grid {
-    grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
+    /* grid-template-columns: repeat(auto-fit, minmax(45px, 1fr)); */
     gap: 6px;
   }
 

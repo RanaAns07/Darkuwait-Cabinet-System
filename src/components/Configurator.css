@@ -1700,9 +1700,9 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 @media (max-width: 480px) {
-  .color-grid {
+  /* .color-grid {
     grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
-  }
+  } */
 
   .color-item {
     height: 40px;

@@ -13,6 +13,7 @@ import { useThree } from "@react-three/fiber";
 import { findSnapTarget, findNearestWallPoint, enforceRoomBoundaries, WALL_ADJUST } from "../../utils/wallSnap";
 import { adjustPositionToAvoidCollisions } from "../../utils/collisionDetection";
 import { useDraftStore } from "../../store/draftStore";
+import { useHistoryStore } from "../../store/historyStore";
 
 const GLOBAL_OBJECT_POSITIONS: Record<string, THREE.Vector3> = {};
 
@@ -20,6 +21,9 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
   const setIsOrbitState = useIndexStore((select: any) => select.setIsOrbitState);
   // Access the saveDraft function from the draft store
   const { saveDraft } = useDraftStore();
+  const { debouncedPushToHistory, pushToHistory } = useHistoryStore();
+  const setDroppedModel = useModelStore((select: any) => select.setDroppedModel);
+  const droppedModel = useModelStore((select: any) => select.droppedModel);
   const setSeletedModel = useModelStore((select: any) => select.setSeletedModel);
   const roomSize = useConfiguratorStore((select: any) => select.roomSize);
   const [activeObjectPositions, setActiveObjectPositions] = useState<Record<string, THREE.Vector3>>({});
@@ -253,6 +257,71 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
   const indicatorRef = useRef<THREE.Mesh>(null);
   const [xAxis, setXAxis] = useState(true);
   const [zAxis, setZAxis] = useState(true);
+  
+  // Listen to history restore events to update positions
+  useEffect(() => {
+    const handleHistoryRestore = (event: any) => {
+      const positions = event.detail?.positions || [];
+      const positionData = positions.find((p: any) => p.uuid === props.item?.uuid);
+      
+      if (positionData && obj.current) {
+        const newPosition = new THREE.Vector3(
+          positionData.position[0],
+          positionData.position[1],
+          positionData.position[2]
+        );
+        
+        // Update GLOBAL_OBJECT_POSITIONS
+        GLOBAL_OBJECT_POSITIONS[props.item.uuid] = newPosition;
+        
+        // Update active positions
+        setActiveObjectPositions(prev => ({
+          ...prev,
+          [props.item.uuid]: newPosition
+        }));
+        
+        // Update the physical object position
+        matrix.setPosition(newPosition);
+        pointer.current?.setNextKinematicTranslation(newPosition);
+        obj.current?.setTranslation(newPosition, true);
+      }
+    };
+    
+    window.addEventListener('historyRestore', handleHistoryRestore as EventListener);
+    return () => window.removeEventListener('historyRestore', handleHistoryRestore as EventListener);
+  }, [props.item?.uuid, matrix]);
+  
+  // Update position when props.position changes (from droppedModel updates)
+  useEffect(() => {
+    if (props.position && props.item?.uuid && obj.current) {
+      const newPosition = new THREE.Vector3(
+        props.position[0],
+        props.position[1],
+        props.position[2]
+      );
+      
+      // Only update if position actually changed
+      const currentPos = obj.current.translation();
+      if (currentPos) {
+        const currentVec = new THREE.Vector3(currentPos.x, currentPos.y, currentPos.z);
+        if (!currentVec.equals(newPosition)) {
+          // Update GLOBAL_OBJECT_POSITIONS
+          GLOBAL_OBJECT_POSITIONS[props.item.uuid] = newPosition;
+          
+          // Update active positions
+          setActiveObjectPositions(prev => ({
+            ...prev,
+            [props.item.uuid]: newPosition
+          }));
+          
+          // Update the physical object position
+          matrix.setPosition(newPosition);
+          pointer.current?.setNextKinematicTranslation(newPosition);
+          obj.current?.setTranslation(newPosition, true);
+        }
+      }
+    }
+  }, [props.position, props.item?.uuid, matrix]);
 
   // Verbesserte Bewegungs-Refs mit Snap-Lock und Kamera-Lock
   const isDragging = useRef(false);
@@ -845,6 +914,18 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     matrix.setPosition(finalPosition);
     pointer.current?.setNextKinematicTranslation(finalPosition);
     obj.current?.setTranslation(finalPosition, true); // ← VISUELL bewegen!
+    
+    // Update droppedModel with new position
+    const updatedDroppedModel = droppedModel.map((model: any) => {
+      if (model.uuid === props.item?.uuid) {
+        return {
+          ...model,
+          position: [finalPosition.x, finalPosition.y, finalPosition.z]
+        };
+      }
+      return model;
+    });
+    setDroppedModel(updatedDroppedModel);
 
     setTimeout(() => {
       setLastSnapUuid(null);
@@ -871,6 +952,48 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     
     // Call saveDraft when pointer is released to save the final position
     saveDraftWithCurrentState();
+    
+    // Push to history immediately (not debounced) with current state and price
+    setTimeout(() => {
+      const currentPrice = (window as any).__COMPUTED_PRICE__ || {};
+      const indexState = useIndexStore.getState();
+      const modelState = useModelStore.getState();
+      const configState = useConfiguratorStore.getState();
+      
+      // Get current cabinet positions
+      const globalPositions = (window as any).GLOBAL_OBJECT_POSITIONS || {};
+      const cabinetPositions = Object.entries(globalPositions).map(([uuid, pos]: [string, any]) => ({
+        uuid,
+        position: [pos.x, pos.y, pos.z] as [number, number, number]
+      }));
+      
+      const stateSnapshot = {
+        placedModels: JSON.parse(JSON.stringify(indexState.placedModels || [])),
+        droppedModel: JSON.parse(JSON.stringify(modelState.droppedModel || [])),
+        width: configState.width,
+        height: configState.height,
+        depth: configState.depth,
+        roomSize: JSON.parse(JSON.stringify(configState.roomSize)),
+        computedPrice: JSON.parse(JSON.stringify(currentPrice)),
+        cabinetPositions: JSON.parse(JSON.stringify(cabinetPositions)),
+        timestamp: Date.now()
+      };
+      
+      console.log('📸 Pushing cabinet movement to history immediately:', stateSnapshot);
+      // Use the store's pushToHistory function directly
+      const historyStore = useHistoryStore.getState();
+      historyStore.pushToHistory(stateSnapshot);
+      
+      // Verify the state was updated
+      setTimeout(() => {
+        const updatedState = useHistoryStore.getState();
+        console.log('🔍 After push - History state:', {
+          historyLength: updatedState.history.length,
+          currentIndex: updatedState.currentIndex,
+          canUndo: updatedState.canUndo
+        });
+      }, 50);
+    }, 100); // Small delay to ensure droppedModel is updated
   };
 
   return (

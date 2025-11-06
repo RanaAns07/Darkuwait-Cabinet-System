@@ -14,12 +14,14 @@ import { useTopBarStore } from "../store/topBarSlice";
 import { useIndexStore } from "../store/indexSlice";
 import { useModelStore } from "../store/modelSlice";
 import { getToken, getUserData } from "../helpers/jwtHelper";
-import { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { getBaseModelPrice, getPrice, delPrice } from "../api/priceApi";
 import { getPaymentDetail } from "../api/measurementApi";
 import { COUNTBYCATEGORY } from "../config/cabinetConfig";
 import { letters } from "../config/letters";
 import { ToastContainer, toast } from 'react-toastify';
+
+import type { FC, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { setStorageItem, removeStorageItem } from '../utils/storageUtils';
 import MaterialInfoModal from './MaterialInfoModal';
@@ -31,9 +33,29 @@ import { useScreenshotStore } from "../store/screenshotStore";
 import { useAutoSave } from '../hooks/useAutoSave';
 import { useInitialLoad } from '../hooks/useInitialLoad';
 import { useDraftStore } from '../store/draftStore';
+import { useHistoryStore } from '../store/historyStore';
 
-export function Configurator() {
+import { 
+  ConfiguratorStoreState,
+  ModelStoreState,
+  IndexStoreState,
+  BottomBarStoreState,
+  TopBarStoreState,
+  OrderStoreState,
+  MaterialPrices,
+  PriceDifferences
+} from '../types/store.types';
+
+export const Configurator: FC = () => {
   const navigate = useNavigate();
+  const { canUndo, canRedo, undo, redo, pushToHistory, debouncedPushToHistory } = useHistoryStore(state => ({
+    canUndo: state.canUndo,
+    canRedo: state.canRedo,
+    undo: state.undo,
+    redo: state.redo,
+    pushToHistory: state.pushToHistory,
+    debouncedPushToHistory: state.debouncedPushToHistory
+  }));
   const setIsClickedApplyAll = useConfiguratorStore((select: any) => select.setIsClickedApplyAll);
   const width = useConfiguratorStore((select: any) => select.width);
   const setWidth = useConfiguratorStore((select: any) => select.setWidth);
@@ -92,7 +114,119 @@ export function Configurator() {
   const [animatedPrice, setAnimatedPrice] = useState(0);
   const { isAutoSaving } = useAutoSave(computedPrice);
   const { t, isRTL } = useTranslation();
+  
+  // Set up price update callback for history store
+  useEffect(() => {
+    (window as any).__COMPUTED_PRICE__ = computedPrice;
+    (window as any).__PRICE_UPDATE_CALLBACK__ = (price: any) => {
+      if (price && Object.keys(price).length > 0) {
+        console.log('💰 Restoring price from history snapshot:', price);
+        setComputedPrice(price);
+      } else {
+        // If price not in snapshot, recalculate it
+        console.log('💰 Price not in snapshot, recalculating...');
+        resetAndRecalculatePrice();
+      }
+    };
+    return () => {
+      delete (window as any).__COMPUTED_PRICE__;
+      delete (window as any).__PRICE_UPDATE_CALLBACK__;
+    };
+  }, [computedPrice]);
+
+  // Add keyboard shortcut handling
+  const handleKeyPress = useCallback((e: globalThis.KeyboardEvent) => {
+    console.log('Key pressed:', e.key, 'Ctrl/Cmd:', e.ctrlKey || e.metaKey);
+    
+    // Check if the user is pressing Ctrl (Windows) or Command (Mac)
+    const ctrlOrCmd = e.ctrlKey || e.metaKey;
+    
+    if (ctrlOrCmd && e.key.toLowerCase() === 'z') {
+      console.log('Undo/Redo shortcut detected');
+      e.preventDefault();
+      e.stopPropagation();
+      
+      // Read canUndo/canRedo directly from store to get latest value
+      const historyState = useHistoryStore.getState();
+      const currentCanUndo = historyState.canUndo;
+      const currentCanRedo = historyState.canRedo;
+      
+      if (e.shiftKey) {
+        // Ctrl/Cmd + Shift + Z = Redo
+        console.log('Attempting Redo, canRedo:', currentCanRedo, 'history length:', historyState.history.length, 'currentIndex:', historyState.currentIndex);
+        if (currentCanRedo) {
+          historyState.redo();
+          toast.info('Redo successful');
+        }
+      } else {
+        // Ctrl/Cmd + Z = Undo
+        console.log('Attempting Undo, canUndo:', currentCanUndo, 'history length:', historyState.history.length, 'currentIndex:', historyState.currentIndex);
+        if (currentCanUndo) {
+          historyState.undo();
+          toast.info('Undo successful');
+        }
+      }
+    } else if (ctrlOrCmd && e.key.toLowerCase() === 'y') {
+      // Ctrl/Cmd + Y = Redo (alternative)
+      const historyState = useHistoryStore.getState();
+      const currentCanRedo = historyState.canRedo;
+      console.log('Attempting Redo (Y), canRedo:', currentCanRedo, 'history length:', historyState.history.length, 'currentIndex:', historyState.currentIndex);
+      e.preventDefault();
+      e.stopPropagation();
+      if (currentCanRedo) {
+        historyState.redo();
+        toast.info('Redo successful');
+      }
+    }
+  }, []);
+
+  // Set up keyboard listeners
+  useEffect(() => {
+    document.addEventListener('keydown', handleKeyPress, true);
+    return () => document.removeEventListener('keydown', handleKeyPress, true);
+  }, [handleKeyPress]);
   const { isLoading } = useInitialLoad(setComputedPrice);
+  
+  // Create initial history snapshot when component mounts and has data
+  useEffect(() => {
+    if (droppedModel.length > 0 && placedModels.length > 0 && !isLoading) {
+      // Wait a bit for everything to initialize
+      const timer = setTimeout(() => {
+        const historyState = useHistoryStore.getState();
+        
+        // Only create initial snapshot if history is empty
+        if (historyState.history.length === 0) {
+          const indexState = useIndexStore.getState();
+          const modelState = useModelStore.getState();
+          const configState = useConfiguratorStore.getState();
+          
+          const globalPositions = (window as any).GLOBAL_OBJECT_POSITIONS || {};
+          const cabinetPositions = Object.entries(globalPositions).map(([uuid, pos]: [string, any]) => ({
+            uuid,
+            position: [pos.x, pos.y, pos.z] as [number, number, number]
+          }));
+          
+          const initialState = {
+            placedModels: JSON.parse(JSON.stringify(indexState.placedModels || [])),
+            droppedModel: JSON.parse(JSON.stringify(modelState.droppedModel || [])),
+            width: configState.width,
+            height: configState.height,
+            depth: configState.depth,
+            roomSize: JSON.parse(JSON.stringify(configState.roomSize)),
+            computedPrice: JSON.parse(JSON.stringify(computedPrice)),
+            cabinetPositions: JSON.parse(JSON.stringify(cabinetPositions)),
+            timestamp: Date.now()
+          };
+          
+          console.log('📸 Creating initial history snapshot:', initialState);
+          pushToHistory(initialState);
+        }
+      }, 1500);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [droppedModel.length, placedModels.length, isLoading, pushToHistory, computedPrice]);
+  
   const [materialPrices, setMaterialPrices] = useState<{ [key: string]: number }>({});
   const [showCategoryButtons, setShowCategoryButtons] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -1066,8 +1200,37 @@ export function Configurator() {
       return item;
     });
 
-    setPlacedModels([...updatedModels]);
-
+    const newModels = [...updatedModels];
+    setPlacedModels(newModels);
+    
+    // Push to history IMMEDIATELY when material is applied (before price recalculation)
+    // This ensures undo is available right away
+    const indexState = useIndexStore.getState();
+    const modelState = useModelStore.getState();
+    const configState = useConfiguratorStore.getState();
+    
+    // Get current cabinet positions
+    const globalPositions = (window as any).GLOBAL_OBJECT_POSITIONS || {};
+    const cabinetPositions = Object.entries(globalPositions).map(([uuid, pos]: [string, any]) => ({
+      uuid,
+      position: [pos.x, pos.y, pos.z] as [number, number, number]
+    }));
+    
+    const stateSnapshot = {
+      placedModels: JSON.parse(JSON.stringify(newModels)), // Use the updated models with new material
+      droppedModel: JSON.parse(JSON.stringify(modelState.droppedModel || [])),
+      width: configState.width,
+      height: configState.height,
+      depth: configState.depth,
+      roomSize: JSON.parse(JSON.stringify(configState.roomSize)),
+      computedPrice: JSON.parse(JSON.stringify(computedPrice)), // Use current price, will update after recalculation
+      cabinetPositions: JSON.parse(JSON.stringify(cabinetPositions)),
+      timestamp: Date.now()
+    };
+    
+    console.log('📸 Pushing material change to history immediately:', stateSnapshot);
+    pushToHistory(stateSnapshot);
+    
     // First, update price using the standard mechanism if material type changed
     if (oldMaterialType !== materialType) {
       console.log(`💰 Material type changed, updating price: ${oldMaterialType} → ${materialType}`);
@@ -1079,9 +1242,36 @@ export function Configurator() {
     // Always perform a full price recalculation after applying any material
     // This ensures price accuracy regardless of material changes
     console.log('🔄 Recalculating full price after material application');
-    setTimeout(() => {
-      resetAndRecalculatePrice();
-    }, 300); // Short delay to allow UI update first
+    
+    // Update the price in the latest history snapshot after recalculation
+    setTimeout(async () => {
+      await resetAndRecalculatePrice();
+      // Get the latest computedPrice after recalculation
+      const currentPrice = (window as any).__COMPUTED_PRICE__ || computedPrice;
+      
+      // Update the last history entry with the new price
+      const historyState = useHistoryStore.getState();
+      if (historyState.history.length > 0 && historyState.currentIndex >= 0) {
+        const lastSnapshot = historyState.history[historyState.currentIndex];
+        if (lastSnapshot) {
+          // Update the price in the last snapshot
+          const updatedSnapshot = {
+            ...lastSnapshot,
+            computedPrice: JSON.parse(JSON.stringify(currentPrice))
+          };
+          
+          // Replace the last entry in history
+          const updatedHistory = [...historyState.history];
+          updatedHistory[historyState.currentIndex] = updatedSnapshot;
+          
+          useHistoryStore.setState({
+            history: updatedHistory
+          });
+          
+          console.log('💰 Updated price in history snapshot:', currentPrice);
+        }
+      }
+    }, 600); // Delay to allow price recalculation
 
     // Step Progress aktualisieren
     setStepProgress((prev) => ({ ...prev, [price.component as keyof typeof prev]: true }));
@@ -1158,6 +1348,7 @@ export function Configurator() {
     });
 
     setPlacedModels(updatedModels);
+    pushToHistory();
 
     // Preise für alle aktualisierten Komponenten aktualisieren
     for (let i = 0; i < droppedModel.length; i++) {
@@ -1728,7 +1919,9 @@ export function Configurator() {
                   value={width * 100}
                   className="range-slider"
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setWidth(Number(e.target.value) / 100);
+                    const newWidth = Number(e.target.value) / 100;
+                    setWidth(newWidth);
+                    debouncedPushToHistory();
                   }}
                 />
               </div>
@@ -1748,7 +1941,9 @@ export function Configurator() {
                   value={height}
                   className="range-slider"
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setHeight(Number(e.target.value));
+                    const newHeight = Number(e.target.value);
+                    setHeight(newHeight);
+                    debouncedPushToHistory();
                   }}
                 />
               </div>
@@ -1766,7 +1961,9 @@ export function Configurator() {
                   value={depth}
                   className="range-slider"
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setDepth(Number(e.target.value));
+                    const newDepth = Number(e.target.value);
+                    setDepth(newDepth);
+                    pushToHistory();
                   }}
                 />
               </div>
@@ -2081,6 +2278,7 @@ export function Configurator() {
                   value={roomSize.width}
                   onChange={(e: any) => {
                     setRoomSize({ ...roomSize, width: e.target.value });
+                    debouncedPushToHistory();
                   }}
                 />
               </div>
@@ -2118,6 +2316,7 @@ export function Configurator() {
                   value={roomSize.height}
                   onChange={(e: any) => {
                     setRoomSize({ ...roomSize, height: e.target.value });
+                    debouncedPushToHistory();
                   }}
                 />
               </div>
@@ -2154,6 +2353,7 @@ export function Configurator() {
                   value={roomSize.length}
                   onChange={(e) => {
                     setRoomSize({ ...roomSize, length: e.target.value });
+                    debouncedPushToHistory();
                   }}
                 />
               </div>

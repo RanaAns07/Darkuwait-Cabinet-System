@@ -4,6 +4,7 @@ import { useDraftStore } from '../store/draftStore';
 import { useConfiguratorStore } from '../store/configuratorSlice';
 import { useModelStore } from '../store/modelSlice';
 import { useIndexStore } from '../store/indexSlice';
+import { useHistoryStore } from '../store/historyStore';
 import { getUserData } from '../helpers/jwtHelper';
 
 // Debounce delay in milliseconds
@@ -15,6 +16,7 @@ export const useAutoSave = (computedPrice: any) => {
 
   // Draft Store
   const { saveDraft, isAutoSaving } = useDraftStore();
+  const { debouncedPushToHistory } = useHistoryStore();
 
   // Configuration Store
   const width = useConfiguratorStore((state: any) => state.width);
@@ -144,7 +146,7 @@ export const useAutoSave = (computedPrice: any) => {
     }, SAVE_DELAY);
   }, [userId, createOrderData, saveDraft, droppedModel?.length, computedPrice?.Total]);
 
-  // Watch for changes and trigger auto-save
+  // Watch for changes and trigger auto-save and history update
   useEffect(() => {
     // Only auto-save if we have meaningful data
     const hasData = droppedModel?.length > 0 ||
@@ -154,6 +156,8 @@ export const useAutoSave = (computedPrice: any) => {
 
     if (hasData && !isAutoSaving && userId) {
       debouncedSave();
+      // Use the debounced version for auto-saving history
+      debouncedPushToHistory();
     }
 
     // Cleanup timeout on unmount

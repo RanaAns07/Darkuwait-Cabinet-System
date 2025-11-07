@@ -134,7 +134,7 @@ export const Configurator: FC = () => {
     };
   }, [computedPrice]);
 
-  // Add keyboard shortcut handling
+  // Add keyboard shortcut handlin
   const handleKeyPress = useCallback((e: globalThis.KeyboardEvent) => {
     console.log('Key pressed:', e.key, 'Ctrl/Cmd:', e.ctrlKey || e.metaKey);
     

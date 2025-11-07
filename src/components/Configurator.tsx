@@ -1348,7 +1348,35 @@ export const Configurator: FC = () => {
     });
 
     setPlacedModels(updatedModels);
-    pushToHistory();
+    
+    // Push to history with updated models
+    setTimeout(() => {
+      const indexState = useIndexStore.getState();
+      const modelState = useModelStore.getState();
+      const configState = useConfiguratorStore.getState();
+      const currentPrice = (window as any).__COMPUTED_PRICE__ || computedPrice;
+
+      // Get current cabinet positions
+      const globalPositions = (window as any).GLOBAL_OBJECT_POSITIONS || {};
+      const cabinetPositions = Object.entries(globalPositions).map(([uuid, pos]: [string, any]) => ({
+        uuid,
+        position: [pos.x, pos.y, pos.z] as [number, number, number]
+      }));
+
+      const stateSnapshot = {
+        placedModels: JSON.parse(JSON.stringify(indexState.placedModels || [])),
+        droppedModel: JSON.parse(JSON.stringify(modelState.droppedModel || [])),
+        width: configState.width,
+        height: configState.height,
+        depth: configState.depth,
+        roomSize: JSON.parse(JSON.stringify(configState.roomSize)),
+        computedPrice: JSON.parse(JSON.stringify(currentPrice)),
+        cabinetPositions: JSON.parse(JSON.stringify(cabinetPositions)),
+        timestamp: Date.now()
+      };
+
+      pushToHistory(stateSnapshot);
+    }, 100);
 
     // Preise für alle aktualisierten Komponenten aktualisieren
     for (let i = 0; i < droppedModel.length; i++) {
@@ -1963,7 +1991,7 @@ export const Configurator: FC = () => {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                     const newDepth = Number(e.target.value);
                     setDepth(newDepth);
-                    pushToHistory();
+                    debouncedPushToHistory();
                   }}
                 />
               </div>

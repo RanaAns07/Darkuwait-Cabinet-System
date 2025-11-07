@@ -132,7 +132,7 @@ export const Configurator: FC = () => {
     };
   }, [computedPrice]);
 
-  // Add keyboard shortcut handling
+  // Add keyboard shortcut handlin
   const handleKeyPress = useCallback((e: globalThis.KeyboardEvent) => {
     // Check if the user is pressing Ctrl (Windows) or Command (Mac)
     const ctrlOrCmd = e.ctrlKey || e.metaKey;
@@ -1312,6 +1312,7 @@ export const Configurator: FC = () => {
 
     setPlacedModels(updatedModels);
     
+<<<<<<< HEAD
     // Create state snapshot for history
     const indexState = useIndexStore.getState();
     const modelState = useModelStore.getState();
@@ -1335,6 +1336,36 @@ export const Configurator: FC = () => {
     };
     
     pushToHistory(stateSnapshot);
+=======
+    // Push to history with updated models
+    setTimeout(() => {
+      const indexState = useIndexStore.getState();
+      const modelState = useModelStore.getState();
+      const configState = useConfiguratorStore.getState();
+      const currentPrice = (window as any).__COMPUTED_PRICE__ || computedPrice;
+
+      // Get current cabinet positions
+      const globalPositions = (window as any).GLOBAL_OBJECT_POSITIONS || {};
+      const cabinetPositions = Object.entries(globalPositions).map(([uuid, pos]: [string, any]) => ({
+        uuid,
+        position: [pos.x, pos.y, pos.z] as [number, number, number]
+      }));
+
+      const stateSnapshot = {
+        placedModels: JSON.parse(JSON.stringify(indexState.placedModels || [])),
+        droppedModel: JSON.parse(JSON.stringify(modelState.droppedModel || [])),
+        width: configState.width,
+        height: configState.height,
+        depth: configState.depth,
+        roomSize: JSON.parse(JSON.stringify(configState.roomSize)),
+        computedPrice: JSON.parse(JSON.stringify(currentPrice)),
+        cabinetPositions: JSON.parse(JSON.stringify(cabinetPositions)),
+        timestamp: Date.now()
+      };
+
+      pushToHistory(stateSnapshot);
+    }, 100);
+>>>>>>> 6f52c55548e1d219527139d9e84aa87af3289ead
 
     // Preise für alle aktualisierten Komponenten aktualisieren
     for (let i = 0; i < droppedModel.length; i++) {
@@ -1940,6 +1971,7 @@ export const Configurator: FC = () => {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                     const newDepth = Number(e.target.value);
                     setDepth(newDepth);
+<<<<<<< HEAD
                     
                     // Create state snapshot for history
                     const indexState = useIndexStore.getState();
@@ -1964,6 +1996,9 @@ export const Configurator: FC = () => {
                     };
                     
                     pushToHistory(stateSnapshot);
+=======
+                    debouncedPushToHistory();
+>>>>>>> 6f52c55548e1d219527139d9e84aa87af3289ead
                   }}
                 />
               </div>

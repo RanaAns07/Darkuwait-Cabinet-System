@@ -1312,31 +1312,6 @@ export const Configurator: FC = () => {
 
     setPlacedModels(updatedModels);
     
-<<<<<<< HEAD
-    // Create state snapshot for history
-    const indexState = useIndexStore.getState();
-    const modelState = useModelStore.getState();
-    const configState = useConfiguratorStore.getState();
-    const globalPositions = (window as any).GLOBAL_OBJECT_POSITIONS || {};
-    const cabinetPositions = Object.entries(globalPositions).map(([uuid, pos]: [string, any]) => ({
-      uuid,
-      position: [pos.x, pos.y, pos.z] as [number, number, number]
-    }));
-    
-    const stateSnapshot = {
-      placedModels: JSON.parse(JSON.stringify(indexState.placedModels || [])),
-      droppedModel: JSON.parse(JSON.stringify(modelState.droppedModel || [])),
-      width: configState.width,
-      height: configState.height,
-      depth: configState.depth,
-      roomSize: JSON.parse(JSON.stringify(configState.roomSize)),
-      computedPrice: JSON.parse(JSON.stringify(computedPrice)),
-      cabinetPositions: JSON.parse(JSON.stringify(cabinetPositions)),
-      timestamp: Date.now()
-    };
-    
-    pushToHistory(stateSnapshot);
-=======
     // Push to history with updated models
     setTimeout(() => {
       const indexState = useIndexStore.getState();
@@ -1365,7 +1340,6 @@ export const Configurator: FC = () => {
 
       pushToHistory(stateSnapshot);
     }, 100);
->>>>>>> 6f52c55548e1d219527139d9e84aa87af3289ead
 
     // Preise für alle aktualisierten Komponenten aktualisieren
     for (let i = 0; i < droppedModel.length; i++) {
@@ -1971,34 +1945,7 @@ export const Configurator: FC = () => {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                     const newDepth = Number(e.target.value);
                     setDepth(newDepth);
-<<<<<<< HEAD
-                    
-                    // Create state snapshot for history
-                    const indexState = useIndexStore.getState();
-                    const modelState = useModelStore.getState();
-                    const configState = useConfiguratorStore.getState();
-                    const globalPositions = (window as any).GLOBAL_OBJECT_POSITIONS || {};
-                    const cabinetPositions = Object.entries(globalPositions).map(([uuid, pos]: [string, any]) => ({
-                      uuid,
-                      position: [pos.x, pos.y, pos.z] as [number, number, number]
-                    }));
-                    
-                    const stateSnapshot = {
-                      placedModels: JSON.parse(JSON.stringify(indexState.placedModels || [])),
-                      droppedModel: JSON.parse(JSON.stringify(modelState.droppedModel || [])),
-                      width: configState.width,
-                      height: configState.height,
-                      depth: newDepth,
-                      roomSize: JSON.parse(JSON.stringify(configState.roomSize)),
-                      computedPrice: JSON.parse(JSON.stringify(computedPrice)),
-                      cabinetPositions: JSON.parse(JSON.stringify(cabinetPositions)),
-                      timestamp: Date.now()
-                    };
-                    
-                    pushToHistory(stateSnapshot);
-=======
                     debouncedPushToHistory();
->>>>>>> 6f52c55548e1d219527139d9e84aa87af3289ead
                   }}
                 />
               </div>

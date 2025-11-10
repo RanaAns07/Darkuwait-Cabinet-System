@@ -3,6 +3,7 @@ import Login from "./Login";
 import axios, { AxiosError } from "axios";
 import { useTranslation } from "../hooks/useTranslation";
 import ConfirmPhoneModal from "./ConfirmPhoneModal";
+import { GET_USERS } from "../apiURL/endpoints";
 
 interface AuthModalProps {
   onRedirect: () => void;
@@ -56,7 +57,7 @@ const Signup = ({ onLoginClick }: { onLoginClick: () => void }) => {
     
     try {
       const response = await axios.post(
-        "https://darkw.ai/api/users",
+        GET_USERS,
         payload,
         { headers: { "Content-Type": "application/json" } }
       );

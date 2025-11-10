@@ -6,6 +6,7 @@ import { getStorageItem } from '../utils/storageUtils';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useFullOrderData } from '../store/orderStore';
 import { useDraftStore } from '../store/draftStore';
+import { GET_DISCOUNT_CODE, CREATE_ORDER, CREATE_INVOICE_CHARGE } from '../apiURL/endpoints';
 
 // Components
 import DesignPreview from './ordersummary/DesignPreview';
@@ -401,7 +402,7 @@ function Terms() {
     if (name) {
       setIsLoading(true);
       axios
-        .get(`https://darkw.ai/api/discount-code/by-name/${name}`)
+        .get(GET_DISCOUNT_CODE(name))
         .then((res) => {
           setDiscountCode(res.data);
           setIsLoading(false);
@@ -577,13 +578,13 @@ function Terms() {
 
       // Create order then charge
       const invoiceResult = await axios.post(
-        `https://darkw.ai/api/orders`,
+        CREATE_ORDER,
         formData
       );
 
       if (invoiceResult.status === 201) {
         const chargeResponse = await axios.post(
-          `https://darkw.ai/api/invoices/create-charge`,
+          CREATE_INVOICE_CHARGE,
           chargePayload
         );
 

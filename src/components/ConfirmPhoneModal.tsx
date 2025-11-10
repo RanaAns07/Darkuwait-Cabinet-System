@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import axios, { AxiosError } from "axios";
+import { CONFIRM_PHONE } from "../apiURL/endpoints";
 
 interface ConfirmPhoneModalProps {
   phone: string;
@@ -25,7 +26,7 @@ const ConfirmPhoneModal: React.FC<ConfirmPhoneModalProps> = ({ phone, onClose })
       setError("");
 
       const response = await axios.post(
-        "https://darkw.ai/api/users/confirmPhone",
+        CONFIRM_PHONE,
         { phone, code },
         { headers: { "Content-Type": "application/json" } }
       );

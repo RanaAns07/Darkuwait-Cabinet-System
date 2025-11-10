@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useTranslation } from '../hooks/useTranslation';
 import { isRTL } from '../utils/languageUtils';
 import { getUserData } from "../helpers/jwtHelper";
+import { GET_USER } from "../apiURL/endpoints";
 
 interface AccountPanelProps {
   user: any;
@@ -24,7 +25,7 @@ const AccountPanel: React.FC<AccountPanelProps> = ({ user, onClose, onLogout }) 
       }
 
       // API-Call zum Löschen
-      const response = await fetch(`https://darkw.ai/api/users/${user.userId}`, {
+      const response = await fetch(GET_USER(user.userId), {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,

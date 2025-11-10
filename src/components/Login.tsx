@@ -3,6 +3,7 @@ import axios, { AxiosError } from "axios";
 import { jwtDecode } from "jwt-decode";
 import { useTranslation } from "../hooks/useTranslation";
 import { CapacitorCookies } from "@capacitor/core";
+import { AUTH_LOGIN } from "../apiURL/endpoints";
 
 interface LoginProps {
   onSignupClick?: () => void;
@@ -53,7 +54,7 @@ const Login: React.FC<LoginProps> = ({ onSignupClick, onLoginSuccess }) => {
       };
 
       const response = await axios.post(
-        "https://darkw.ai/api/auth/login",
+        AUTH_LOGIN,
         loginData,
         { headers: { "Content-Type": "application/json" } }
       );

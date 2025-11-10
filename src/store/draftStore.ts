@@ -1,5 +1,6 @@
 // store/draftStore.ts
 import { create } from 'zustand';
+import { GET_DESIGN, CREATE_DESIGN, GET_LATEST_DESIGN, GET_USER_DESIGNS } from '../apiURL/endpoints';
 
 // Cache for design data to prevent repetitive API calls
 const designCache = new Map<string, {
@@ -80,8 +81,8 @@ export const useDraftStore = create<DraftState>((set, get) => ({
     set({ isAutoSaving: true, saveError: null });
     try {
       const url = currentDesignId
-        ? `https://darkw.ai/api/design/${currentDesignId}` // Update existing
-        : `https://darkw.ai/api/design`; // Create new
+        ? GET_DESIGN(currentDesignId) // Update existing
+        : CREATE_DESIGN; // Create new
 
       // Use a very simplified request key based on operation + ID
       // This ensures better deduplication even with changing data
@@ -187,7 +188,7 @@ export const useDraftStore = create<DraftState>((set, get) => ({
         }
       }
 
-      const url = `https://darkw.ai/api/design/latest/${userId}`;
+      const url = GET_LATEST_DESIGN(userId);
       
       // Check if we already have this request in flight
       if (pendingRequests.has(url)) {
@@ -274,8 +275,8 @@ export const useDraftStore = create<DraftState>((set, get) => ({
     try {
       // Falls wir eine currentDesignId haben, diese verwenden, sonst über userId löschen
       const url = currentDesignId 
-        ? `https://darkw.ai/api/design/${currentDesignId}`
-        : `https://darkw.ai/api/design/user/${userId}`;
+        ? GET_DESIGN(currentDesignId)
+        : GET_USER_DESIGNS(userId);
 
       // Check if we already have this request in flight
       const requestKey = `DELETE-${url}`;

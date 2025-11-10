@@ -6,6 +6,7 @@ import { getStorageItem, setStorageItem } from '../utils/storageUtils';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useFullOrderData, useOrderStore } from '../store/orderStore';
 import { useDraftStore } from '../store/draftStore';
+import { CREATE_ORDER, GET_ORDER, GET_DISCOUNT_CODE, CREATE_INVOICE_CHARGE } from '../apiURL/endpoints';
 
 // Components
 import DesignPreview from './ordersummary/DesignPreview';
@@ -363,7 +364,7 @@ function Terms() {
 
             // Create order
             const invoiceResult = await axios.post(
-              `https://darkw.ai/api/orders`,
+              CREATE_ORDER,
               formData
             );
 
@@ -405,7 +406,7 @@ function Terms() {
                 if (orderId && orderId !== measurementId) {
                   try {
                     await new Promise(resolve => setTimeout(resolve, 500));
-                    const orderDetailResponse = await axios.get(`https://darkw.ai/api/orders/${orderId}`);
+                    const orderDetailResponse = await axios.get(GET_ORDER(orderId));
                     const orderDetail = orderDetailResponse.data;
                     
                     // Check invoiceNumber field directly
@@ -637,7 +638,7 @@ function Terms() {
     if (name) {
       setIsLoading(true);
       axios
-        .get(`https://darkw.ai/api/discount-code/by-name/${name}`)
+        .get(GET_DISCOUNT_CODE(name))
         .then((res) => {
           setDiscountCode(res.data);
           setIsLoading(false);
@@ -832,7 +833,7 @@ function Terms() {
 
       // ✅ Create charge with existing invoice number
       const chargeResponse = await axios.post(
-        `https://darkw.ai/api/invoices/create-charge`,
+        CREATE_INVOICE_CHARGE,
         chargePayload
       );
 

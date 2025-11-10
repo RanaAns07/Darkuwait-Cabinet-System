@@ -34,6 +34,7 @@ import { useAutoSave } from '../hooks/useAutoSave';
 import { useInitialLoad } from '../hooks/useInitialLoad';
 import { useDraftStore } from '../store/draftStore';
 import { useHistoryStore } from '../store/historyStore';
+import { GET_USER, GET_MEASUREMENTS } from '../apiURL/endpoints';
 
 import { 
   ConfiguratorStoreState,
@@ -724,7 +725,7 @@ export const Configurator: FC = () => {
     let userPhone = 'Not available';
     if (userId) {
       try {
-        const userResponse = await axios.get(`https://darkw.ai/api/users/${userId}`);
+        const userResponse = await axios.get(GET_USER(userId));
         userPhone = userResponse.data.phone || 'Not available';
       } catch (error) {
         console.error('Error fetching user details:', error);
@@ -816,7 +817,7 @@ export const Configurator: FC = () => {
       customerId: userId
     };
 
-    const response = await fetch('https://darkw.ai/api/measurements', {
+    const response = await fetch(GET_MEASUREMENTS, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${jwtToken}`,

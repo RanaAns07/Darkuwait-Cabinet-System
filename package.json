@@ -25,6 +25,7 @@
     "@react-three/xr": "^6.6.17",
     "@reactour/tour": "^3.7.0",
     "@reduxjs/toolkit": "^2.8.2",
+    "@types/lodash": "^4.17.20",
     "@types/three": "^0.150.2",
     "@use-gesture/react": "^10.3.1",
     "aws-sdk": "^2.1692.0",
@@ -39,6 +40,7 @@
     "jspdf-autotable": "^5.0.2",
     "jwt-decode": "^4.0.0",
     "latest": "^0.2.0",
+    "lodash": "^4.17.21",
     "lucide-react": "^0.511.0",
     "next": "^15.3.2",
     "react": "^18.2.0",
@@ -61,9 +63,9 @@
     "zustand": "^4.5.5"
   },
   "devDependencies": {
-    "@types/node": "^22.10.5",
-    "@types/react": "^18.0.28",
-    "@types/react-dom": "^18.0.11",
+    "@types/node": "^22.19.0",
+    "@types/react": "^18.3.26",
+    "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^3.1.0",
     "ts-loader": "^9.5.1",
     "typescript": "^4.9.5",

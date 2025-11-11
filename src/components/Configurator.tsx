@@ -14,12 +14,14 @@ import { useTopBarStore } from "../store/topBarSlice";
 import { useIndexStore } from "../store/indexSlice";
 import { useModelStore } from "../store/modelSlice";
 import { getToken, getUserData } from "../helpers/jwtHelper";
-import { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { getBaseModelPrice, getPrice, delPrice } from "../api/priceApi";
 import { getPaymentDetail } from "../api/measurementApi";
 import { COUNTBYCATEGORY } from "../config/cabinetConfig";
 import { letters } from "../config/letters";
 import { ToastContainer, toast } from 'react-toastify';
+
+import type { FC, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { setStorageItem, removeStorageItem } from '../utils/storageUtils';
 import MaterialInfoModal from './MaterialInfoModal';
@@ -31,10 +33,30 @@ import { useScreenshotStore } from "../store/screenshotStore";
 import { useAutoSave } from '../hooks/useAutoSave';
 import { useInitialLoad } from '../hooks/useInitialLoad';
 import { useDraftStore } from '../store/draftStore';
+import { useHistoryStore } from '../store/historyStore';
 import { GET_USER, GET_MEASUREMENTS } from '../apiURL/endpoints';
 
-export function Configurator() {
+import { 
+  ConfiguratorStoreState,
+  ModelStoreState,
+  IndexStoreState,
+  BottomBarStoreState,
+  TopBarStoreState,
+  OrderStoreState,
+  MaterialPrices,
+  PriceDifferences
+} from '../types/store.types';
+
+export const Configurator: FC = () => {
   const navigate = useNavigate();
+  const { canUndo, canRedo, undo, redo, pushToHistory, debouncedPushToHistory } = useHistoryStore(state => ({
+    canUndo: state.canUndo,
+    canRedo: state.canRedo,
+    undo: state.undo,
+    redo: state.redo,
+    pushToHistory: state.pushToHistory,
+    debouncedPushToHistory: state.debouncedPushToHistory
+  }));
   const setIsClickedApplyAll = useConfiguratorStore((select: any) => select.setIsClickedApplyAll);
   const width = useConfiguratorStore((select: any) => select.width);
   const setWidth = useConfiguratorStore((select: any) => select.setWidth);
@@ -93,7 +115,110 @@ export function Configurator() {
   const [animatedPrice, setAnimatedPrice] = useState(0);
   const { isAutoSaving } = useAutoSave(computedPrice);
   const { t, isRTL } = useTranslation();
+  
+  // Set up price update callback for history store
+  useEffect(() => {
+    (window as any).__COMPUTED_PRICE__ = computedPrice;
+    (window as any).__PRICE_UPDATE_CALLBACK__ = (price: any) => {
+      if (price && Object.keys(price).length > 0) {
+        setComputedPrice(price);
+      } else {
+        // If price not in snapshot, recalculate it
+        resetAndRecalculatePrice();
+      }
+    };
+    return () => {
+      delete (window as any).__COMPUTED_PRICE__;
+      delete (window as any).__PRICE_UPDATE_CALLBACK__;
+    };
+  }, [computedPrice]);
+
+  // Add keyboard shortcut handlin
+  const handleKeyPress = useCallback((e: globalThis.KeyboardEvent) => {
+    // Check if the user is pressing Ctrl (Windows) or Command (Mac)
+    const ctrlOrCmd = e.ctrlKey || e.metaKey;
+    
+    if (ctrlOrCmd && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      // Read canUndo/canRedo directly from store to get latest value
+      const historyState = useHistoryStore.getState();
+      const currentCanUndo = historyState.canUndo;
+      const currentCanRedo = historyState.canRedo;
+      
+      if (e.shiftKey) {
+        // Ctrl/Cmd + Shift + Z = Redo
+        if (currentCanRedo) {
+          historyState.redo();
+          toast.info('Redo successful');
+        }
+      } else {
+        // Ctrl/Cmd + Z = Undo
+        if (currentCanUndo) {
+          historyState.undo();
+          toast.info('Undo successful');
+        }
+      }
+    } else if (ctrlOrCmd && e.key.toLowerCase() === 'y') {
+      // Ctrl/Cmd + Y = Redo (alternative)
+      const historyState = useHistoryStore.getState();
+      const currentCanRedo = historyState.canRedo;
+      e.preventDefault();
+      e.stopPropagation();
+      if (currentCanRedo) {
+        historyState.redo();
+        toast.info('Redo successful');
+      }
+    }
+  }, []);
+
+  // Set up keyboard listeners
+  useEffect(() => {
+    document.addEventListener('keydown', handleKeyPress, true);
+    return () => document.removeEventListener('keydown', handleKeyPress, true);
+  }, [handleKeyPress]);
   const { isLoading } = useInitialLoad(setComputedPrice);
+  
+  // Create initial history snapshot when component mounts and has data
+  useEffect(() => {
+    if (droppedModel.length > 0 && placedModels.length > 0 && !isLoading) {
+      // Wait a bit for everything to initialize
+      const timer = setTimeout(() => {
+        const historyState = useHistoryStore.getState();
+        
+        // Only create initial snapshot if history is empty
+        if (historyState.history.length === 0) {
+          const indexState = useIndexStore.getState();
+          const modelState = useModelStore.getState();
+          const configState = useConfiguratorStore.getState();
+          
+          const globalPositions = (window as any).GLOBAL_OBJECT_POSITIONS || {};
+          const cabinetPositions = Object.entries(globalPositions).map(([uuid, pos]: [string, any]) => ({
+            uuid,
+            position: [pos.x, pos.y, pos.z] as [number, number, number]
+          }));
+          
+          const initialState = {
+            placedModels: JSON.parse(JSON.stringify(indexState.placedModels || [])),
+            droppedModel: JSON.parse(JSON.stringify(modelState.droppedModel || [])),
+            width: configState.width,
+            height: configState.height,
+            depth: configState.depth,
+            roomSize: JSON.parse(JSON.stringify(configState.roomSize)),
+            computedPrice: JSON.parse(JSON.stringify(computedPrice)),
+            cabinetPositions: JSON.parse(JSON.stringify(cabinetPositions)),
+            timestamp: Date.now()
+          };
+          
+          pushToHistory(initialState);
+        }
+      }, 1500);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [droppedModel.length, placedModels.length, isLoading, pushToHistory, computedPrice]);
+  
   const [materialPrices, setMaterialPrices] = useState<{ [key: string]: number }>({});
   const [showCategoryButtons, setShowCategoryButtons] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -242,13 +367,9 @@ export function Configurator() {
       // ✅ SCHRITT 3: Differenz anwenden
       const priceDifference = newComponentPrice - oldComponentPrice;
 
-      console.log(`💰 Price calculation: ${oldComponentPrice}KD → ${newComponentPrice}KD (diff: ${priceDifference}KD)`);
-
       setComputedPrice((prev: any) => {
         const newTotal = (prev?.Total || 0) + priceDifference;
         const newComponentTotal = (prev?.[price.component] || 0) + priceDifference;
-
-        console.log(`💰 New totals: Total=${newTotal}KD, ${price.component}=${newComponentTotal}KD`);
 
         return {
           ...prev,
@@ -266,7 +387,6 @@ export function Configurator() {
 
   // Function to reset and recalculate the total price from scratch
   const resetAndRecalculatePrice = async () => {
-    console.log('🔄 Resetting and recalculating total price from scratch');
     setIsLoading(true);
 
     try {
@@ -300,7 +420,6 @@ export function Configurator() {
 
       // Set the recalculated price
       setComputedPrice(newPrices);
-      console.log('💰 Recalculated total price:', newPrices.Total);
     } catch (error) {
       console.error('Error in resetAndRecalculatePrice:', error);
     } finally {
@@ -322,8 +441,6 @@ export function Configurator() {
       });
     } else {
       // ✅ KOMPLETT NEUBERECHNUNG aller verbleibenden Cabinets
-      console.log(`🔄 Recalculating prices for ${droppedModel.length} remaining cabinets`);
-
       let newPrices: any = {
         Total: 0,
         Frame: 0,
@@ -335,8 +452,6 @@ export function Configurator() {
       // Jeden verbleibenden Cabinet durchrechnen
       for (const cabinet of droppedModel) {
         const cabinetPriceData = await calculateCabinetPrice(cabinet);
-
-        console.log(`📦 Cabinet ${cabinet.id}: ${cabinetPriceData.total}KD`, cabinetPriceData.components);
 
         // Zum Gesamtpreis addieren
         newPrices.Total += cabinetPriceData.total;
@@ -474,7 +589,6 @@ export function Configurator() {
 
   const handlePayBtn = async () => {
     const jwtToken = await getToken();
-    console.log("JWT Token:", jwtToken);
     if (!jwtToken) {
       const event = new CustomEvent('paymentAuthRequired');
       window.dispatchEvent(event);
@@ -718,9 +832,22 @@ export function Configurator() {
 
     const responsePayData = await response.json();
 
+    // ✅ Capture screenshots for order data
+    const captureFunction = useScreenshotStore.getState().captureScreenshots;
+    let screenshots = {};
+
+    if (captureFunction) {
+      screenshots = await captureFunction();
+    }
+
+    // ✅ Order creation is deferred to Terms page to avoid 500 errors
+    // The invoice number will be generated when Terms page loads
+    // For now, use measurement ID temporarily
+    const invoiceNumber = responsePayData._id;
+    
     const orderData = {
       orderInfo: {
-        orderId: responsePayData?._id || "pending",
+        orderId: invoiceNumber, // ✅ Use invoice number instead of measurement ID
         orderDate: dateTimeInfo.dateString,
         orderTime: dateTimeInfo.timeString + " " + dateTimeInfo.timezone,
         orderStatus: "Pending"
@@ -762,19 +889,10 @@ export function Configurator() {
       apiResponse: responsePayData
     };
 
-    const captureFunction = useScreenshotStore.getState().captureScreenshots;
-    let screenshots = {};
-
-    if (captureFunction) {
-      screenshots = await captureFunction();
-    } else {
-      console.warn('Screenshot function not available');
-    }
-
     const updatedOrderData = {
       ...orderData,
       designScreenshots: screenshots,
-      computedPrice: computedPrice  // ✅ Add computedPrice to orderData
+      computedPrice: computedPrice
     };
     setOrderData(updatedOrderData);
 
@@ -792,7 +910,6 @@ export function Configurator() {
           designScreenshots: {}
         };
 
-        console.log('Trying to save order data without screenshots');
         setStorageItem('fullOrderData', orderDataWithoutScreenshots, true);
 
         // Store a flag to indicate screenshots were omitted
@@ -815,7 +932,6 @@ export function Configurator() {
             computedPrice: updatedOrderData.computedPrice
           };
 
-          console.log('Trying to save minimal order data');
           setStorageItem('fullOrderData', minimalOrderData, true);
           setStorageItem('minimalDataOnly', true, true);
         } catch (finalError) {
@@ -867,7 +983,6 @@ export function Configurator() {
   const safelySelectComponent = (preferredComponent: string = "Frame") => {
     // Check if a model is selected first
     if (!seletedModel) {
-      console.log('No model selected, cannot handle component');
       return false;
     }
 
@@ -876,7 +991,6 @@ export function Configurator() {
 
     // If no cabinet item was found, can't proceed
     if (!cabinetItem || !cabinetItem.childObjInfo) {
-      console.log(`Cabinet item not found for model ID: ${seletedModel.id}`);
       return false;
     }
 
@@ -886,7 +1000,6 @@ export function Configurator() {
       // Check for components in the placed model that actually exist
       for (const comp of [preferredComponent, 'Frame', 'Shelf', 'Drawer', 'Door']) {
         if (modelInPlacedModels.components[comp]) {
-          console.log(`Found existing component ${comp} in placed model`);
           handleComponent(comp);
           return true;
         }
@@ -903,13 +1016,11 @@ export function Configurator() {
 
     // If preferred component exists, select it
     if (preferredCount > 0) {
-      console.log(`Using preferred component: ${preferredComponent}`);
       handleComponent(preferredComponent);
       return true;
     }
 
     // If preferred component doesn't exist, try alternatives
-    console.log(`No ${preferredComponent} component found, trying alternatives...`);
     const components = ['Frame', 'Shelf', 'Drawer', 'Door'].filter(c => c !== preferredComponent);
 
     for (const comp of components) {
@@ -921,13 +1032,11 @@ export function Configurator() {
       );
 
       if (count > 0) {
-        console.log(`Using ${comp} component as fallback`);
         handleComponent(comp);
         return true;
       }
     }
 
-    console.log('No usable components found in selected model');
 
     // If no component was found, don't set any component
     // Silently handle the case without showing error to the user
@@ -937,7 +1046,6 @@ export function Configurator() {
   const handleComponent = (component: string) => {
     // Check if a model is selected first
     if (!seletedModel) {
-      console.log('No model selected, cannot handle component');
       return;
     }
 
@@ -946,7 +1054,6 @@ export function Configurator() {
 
     // If no cabinet item was found, can't proceed
     if (!cabinetItem) {
-      console.log(`Cabinet item not found for model ID: ${seletedModel.id}`);
       return;
     }
 
@@ -955,7 +1062,6 @@ export function Configurator() {
 
     if (!count) {
       // Don't show error alert, just silently return
-      console.log(`No ${component} component found in selected model (ID: ${seletedModel.id})`);
       return;
     }
 
@@ -1035,11 +1141,8 @@ export function Configurator() {
 
     // Check if trying to apply the exact same texture
     if (currentTextureUrl === texture.textureSrc) {
-      console.log(`⚠️ Same texture already applied (${texture.name}), skipping update`);
       return;
     }
-
-    console.log(`🔄 Material change: ${oldMaterialType} → ${materialType} (Texture: ${texture.name})`);
 
     // Update UI
     setSelectedMaterial(texture.textureSrc);
@@ -1067,22 +1170,72 @@ export function Configurator() {
       return item;
     });
 
-    setPlacedModels([...updatedModels]);
-
+    const newModels = [...updatedModels];
+    setPlacedModels(newModels);
+    
+    // Push to history IMMEDIATELY when material is applied (before price recalculation)
+    // This ensures undo is available right away
+    const indexState = useIndexStore.getState();
+    const modelState = useModelStore.getState();
+    const configState = useConfiguratorStore.getState();
+    
+    // Get current cabinet positions
+    const globalPositions = (window as any).GLOBAL_OBJECT_POSITIONS || {};
+    const cabinetPositions = Object.entries(globalPositions).map(([uuid, pos]: [string, any]) => ({
+      uuid,
+      position: [pos.x, pos.y, pos.z] as [number, number, number]
+    }));
+    
+    const stateSnapshot = {
+      placedModels: JSON.parse(JSON.stringify(newModels)), // Use the updated models with new material
+      droppedModel: JSON.parse(JSON.stringify(modelState.droppedModel || [])),
+      width: configState.width,
+      height: configState.height,
+      depth: configState.depth,
+      roomSize: JSON.parse(JSON.stringify(configState.roomSize)),
+      computedPrice: JSON.parse(JSON.stringify(computedPrice)), // Use current price, will update after recalculation
+      cabinetPositions: JSON.parse(JSON.stringify(cabinetPositions)),
+      timestamp: Date.now()
+    };
+    
+    pushToHistory(stateSnapshot);
+    
     // First, update price using the standard mechanism if material type changed
     if (oldMaterialType !== materialType) {
-      console.log(`💰 Material type changed, updating price: ${oldMaterialType} → ${materialType}`);
       fetchPriceUpdate(oldMaterialType, materialType);
-    } else {
-      console.log(`ℹ️ Same material type (${materialType}), different texture - no price change needed`);
     }
 
     // Always perform a full price recalculation after applying any material
     // This ensures price accuracy regardless of material changes
-    console.log('🔄 Recalculating full price after material application');
-    setTimeout(() => {
-      resetAndRecalculatePrice();
-    }, 300); // Short delay to allow UI update first
+    
+    // Update the price in the latest history snapshot after recalculation
+    setTimeout(async () => {
+      await resetAndRecalculatePrice();
+      // Get the latest computedPrice after recalculation
+      const currentPrice = (window as any).__COMPUTED_PRICE__ || computedPrice;
+      
+      // Update the last history entry with the new price
+      const historyState = useHistoryStore.getState();
+      if (historyState.history.length > 0 && historyState.currentIndex >= 0) {
+        const lastSnapshot = historyState.history[historyState.currentIndex];
+        if (lastSnapshot) {
+          // Update the price in the last snapshot
+          const updatedSnapshot = {
+            ...lastSnapshot,
+            computedPrice: JSON.parse(JSON.stringify(currentPrice))
+          };
+          
+          // Replace the last entry in history
+          const updatedHistory = [...historyState.history];
+          updatedHistory[historyState.currentIndex] = updatedSnapshot;
+          
+          useHistoryStore.setState({
+            history: updatedHistory
+          });
+          
+        }
+      }
+    }, 600); // Delay to allow price recalculation
 
     // Step Progress aktualisieren
     setStepProgress((prev) => ({ ...prev, [price.component as keyof typeof prev]: true }));
@@ -1159,6 +1312,35 @@ export function Configurator() {
     });
 
     setPlacedModels(updatedModels);
+    
+    // Push to history with updated models
+    setTimeout(() => {
+      const indexState = useIndexStore.getState();
+      const modelState = useModelStore.getState();
+      const configState = useConfiguratorStore.getState();
+      const currentPrice = (window as any).__COMPUTED_PRICE__ || computedPrice;
+
+      // Get current cabinet positions
+      const globalPositions = (window as any).GLOBAL_OBJECT_POSITIONS || {};
+      const cabinetPositions = Object.entries(globalPositions).map(([uuid, pos]: [string, any]) => ({
+        uuid,
+        position: [pos.x, pos.y, pos.z] as [number, number, number]
+      }));
+
+      const stateSnapshot = {
+        placedModels: JSON.parse(JSON.stringify(indexState.placedModels || [])),
+        droppedModel: JSON.parse(JSON.stringify(modelState.droppedModel || [])),
+        width: configState.width,
+        height: configState.height,
+        depth: configState.depth,
+        roomSize: JSON.parse(JSON.stringify(configState.roomSize)),
+        computedPrice: JSON.parse(JSON.stringify(currentPrice)),
+        cabinetPositions: JSON.parse(JSON.stringify(cabinetPositions)),
+        timestamp: Date.now()
+      };
+
+      pushToHistory(stateSnapshot);
+    }, 100);
 
     // Preise für alle aktualisierten Komponenten aktualisieren
     for (let i = 0; i < droppedModel.length; i++) {
@@ -1211,7 +1393,6 @@ export function Configurator() {
 
               // If no component was found, at least show the color panel without a component
               if (!componentFound) {
-                console.log('No component found, but still showing color panel');
                 // We can still show the color panel, even without a component selected
               }
             } catch (error) {
@@ -1396,8 +1577,6 @@ export function Configurator() {
   }, [isCreated]);*/
 
   const testRealPrice = async () => {
-    console.log("🔥 TESTING REAL PRICE UPDATE");
-
     if (droppedModel.length === 0) {
       alert("Erst Cabinet platzieren!");
       return;
@@ -1406,11 +1585,9 @@ export function Configurator() {
     try {
       // Mit echten Cabinet-Daten
       const realCabinet = droppedModel[0];
-      console.log("🔥 Real cabinet:", realCabinet.id, realCabinet.uuid);
 
       // Echte Preis-Berechnung
       const result = await calculateCabinetPrice(realCabinet);
-      console.log("🔥 Real price result:", result);
 
       // Preis setzen
       setComputedPrice({
@@ -1435,8 +1612,6 @@ export function Configurator() {
 
   useEffect(() => {
     const handleRecalculatePrices = async (event: any) => {
-      console.log("🔄 Recalculating prices after draft load");
-
       if (droppedModel.length === 0) return;
 
       let newPrices: any = {
@@ -1456,7 +1631,6 @@ export function Configurator() {
         newPrices.Door += cabinetPriceData.components.Door;
       }
 
-      console.log("✅ Recalculated prices:", newPrices);
       setComputedPrice(newPrices);
     };
 
@@ -1689,7 +1863,6 @@ export function Configurator() {
 
                   // If no component was found, at least show the color panel without a component
                   if (!componentFound) {
-                    console.log('No component found, but still showing color panel');
                     // We can still show the color panel, even without a component selected
                   }
                 } catch (error) {
@@ -1729,7 +1902,9 @@ export function Configurator() {
                   value={width * 100}
                   className="range-slider"
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setWidth(Number(e.target.value) / 100);
+                    const newWidth = Number(e.target.value) / 100;
+                    setWidth(newWidth);
+                    debouncedPushToHistory();
                   }}
                 />
               </div>
@@ -1749,7 +1924,9 @@ export function Configurator() {
                   value={height}
                   className="range-slider"
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setHeight(Number(e.target.value));
+                    const newHeight = Number(e.target.value);
+                    setHeight(newHeight);
+                    debouncedPushToHistory();
                   }}
                 />
               </div>
@@ -1767,7 +1944,9 @@ export function Configurator() {
                   value={depth}
                   className="range-slider"
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    setDepth(Number(e.target.value));
+                    const newDepth = Number(e.target.value);
+                    setDepth(newDepth);
+                    debouncedPushToHistory();
                   }}
                 />
               </div>
@@ -1992,7 +2171,6 @@ export function Configurator() {
                             onClick={(e) => {
                               e.stopPropagation();
                               // Add descriptive information for DAR PLUS materials
-                              console.log('DAR PLUS Texture Data:', texture);
                               setSelectedMaterialInfo({
                                 ...texture,
                                 category: "DAR PLUS",
@@ -2082,6 +2260,7 @@ export function Configurator() {
                   value={roomSize.width}
                   onChange={(e: any) => {
                     setRoomSize({ ...roomSize, width: e.target.value });
+                    debouncedPushToHistory();
                   }}
                 />
               </div>
@@ -2119,6 +2298,7 @@ export function Configurator() {
                   value={roomSize.height}
                   onChange={(e: any) => {
                     setRoomSize({ ...roomSize, height: e.target.value });
+                    debouncedPushToHistory();
                   }}
                 />
               </div>
@@ -2155,6 +2335,7 @@ export function Configurator() {
                   value={roomSize.length}
                   onChange={(e) => {
                     setRoomSize({ ...roomSize, length: e.target.value });
+                    debouncedPushToHistory();
                   }}
                 />
               </div>

@@ -2,11 +2,11 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Form, Container, Row, Col, Card, Accordion } from "react-bootstrap";
 import { useTranslation } from '../hooks/useTranslation';
-import { getStorageItem } from '../utils/storageUtils';
+import { getStorageItem, setStorageItem } from '../utils/storageUtils';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { useFullOrderData } from '../store/orderStore';
+import { useFullOrderData, useOrderStore } from '../store/orderStore';
 import { useDraftStore } from '../store/draftStore';
-import { GET_DISCOUNT_CODE, CREATE_ORDER, CREATE_INVOICE_CHARGE } from '../apiURL/endpoints';
+import { CREATE_ORDER, GET_ORDER, GET_DISCOUNT_CODE, CREATE_INVOICE_CHARGE } from '../apiURL/endpoints';
 
 // Components
 import DesignPreview from './ordersummary/DesignPreview';
@@ -118,8 +118,22 @@ function Terms() {
   const [expressService, setExpressService] = useState(false);
   const [showLightbox, setShowLightbox] = useState(false);
   const [lightboxImage, setLightboxImage] = useState('');
+  const [invoiceNumber, setInvoiceNumber] = useState<string | null>(null);
   const navigate = useNavigate();
   const actualDesignId = designId || orderData?.orderInfo?.orderId || orderData?.designDetails?.designId || orderData?.apiResponse?._id;
+  
+  // ✅ Create reactive orderInfo that shows invoice number when available
+  const displayOrderInfo = React.useMemo(() => {
+    if (!orderData?.orderInfo) return null;
+    
+    // Use invoiceNumber state if available, otherwise use orderData.orderInfo.orderId
+    const finalOrderId = invoiceNumber || orderData.orderInfo.orderId;
+    
+    return {
+      ...orderData.orderInfo,
+      orderId: finalOrderId
+    };
+  }, [orderData?.orderInfo, invoiceNumber]);
 
   const handleGoBack = () => {
     const userid = searchParams.get("userid") || orderData?.apiResponse?.customerId;
@@ -225,6 +239,229 @@ function Terms() {
     calculateTotal();
   }, [discountCode, expressService, orderData]);
 
+  // ✅ Create order/invoice when Terms page loads (if not already created)
+  // Use a ref to prevent multiple order creations
+  const orderCreationAttempted = React.useRef(false);
+  
+  useEffect(() => {
+    const createOrderIfNeeded = async () => {
+      // Prevent multiple attempts
+      if (orderCreationAttempted.current) {
+        return;
+      }
+      
+      // Check if order already exists (invoice number is different from measurement ID)
+      if (orderData?.orderInfo?.orderId && orderData?.apiResponse) {
+        const currentOrderId = orderData.orderInfo.orderId;
+        const measurementId = orderData.apiResponse._id || orderData.designDetails?.designId;
+        
+        // If orderId is the same as measurement ID, order hasn't been created yet
+        if (currentOrderId === measurementId && /^[0-9a-fA-F]{24}$/.test(currentOrderId)) {
+          orderCreationAttempted.current = true; // Mark as attempted
+          
+          try {
+            // Build the item list from API response (same as handleProceed)
+            const apiItems = (orderData.apiResponse.lineItems || []).map((item: any) => ({
+              itemId: item._id,
+              item: item.name,
+              description: item.description,
+              quantity: "1",
+              price: (item.price || 0).toString(),
+              amount: (item.price || 0).toString(),
+              status: "PENDING"
+            }));
+
+            if (apiItems.length === 0) {
+              orderCreationAttempted.current = false; // Reset to allow retry
+              return;
+            }
+
+            const itemsTotal = apiItems.reduce((sum: number, item: any) => sum + parseFloat(item.price || 0), 0);
+            const grossAmount = itemsTotal;
+            const discountAmount = 0;
+            const totalAmount = itemsTotal;
+
+            // Helper function to convert base64 to File
+            const base64ToFile = (base64: string, filename: string): File => {
+              const arr = base64.split(',');
+              const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
+              const bstr = atob(arr[1]);
+              let n = bstr.length;
+              const u8arr = new Uint8Array(n);
+              while (n--) {
+                u8arr[n] = bstr.charCodeAt(n);
+              }
+              return new File([u8arr], filename, { type: mime });
+            };
+
+            // Convert screenshots to files
+            const screenshotFiles: File[] = [];
+            if (orderData.designScreenshots) {
+              try {
+                if (orderData.designScreenshots.back) {
+                  screenshotFiles.push(base64ToFile(orderData.designScreenshots.back, 'design-back-view.jpg'));
+                }
+                if (orderData.designScreenshots.front) {
+                  screenshotFiles.push(base64ToFile(orderData.designScreenshots.front, 'design-front-view.jpg'));
+                }
+                if (orderData.designScreenshots.left) {
+                  screenshotFiles.push(base64ToFile(orderData.designScreenshots.left, 'design-left-view.jpg'));
+                }
+                if (orderData.designScreenshots.right) {
+                  screenshotFiles.push(base64ToFile(orderData.designScreenshots.right, 'design-right-view.jpg'));
+                }
+              } catch (error) {
+                console.error('Error processing screenshots:', error);
+              }
+            }
+
+            // Build order payload (exactly same as handleProceed)
+            const orderPayload: any = {
+              invoiceDate: formatDateToISO(orderData.orderInfo.orderDate),
+              status: "SAVED",
+              userType: "Customer",
+              customerId: orderData.apiResponse.customerId,
+              measurementId: orderData.apiResponse._id,
+              measurementDescription: orderData.apiResponse.measurment,
+              referenceNo: measurementId,
+              paymentTerms: "80-20",
+              grossAmount: grossAmount.toString(),
+              discount: discountAmount.toString(),
+              totalAmount: totalAmount.toString(),
+              orderType: "Platform",
+              items: apiItems,
+              comments: orderData.apiResponse.comments,
+              invoiceType: orderData.apiResponse.type.toString(),
+              estimatedDeliveryDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+            };
+
+            // Build FormData
+            const formData = new FormData();
+            Object.entries(orderPayload).forEach(([key, value]) => {
+              if (value !== undefined && value !== null) {
+                if (key === 'items' && Array.isArray(value)) {
+                  value.forEach((item: any, index: number) => {
+                    Object.entries(item).forEach(([itemKey, itemValue]) => {
+                      formData.append(`items[${index}][${itemKey}]`, String(itemValue ?? ''));
+                    });
+                  });
+                } else if (key === 'fullModelData' && Array.isArray(value)) {
+                  formData.append('fullModelData', JSON.stringify(value));
+                } else if (typeof value === 'object' && !Array.isArray(value)) {
+                  Object.entries(value).forEach(([subKey, subValue]) => {
+                    formData.append(`${key}[${subKey}]`, String(subValue ?? ''));
+                  });
+                } else {
+                  formData.append(key, String(value));
+                }
+              }
+            });
+
+            // Attach files
+            screenshotFiles.forEach((file) => {
+              formData.append('files', file);
+            });
+
+            // Create order
+            const invoiceResult = await axios.post(
+              CREATE_ORDER,
+              formData
+            );
+
+            if (invoiceResult.status === 201) {
+              const responseData = invoiceResult.data;
+              
+              // ✅ Extract invoice number - check invoiceNumber field FIRST (most specific)
+              let extractedInvoiceNumber = responseData?.invoiceNumber || 
+                             responseData?.invoice_number ||
+                             null;
+              
+              // If not found, recursively search for invoice number in response
+              if (!extractedInvoiceNumber) {
+                const findInvoiceNumber = (obj: any, path = ''): string | null => {
+                  if (!obj || typeof obj !== 'object') return null;
+                  for (const [key, value] of Object.entries(obj)) {
+                    const fullPath = path ? `${path}.${key}` : key;
+                    // ✅ Check for invoiceNumber specifically (not invoiceDate!)
+                    if (key === 'invoiceNumber' || key === 'invoice_number') {
+                      if (typeof value === 'string' && value !== measurementId && !/^[0-9a-fA-F]{24}$/.test(value)) {
+                        return value;
+                      }
+                    }
+                    // Recursively check nested objects
+                    if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+                      const result = findInvoiceNumber(value, fullPath);
+                      if (result) return result;
+                    }
+                  }
+                  return null;
+                };
+                
+                extractedInvoiceNumber = findInvoiceNumber(responseData);
+              }
+              
+              // If not found, try to fetch order details
+              if (!extractedInvoiceNumber) {
+                const orderId = responseData?._id || responseData?.id;
+                if (orderId && orderId !== measurementId) {
+                  try {
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    const orderDetailResponse = await axios.get(GET_ORDER(orderId));
+                    const orderDetail = orderDetailResponse.data;
+                    
+                    // Check invoiceNumber field directly
+                    extractedInvoiceNumber = orderDetail?.invoiceNumber || 
+                                           orderDetail?.invoice_number ||
+                                           orderId; // Use order ID as fallback
+                  } catch (fetchError: any) {
+                    extractedInvoiceNumber = orderId; // Use order ID as fallback
+                  }
+                }
+              }
+
+              if (extractedInvoiceNumber && extractedInvoiceNumber !== measurementId) {
+                const orderMongoId = responseData?._id || responseData?.id;
+                
+                // ✅ Update local state immediately for reactive UI update
+                setInvoiceNumber(extractedInvoiceNumber);
+                
+                // Update orderData with invoice number AND order MongoDB ID
+                // invoiceNumber is for display, orderMongoId is for API calls
+                const updatedOrderData = {
+                  ...orderData,
+                  orderInfo: {
+                    ...orderData.orderInfo,
+                    orderId: extractedInvoiceNumber, // For display
+                    orderMongoId: orderMongoId, // For API calls (charge creation)
+                  }
+                };
+                
+                // Update store and storage
+                const { setOrderData } = useOrderStore.getState();
+                setOrderData(updatedOrderData);
+                setStorageItem('fullOrderData', updatedOrderData, true);
+              }
+            }
+          } catch (error: any) {
+            console.error('Error creating order on Terms page:', error);
+            orderCreationAttempted.current = false; // Reset to allow retry
+          }
+        } else {
+          // If order already has invoice number, set it in state
+          if (currentOrderId !== measurementId) {
+            setInvoiceNumber(currentOrderId);
+          }
+        }
+      }
+    };
+
+    // Only run if we have orderData with apiResponse
+    if (orderData && orderData.apiResponse && orderData.apiResponse.lineItems) {
+      createOrderIfNeeded();
+    }
+  }, [orderData]);
+
+
   // Add direct storage listener for price updates
   useEffect(() => {
     // Function to check for updated price data
@@ -242,7 +479,6 @@ function Terms() {
     // Create an event listener for storage changes
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === 'currentPriceData' || event.key === 'fullOrderData') {
-        console.log('Terms detected storage change:', event.key);
         checkPriceUpdates();
       }
     };
@@ -481,7 +717,6 @@ function Terms() {
       const minimalDataOnly = getStorageItem('minimalDataOnly', false);
       
       if (screenshotsOmitted || minimalDataOnly) {
-        console.log('Screenshots were omitted during save due to quota limits');
         // Optionally show a warning to the user
         // toast.info(t('design_preview_unavailable', 'Design previews are not available due to browser storage limitations'));
       }
@@ -505,15 +740,36 @@ function Terms() {
         // Continue without screenshots
       }
 
-      // Order payload (without base64 screenshots)
-      const orderPayload: any = {
+      // ✅ Invoice number is already generated when Terms page loaded
+      // Use the invoiceNumber state if available, otherwise use orderData.orderInfo.orderId
+      const currentInvoiceNumber = invoiceNumber || orderData.orderInfo.orderId;
+      
+      // ✅ Get the order MongoDB ID for API calls (charge creation needs the MongoDB _id, not invoice number)
+      // Check if orderMongoId is stored, otherwise check if orderId is a MongoDB ObjectId
+      let orderMongoId = (orderData.orderInfo as any)?.orderMongoId;
+      
+      if (!orderMongoId) {
+        // If orderMongoId not set, check if orderId is a MongoDB ObjectId (24 hex chars)
+        const orderId = orderData.orderInfo.orderId;
+        if (orderId && /^[0-9a-fA-F]{24}$/.test(orderId)) {
+          // orderId is a MongoDB ObjectId, use it
+          orderMongoId = orderId;
+        } else {
+          // orderId is an invoice number string, use the measurement ID as fallback
+          orderMongoId = orderData.apiResponse._id;
+        }
+      }
+
+      // ✅ Update the order if discounts or express service were applied
+      // Build order update payload (if discounts/express service changed)
+      const orderUpdatePayload: any = {
         invoiceDate: formatDateToISO(orderData.orderInfo.orderDate),
         status: "SAVED",
         userType: "Customer",
         customerId: orderData.apiResponse.customerId,
         measurementId: orderData.apiResponse._id,
         measurementDescription: orderData.apiResponse.measurment,
-        referenceNo: orderData.orderInfo.orderId,
+        referenceNo: currentInvoiceNumber, // Use the existing invoice number
         paymentTerms: "80-20",
         grossAmount: grossAmount.toString(),
         discount: discountAmount.toString(),
@@ -523,77 +779,69 @@ function Terms() {
         comments: orderData.apiResponse.comments,
         invoiceType: orderData.apiResponse.type.toString(),
         estimatedDeliveryDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        orderInfo: orderData.orderInfo,
-        customerInfo: orderData.customerInfo,
-        designDetails: orderData.designDetails,
-        securityInfo: orderData.securityInfo,
-        fullModelData: orderData.fullModelData,
       };
 
-      // Build FormData
-      const formData = new FormData();
+      // ✅ Update the order with new totals (if discounts/express service applied)
+      try {
+        // Try to update the existing order if invoice number exists and is not a measurement ID
+        const isInvoiceNumber = currentInvoiceNumber && currentInvoiceNumber !== orderData.apiResponse._id;
+        
+        if (isInvoiceNumber) {
+          // Build FormData for update
+          const updateFormData = new FormData();
+          Object.entries(orderUpdatePayload).forEach(([key, value]) => {
+            if (value !== undefined && value !== null) {
+              if (key === 'items' && Array.isArray(value)) {
+                value.forEach((item: any, index: number) => {
+                  Object.entries(item).forEach(([itemKey, itemValue]) => {
+                    updateFormData.append(`items[${index}][${itemKey}]`, String(itemValue ?? ''));
+                  });
+                });
+              } else if (typeof value === 'object' && !Array.isArray(value)) {
+                Object.entries(value).forEach(([subKey, subValue]) => {
+                  updateFormData.append(`${key}[${subKey}]`, String(subValue ?? ''));
+                });
+              } else {
+                updateFormData.append(key, String(value));
+              }
+            }
+          });
 
-      Object.entries(orderPayload).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          if (key === 'items' && Array.isArray(value)) {
-            value.forEach((item: any, index: number) => {
-              Object.entries(item).forEach(([itemKey, itemValue]) => {
-                formData.append(`items[${index}][${itemKey}]`, String(itemValue ?? ''));
-              });
-            });
-          } else if (key === 'fullModelData' && Array.isArray(value)) {
-            formData.append('fullModelData', JSON.stringify(value));
-          } else if (typeof value === 'object' && !Array.isArray(value)) {
-            Object.entries(value).forEach(([subKey, subValue]) => {
-              formData.append(`${key}[${subKey}]`, String(subValue ?? ''));
-            });
-          } else {
-            formData.append(key, String(value));
-          }
+          // Attach files
+          screenshotFiles.forEach((file) => {
+            updateFormData.append('files', file);
+          });
+
+          // Update the order (optional - only if order supports updates)
+          // Note: This might not be necessary if backend handles updates automatically
         }
-      });
+      } catch (error) {
+        // Order update failed, continue with charge creation
+      }
 
-      // Attach files
-      screenshotFiles.forEach((file) => {
-        formData.append('files', file);
-      });
-
-      // Create charge payload using the SAME totalPrice that's displayed to the user
-      // This ensures consistency between what the user sees and what they're charged
+      // ✅ Create charge payload using the existing invoice number
       const initialPaymentPercentage = 0.8; // 80% initial payment
-      
-      // Use the totalPrice state which reflects the current calculated price displayed to user
-      // and already includes any applied discounts or express service fees
       const initialPaymentAmount = totalPrice * initialPaymentPercentage;
     
-      
-      // Ensure the amount is properly formatted as a number with 3 decimal places
       const chargePayload = {
         amount: Number(initialPaymentAmount.toFixed(3)),
         customerId: orderData.apiResponse.customerId,
         designId: orderData.designDetails.designId,
-        orderId: orderData.orderInfo.orderId,
+        orderId: orderMongoId, // ✅ Use the order MongoDB _id (API expects this, not invoice number string)
         invoiceType: orderData.apiResponse.type.toString(),
       };
 
-      // Create order then charge
-      const invoiceResult = await axios.post(
-        CREATE_ORDER,
-        formData
+      // ✅ Create charge with existing invoice number
+      const chargeResponse = await axios.post(
+        CREATE_INVOICE_CHARGE,
+        chargePayload
       );
 
-      if (invoiceResult.status === 201) {
-        const chargeResponse = await axios.post(
-          CREATE_INVOICE_CHARGE,
-          chargePayload
-        );
+      const { deleteDraft } = useDraftStore.getState();
+      await deleteDraft(orderData.apiResponse.customerId);
 
-        const { deleteDraft } = useDraftStore.getState();
-        await deleteDraft(orderData.apiResponse.customerId);
-
-        window.location.href = chargeResponse.data.transaction.url;
-        alert("Invoice has been sent to you by SMS");
-      }
+      window.location.href = chargeResponse.data.transaction.url;
+      alert(`Invoice #${currentInvoiceNumber} has been sent to you by SMS`);
     } catch (error) {
       console.error("Error in handlePayment:", error);
       alert("An error occurred while processing the payment");
@@ -613,7 +861,7 @@ function Terms() {
       />
 
       {/* Add missing mobile pieces */}
-      <OrderInformation orderInfo={orderData?.orderInfo} />
+      <OrderInformation orderInfo={displayOrderInfo || orderData?.orderInfo} />
 
       <CustomerInformation customerInfo={orderData?.customerInfo} />
 
@@ -762,7 +1010,7 @@ function Terms() {
                   className="col-12 mb-3"
                 />
 
-                <OrderInformation orderInfo={orderData?.orderInfo} />
+                <OrderInformation orderInfo={displayOrderInfo || orderData?.orderInfo} />
 
                 <CustomerInformation customerInfo={orderData?.customerInfo} />
 

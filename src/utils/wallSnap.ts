@@ -103,6 +103,7 @@ export function calculateRoomBoundaries(roomSize: any, objectWidth: number = 0.6
   const halfDepth = objectDepth / 2;
 
   // Calculate room boundaries with additional safety margins
+  // Matching main branch exactly - leftWallX and rightWallX don't include halfWidth
   return {
     frontWallZ: 0 + WALL_ADJUST.front + BOUNDARY_MARGIN + halfDepth,
     backWallZ: -roomSize.length * 7.8 / 600 + WALL_ADJUST.back - BOUNDARY_MARGIN - halfDepth,
@@ -214,13 +215,22 @@ export function enforceRoomBoundaries(
       };
     }
 
-    // If adjusted position exceeds boundaries, apply boundary constraints to it
+    // If adjusted position exceeds boundaries, apply boundary constraints to it (matching main branch)
     const finalPosition = new THREE.Vector3().copy(adjustedPosition);
 
-    if (finalPosition.x > boundaries.leftWallX) finalPosition.x = boundaries.leftWallX;
-    if (finalPosition.x < boundaries.rightWallX) finalPosition.x = boundaries.rightWallX;
-    if (finalPosition.z > boundaries.frontWallZ) finalPosition.z = boundaries.frontWallZ;
-    if (finalPosition.z < boundaries.backWallZ) finalPosition.z = boundaries.backWallZ;
+    // Use same logic as main branch boundary enforcement
+    if (finalPosition.x >= boundaries.leftWallX - BOUNDARY_MARGIN) {
+      finalPosition.x = boundaries.leftWallX - BOUNDARY_MARGIN;
+    }
+    if (finalPosition.x <= boundaries.rightWallX + BOUNDARY_MARGIN) {
+      finalPosition.x = boundaries.rightWallX + BOUNDARY_MARGIN;
+    }
+    if (finalPosition.z >= boundaries.frontWallZ - BOUNDARY_MARGIN) {
+      finalPosition.z = boundaries.frontWallZ - BOUNDARY_MARGIN;
+    }
+    if (finalPosition.z <= boundaries.backWallZ + BOUNDARY_MARGIN) {
+      finalPosition.z = boundaries.backWallZ + BOUNDARY_MARGIN;
+    }
 
     return {
       position: finalPosition,

@@ -16,6 +16,10 @@ import { useDraftStore } from "../../store/draftStore";
 import { useHistoryStore } from "../../store/historyStore";
 
 const GLOBAL_OBJECT_POSITIONS: Record<string, THREE.Vector3> = {};
+// Make it accessible to history store
+if (typeof window !== 'undefined') {
+  (window as any).GLOBAL_OBJECT_POSITIONS = GLOBAL_OBJECT_POSITIONS;
+}
 
 export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedModelID, children, ...props }: any) {
   const setIsOrbitState = useIndexStore((select: any) => select.setIsOrbitState);
@@ -964,35 +968,10 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     // Call saveDraft when pointer is released
     saveDraftWithCurrentState();
     
-    // Push to history (ali-dev specific - keep for undo/redo)
-    // Use GLOBAL_OBJECT_POSITIONS for accurate positions
-    setTimeout(() => {
-      const currentPrice = (window as any).__COMPUTED_PRICE__ || {};
-      const indexState = useIndexStore.getState();
-      const modelState = useModelStore.getState();
-      const configState = useConfiguratorStore.getState();
-      
-      // Use GLOBAL_OBJECT_POSITIONS for accurate cabinet positions
-      const cabinetPositions = Object.entries(GLOBAL_OBJECT_POSITIONS).map(([uuid, pos]) => ({
-        uuid,
-        position: [pos.x, pos.y, pos.z] as [number, number, number]
-      }));
-      
-      const stateSnapshot = {
-        placedModels: JSON.parse(JSON.stringify(indexState.placedModels || [])),
-        droppedModel: JSON.parse(JSON.stringify(modelState.droppedModel || [])),
-        width: configState.width,
-        height: configState.height,
-        depth: configState.depth,
-        roomSize: JSON.parse(JSON.stringify(configState.roomSize)),
-        computedPrice: JSON.parse(JSON.stringify(currentPrice)),
-        cabinetPositions: JSON.parse(JSON.stringify(cabinetPositions)),
-        timestamp: Date.now()
-      };
-      
-      const historyStore = useHistoryStore.getState();
-      historyStore.pushToHistory(stateSnapshot);
-    }, 100);
+    // Push to history using debounced version to prevent too many entries during rapid movements
+    // This will only create a history entry after movement stops for 500ms
+    // Use debouncedPushToHistory which automatically creates snapshot with current state
+    debouncedPushToHistory();
   };
 
   return (

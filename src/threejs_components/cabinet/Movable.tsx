@@ -292,7 +292,13 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
   }, [props.item?.uuid, matrix]);
   
   // Update position when props.position changes (from droppedModel updates)
+  // Skip update if we're currently updating from handlePointerUp or dragging to prevent circular updates
   useEffect(() => {
+    // Skip update if we're dragging or updating position ourselves
+    if (isUpdatingPosition.current || isDragging.current) {
+      return;
+    }
+    
     if (props.position && props.item?.uuid && obj.current) {
       const newPosition = new THREE.Vector3(
         props.position[0],
@@ -300,11 +306,20 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
         props.position[2]
       );
       
+      // Validate the new position
+      if (!isFinite(newPosition.x) || !isFinite(newPosition.y) || !isFinite(newPosition.z)) {
+        console.warn('[Movable] Invalid position from props, skipping update:', newPosition);
+        return;
+      }
+      
       // Only update if position actually changed
       const currentPos = obj.current.translation();
       if (currentPos) {
         const currentVec = new THREE.Vector3(currentPos.x, currentPos.y, currentPos.z);
-        if (!currentVec.equals(newPosition)) {
+        // Use distance check instead of equals for better tolerance
+        const distance = currentVec.distanceTo(newPosition);
+        if (distance > 0.01) {
+          // Only update if the new position is significantly different and valid
           // Update GLOBAL_OBJECT_POSITIONS
           GLOBAL_OBJECT_POSITIONS[props.item.uuid] = newPosition;
           
@@ -325,6 +340,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
 
   // Verbesserte Bewegungs-Refs mit Snap-Lock und Kamera-Lock
   const isDragging = useRef(false);
+  const isUpdatingPosition = useRef(false); // Prevent circular updates from useEffect
   const dragPlane = useRef(new THREE.Plane());
   const dragOffset = useRef(new THREE.Vector3());
   const dragIntersect = useRef(new THREE.Vector3());
@@ -695,6 +711,8 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     // }
     
     let constrainedPosition = boundaryResult.position;
+    // Preserve Y coordinate from drag start
+    constrainedPosition.y = dragStartPos.current.y;
     let finalPosition = constrainedPosition.clone();
     
     if (roomSize) {
@@ -712,31 +730,27 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
         }
         
         if (snapDistance <= maxAllowedDistance) {
-          
           isCurrentlySnapped.current = true;
           snapLockPosition.current.copy(snap.position);
-          finalPosition.copy(snap.position);
+          // Preserve Y coordinate when snapping
+          snapLockPosition.current.y = dragStartPos.current.y;
+          finalPosition.copy(snapLockPosition.current);
           
           dragVelocity.current.set(0, 0, 0);
-          //lockCamera("Snapping active - camera locked");
           
           setCurrentSnapState({
             isSnapping: true,
-            snapPoint: new THREE.Vector3().copy(snap.position),
+            snapPoint: new THREE.Vector3().copy(finalPosition),
             snapType: snap.snapType,
             targetUuid: snap.targetId ?? null,
             wallType: snap.snapType.startsWith("wall-") ? snap.snapType.split("-")[1] : null,
           });
 
           setIsSnapping(true);
-          setSnapPoint(new THREE.Vector3().copy(snap.position));
+          setSnapPoint(new THREE.Vector3().copy(finalPosition));
           setSnapType(snap.snapType);
           const newWallType = snap.snapType.startsWith("wall-") ? snap.snapType.split("-")[1] : null;
           setCurrentWallTypeSnap(newWallType);
-          /*if (newWallType && newWallType !== currentWallType) {
-            setCurrentWallType(newWallType as 'front' | 'back' | 'left' | 'right');
-            unlockCamera("Wall type changed");
-          }*/
           setSnapTargetId(snap.targetId ?? null);
           
           if (snap.targetId) {
@@ -745,10 +759,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
             if (targetPos) {
               const dx = rawPosition.x - targetPos.x;
               const direction = dx > 0 ? 'right' : 'left';
-
-              // ✅ EINSCHRÄNKUNG SETZEN - nur 1 Zeile!
-              setSnapRestriction({ x: snap.position.x, direction });
-
+              setSnapRestriction({ x: finalPosition.x, direction });
               setSnapDirection(direction);
             }
           }
@@ -786,28 +797,33 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
         dragVelocity.current.lerp(movement.multiplyScalar(1000 / deltaTime), 0.3);
       }
       
-      // ✅ ENTFERNT: Kein aggressives Wall-Snapping während Bewegung
-      // Lass das Objekt frei bewegen - Wall-Snapping nur am Ende
       finalPosition = currentVec.lerp(rawPosition, 0.6);
+      // Preserve Y coordinate
+      finalPosition.y = dragStartPos.current.y;
       
-      // ✅ Rotation nur beibehalten, nicht neu setzen
       obj.current?.setRotation(currentObjectRotation);
     }
 
-    // ✅ Rotation während Snapping beibehalten
+    // Preserve Y coordinate in final position
+    finalPosition.y = dragStartPos.current.y;
+    
+    // Update GLOBAL_OBJECT_POSITIONS in real-time for collision detection (matching main branch)
+    GLOBAL_OBJECT_POSITIONS[props.item.uuid] = finalPosition;
+    
+    // Rotation during snapping
     if (isCurrentlySnapped.current) {
       obj.current?.setRotation(currentObjectRotation);
     }
 
     pointer.current?.setNextKinematicTranslation(finalPosition);
-    obj.current?.setTranslation(finalPosition, true); // ← VISUELL bewegen!
+    obj.current?.setTranslation(finalPosition, true);
     vec.copy(finalPosition);
   };
 
-  // ✅ ERWEITERTE handlePointerUp mit finaler Wall-Snapping
+  // ✅ SIMPLIFIED handlePointerUp matching main branch logic
   const handlePointerUp = (e?: any) => {
     if (e) {
-      e.stopPropagation(); // Verhindere Event-Bubbling
+      e.stopPropagation();
     }
 
     if (dragTimeout.current) {
@@ -825,108 +841,105 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     isDragging.current = false;
     setDragReady(false);
     setHighlightScale(1);
-
     dragVelocity.current.set(0, 0, 0);
 
+    // Get final position (from snap or current)
     let finalPosition = new THREE.Vector3();
-
-    if (isCurrentlySnapped.current && snapLockPosition.current) {
-      finalPosition.copy(snapLockPosition.current);
-      // Clone all positions to ensure we're working with fresh data
-      const currentObjectPositions: Record<string, THREE.Vector3> = {};
-      Object.entries(GLOBAL_OBJECT_POSITIONS).forEach(([uuid, pos]) => {
-        if (uuid !== props.item?.uuid) { // Skip the current object
-          currentObjectPositions[uuid] = pos.clone();
-        }
-      });
-      
-      // Create object sizes map with actual dimensions if available
-      const objectSizes: Record<string, {width: number, depth: number, height: number}> = {};
-      if (props.item?.uuid) {
-        objectSizes[props.item.uuid] = {
-          width: props.item?.width || 0.6,
-          depth: props.item?.depth || 0.4,
-          height: props.item?.height || 1.0
-        };
-      }
-
-      // Ensure snap position is also within room boundaries with improved collision detection
-      const boundaryResult = enforceRoomBoundaries(
-        finalPosition,
-        roomSize,
-        props.item?.width || 0.6,
-        props.item?.depth || 0.4,
-        props.item?.uuid,
-        currentObjectPositions,
-        objectSizes
-      );
-      
-      finalPosition = boundaryResult.position;
-      pointer.current?.setNextKinematicTranslation(finalPosition);
-      obj.current?.setTranslation(finalPosition, true); // ← VISUELL bewegen!
-
-      // ✅ SOFORT hier hinzufügen:
-      isCurrentlySnapped.current = false;
-      snapLockPosition.current.set(0, 0, 0);
-    } else {
-      const currentPos = obj.current?.translation();
-      if (currentPos) {
-        // Copy position and enforce room boundaries
+    const currentPos = obj.current?.translation();
+    
+    // Use fallback position if currentPos is invalid
+    const fallbackPos = GLOBAL_OBJECT_POSITIONS[props.item.uuid] || dragStartPos.current;
+    
+    if (currentPos) {
+      if (isCurrentlySnapped.current && snapLockPosition.current) {
+        // Use snapped position
+        finalPosition.copy(snapLockPosition.current);
+      } else {
+        // Use current position
         finalPosition.copy(currentPos);
-        // Clone all positions to ensure we're working with fresh data
-        const currentObjectPositions: Record<string, THREE.Vector3> = {};
-        Object.entries(GLOBAL_OBJECT_POSITIONS).forEach(([uuid, pos]) => {
-          if (uuid !== props.item?.uuid) { // Skip the current object
-            currentObjectPositions[uuid] = pos.clone();
-          }
-        });
-        
-        // Create object sizes map with actual dimensions if available
-        const objectSizes: Record<string, {width: number, depth: number, height: number}> = {};
-        if (props.item?.uuid) {
-          objectSizes[props.item.uuid] = {
-            width: props.item?.width || 0.6,
-            depth: props.item?.depth || 0.4,
-            height: props.item?.height || 1.0
-          };
-        }
-
-        // Apply improved collision detection when finalizing position
-        const boundaryResult = enforceRoomBoundaries(
-          finalPosition,
-          roomSize,
-          props.item?.width || 0.6,
-          props.item?.depth || 0.4,
-          props.item?.uuid,
-          currentObjectPositions,
-          objectSizes
-        );
-        finalPosition = boundaryResult.position;
       }
+    } else {
+      // Fallback to last known position or drag start
+      finalPosition.copy(fallbackPos);
+    }
+    
+    // Preserve Y coordinate from drag start
+    finalPosition.y = dragStartPos.current.y;
+    
+    // Clone all positions for boundary enforcement
+    const currentObjectPositions: Record<string, THREE.Vector3> = {};
+    Object.entries(GLOBAL_OBJECT_POSITIONS).forEach(([uuid, pos]) => {
+      if (uuid !== props.item?.uuid) {
+        currentObjectPositions[uuid] = pos.clone();
+      }
+    });
+    
+    // Create object sizes map
+    const objectSizes: Record<string, {width: number, depth: number, height: number}> = {};
+    if (props.item?.uuid) {
+      objectSizes[props.item.uuid] = {
+        width: props.item?.width || 0.6,
+        depth: props.item?.depth || 0.4,
+        height: props.item?.height || 1.0
+      };
     }
 
+    // Apply boundary enforcement one final time (matching main branch)
+    const boundaryResult = enforceRoomBoundaries(
+      finalPosition,
+      roomSize,
+      props.item?.width || 0.6,
+      props.item?.depth || 0.4,
+      props.item?.uuid,
+      currentObjectPositions,
+      objectSizes
+    );
+    
+    finalPosition = boundaryResult.position;
+    
+    // Validate final position - ensure it's not NaN or invalid
+    if (!isFinite(finalPosition.x) || !isFinite(finalPosition.y) || !isFinite(finalPosition.z)) {
+      console.warn('[Movable] Invalid position detected in handlePointerUp, using fallback:', {
+        finalPosition: { x: finalPosition.x, y: finalPosition.y, z: finalPosition.z },
+        fallbackPos: { x: fallbackPos.x, y: fallbackPos.y, z: fallbackPos.z },
+        dragStartPos: { x: dragStartPos.current.x, y: dragStartPos.current.y, z: dragStartPos.current.z }
+      });
+      finalPosition.copy(fallbackPos);
+      finalPosition.y = dragStartPos.current.y;
+    }
+    
+    // Ensure Y coordinate is preserved after boundary enforcement
+    finalPosition.y = dragStartPos.current.y;
+    
+    // Debug log for position updates
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[Movable] handlePointerUp - Final position:', {
+        uuid: props.item?.uuid,
+        position: { x: finalPosition.x.toFixed(3), y: finalPosition.y.toFixed(3), z: finalPosition.z.toFixed(3) },
+        wasSnapped: isCurrentlySnapped.current,
+        boundaryResult: boundaryResult.exceededWalls
+      });
+    }
+
+    // Update positions in order (matching main branch)
+    // NOTE: Main branch does NOT update droppedModel here - it's handled elsewhere
+    GLOBAL_OBJECT_POSITIONS[props.item.uuid] = finalPosition;
     setActiveObjectPositions(prev => ({
       ...prev,
       [props.item.uuid]: finalPosition
     }));
-
-    GLOBAL_OBJECT_POSITIONS[props.item.uuid] = finalPosition;
     matrix.setPosition(finalPosition);
     pointer.current?.setNextKinematicTranslation(finalPosition);
-    obj.current?.setTranslation(finalPosition, true); // ← VISUELL bewegen!
+    obj.current?.setTranslation(finalPosition, true);
     
-    // Update droppedModel with new position
-    const updatedDroppedModel = droppedModel.map((model: any) => {
-      if (model.uuid === props.item?.uuid) {
-        return {
-          ...model,
-          position: [finalPosition.x, finalPosition.y, finalPosition.z]
-        };
-      }
-      return model;
-    });
-    setDroppedModel(updatedDroppedModel);
+    // NOTE: We don't update droppedModel here to match main branch behavior
+    // The position will be synced via props.position updates from the parent component
+    // This prevents circular updates that cause cabins to disappear
 
+    // Reset snap state
+    isCurrentlySnapped.current = false;
+    snapLockPosition.current.set(0, 0, 0);
+    
     setTimeout(() => {
       setLastSnapUuid(null);
       setIsSnapping(false);
@@ -936,9 +949,7 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
       setSnapTargetId(null);
       setSnapDirection(null);
       setCurrentSnapState(null);
-      
       dragVelocity.current.set(0, 0, 0);
-      
       setSnapRestriction(null);
     }, 1000);
 
@@ -950,19 +961,19 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
     
     setIsOrbitState(true);
     
-    // Call saveDraft when pointer is released to save the final position
+    // Call saveDraft when pointer is released
     saveDraftWithCurrentState();
     
-    // Push to history immediately (not debounced) with current state and price
+    // Push to history (ali-dev specific - keep for undo/redo)
+    // Use GLOBAL_OBJECT_POSITIONS for accurate positions
     setTimeout(() => {
       const currentPrice = (window as any).__COMPUTED_PRICE__ || {};
       const indexState = useIndexStore.getState();
       const modelState = useModelStore.getState();
       const configState = useConfiguratorStore.getState();
       
-      // Get current cabinet positions
-      const globalPositions = (window as any).GLOBAL_OBJECT_POSITIONS || {};
-      const cabinetPositions = Object.entries(globalPositions).map(([uuid, pos]: [string, any]) => ({
+      // Use GLOBAL_OBJECT_POSITIONS for accurate cabinet positions
+      const cabinetPositions = Object.entries(GLOBAL_OBJECT_POSITIONS).map(([uuid, pos]) => ({
         uuid,
         position: [pos.x, pos.y, pos.z] as [number, number, number]
       }));
@@ -979,21 +990,9 @@ export function Movable({ selectedID, setSelectedID, modelIndex, setSelectedMode
         timestamp: Date.now()
       };
       
-      console.log('📸 Pushing cabinet movement to history immediately:', stateSnapshot);
-      // Use the store's pushToHistory function directly
       const historyStore = useHistoryStore.getState();
       historyStore.pushToHistory(stateSnapshot);
-      
-      // Verify the state was updated
-      setTimeout(() => {
-        const updatedState = useHistoryStore.getState();
-        console.log('🔍 After push - History state:', {
-          historyLength: updatedState.history.length,
-          currentIndex: updatedState.currentIndex,
-          canUndo: updatedState.canUndo
-        });
-      }, 50);
-    }, 100); // Small delay to ensure droppedModel is updated
+    }, 100);
   };
 
   return (

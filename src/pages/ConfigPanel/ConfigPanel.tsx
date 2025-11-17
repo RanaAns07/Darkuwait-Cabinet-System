@@ -8,6 +8,7 @@ import "./ConfigPanel.css";
 import { CiRuler } from "react-icons/ci";
 import { useConfiguratorStore } from "../../store/configuratorSlice";
 import { useIndexStore } from "../../store/indexSlice";
+import HandGuideAnimation from "../../components/HandGuideAnimation";
 
 const ConfigPanel = () => {
   const toggleBtn = useConfiguratorStore((select) => select.toggleBtn);
@@ -20,6 +21,8 @@ const ConfigPanel = () => {
   const isClickRoom = useConfiguratorStore((select: any) => select.isClickRoom);
   const setSelectedLan = useIndexStore(select => select.setSelectedLan)
   const selectedLan = useIndexStore(select => select.selectedLan)
+  const [showHandGuide, setShowHandGuide] = useState(false);
+
   useEffect(() => {
     function handleResize() {
       setIsMobile(window.innerWidth < 680);
@@ -30,6 +33,19 @@ const ConfigPanel = () => {
       window.removeEventListener("resize", handleResize);
     };
   }, [setIsMobile]);
+
+  useEffect(() => {
+    // Show animation every time after a short delay to ensure DOM is ready
+    const timer = setTimeout(() => {
+      setShowHandGuide(true);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleHandGuideComplete = () => {
+    setShowHandGuide(false);
+  };
+
   const onRightToggle = () => {
     setToggleBtn(!toggleBtn);
   };
@@ -58,6 +74,10 @@ const ConfigPanel = () => {
       <div className={toggleBtn ? "sidebarR active" : "sidebarR"}>
         <Sidebar />
       </div>
+
+      {showHandGuide && (
+        <HandGuideAnimation onComplete={handleHandGuideComplete} />
+      )}
 
       {/* 
       {!isClickRoom && (<div className={" roomSizeBtn "} >

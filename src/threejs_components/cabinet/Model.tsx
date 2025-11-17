@@ -372,18 +372,71 @@ export function Model(props: any) {
         const cabinet = CABINET_ITEMS.find((ele: any) => ele.id == name);
         if (!cabinet) return;
 
+        // ✅ CRITICAL FIX FOR CABINET 7: Normalize mesh names to component names
+        // Same mapping logic as in FbxModel.tsx and index.tsx
+        const getComponentNameForCabinet7 = (rawName: string): string => {
+          const normalizedName = rawName.toLowerCase().trim();
+          
+          // Door-related meshes
+          if (normalizedName.includes("door") || 
+              normalizedName.includes("leftdoor") || 
+              normalizedName.includes("rightdoor") ||
+              normalizedName.includes("doordoor")) {
+            return "Door";
+          }
+          
+          // Handle-related meshes
+          if (normalizedName.includes("handle") || 
+              normalizedName.includes("hang")) {
+            return "Handle";
+          }
+          
+          // Hinge-related meshes
+          if (normalizedName.includes("hinge")) {
+            return "Hinge";
+          }
+          
+          // Frame/Shelf/Panel meshes (all use Frame texture)
+          if (normalizedName.includes("shelf") || 
+              normalizedName.includes("frame") || 
+              normalizedName.includes("panel") ||
+              normalizedName.includes("leftpanel") ||
+              normalizedName.includes("rightpanel") ||
+              normalizedName.includes("cube") ||
+              normalizedName.includes("plane")) {
+            return "Frame";
+          }
+          
+          // Drawer meshes
+          if (normalizedName.includes("drawer")) {
+            return "Drawer";
+          }
+          
+          // Default fallback to Frame
+          return "Frame";
+        };
+
+        // Normalize component name based on cabinet type
+        let normalizedComponentName: string;
+        if (name === "CABIENT7" || name === "CABIENT10") {
+          // For Cabinet 7/10, use mapping function
+          normalizedComponentName = getComponentNameForCabinet7(targetObject.name);
+        } else {
+          // For normal cabinets, use mesh name as-is (it should already match)
+          normalizedComponentName = targetObject.name;
+        }
+
         // Backend liefert lowercase Keys (frame, shelf, door, drawer)
-        const componentName = targetObject.name;
-        const lowerCaseName = componentName.toLowerCase();
+        const lowerCaseName = normalizedComponentName.toLowerCase();
         const count = Number(
           cabinet.childObjInfo[lowerCaseName] ||
-            cabinet.childObjInfo[componentName] ||
+            cabinet.childObjInfo[normalizedComponentName] ||
             0
         );
         const newPrice = {
           name,
           uuid: targetObject.parent?.parent?.parent?.parent?.item?.uuid,
-          component: targetObject.name,
+          component: normalizedComponentName, // ✅ Use normalized name, not raw mesh name
           count,
         };
 

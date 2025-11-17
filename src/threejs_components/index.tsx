@@ -202,6 +202,50 @@ const Scene = () => {
         // Normalisiere Keys zu Großbuchstaben (Backend liefert lowercase)
         const normalizeKey = (key: string) => key.charAt(0).toUpperCase() + key.slice(1).toLowerCase();
 
+        // ✅ CRITICAL FIX FOR CABINET 7: Mapping table for mesh names to component names
+        // Cabinet 7 has unpredictable mesh names that don't match standard component names
+        const getComponentNameForCabinet7 = (rawKey: string): string => {
+          const normalizedName = rawKey.toLowerCase().trim();
+          
+          // Door-related meshes
+          if (normalizedName.includes("door") || 
+              normalizedName.includes("leftdoor") || 
+              normalizedName.includes("rightdoor") ||
+              normalizedName.includes("doordoor")) {
+            return "Door";
+          }
+          
+          // Handle-related meshes
+          if (normalizedName.includes("handle") || 
+              normalizedName.includes("hang")) {
+            return "Handle";
+          }
+          
+          // Hinge-related meshes
+          if (normalizedName.includes("hinge")) {
+            return "Hinge";
+          }
+          
+          // Frame/Shelf/Panel meshes (all use Frame texture)
+          if (normalizedName.includes("shelf") || 
+              normalizedName.includes("frame") || 
+              normalizedName.includes("panel") ||
+              normalizedName.includes("leftpanel") ||
+              normalizedName.includes("rightpanel") ||
+              normalizedName.includes("cube") ||
+              normalizedName.includes("plane")) {
+            return "Frame";
+          }
+          
+          // Drawer meshes
+          if (normalizedName.includes("drawer")) {
+            return "Drawer";
+          }
+          
+          // Default fallback to Frame
+          return "Frame";
+        };
+
         // ✅ Materials vom Backend verwenden (materialInfo)
         const getBackendMaterial = (componentKey: string) => {
           // Get material ID from model info
@@ -242,23 +286,59 @@ const Scene = () => {
           };
         };
 
+        // Check if this is Cabinet 7
+        const isCabinet7 = droppedModelInfo.id === "CABIENT7";
+
         const newPlacedModel = {
           uuid: uuid,
           id: droppedModelInfo.id,
           components: Object.fromEntries(Object.entries(droppedModelInfo.childObjInfo)
             .filter(([key, value]: any) => {
-              const normalizedKey = normalizeKey(key);
-              return ['Frame', 'Shelf', 'Drawer', 'Door'].includes(normalizedKey) && Number(value) > 0;
-            })
-            .map(([key]) => [normalizeKey(key), 1])),
-          materials: Object.fromEntries(Object.entries(droppedModelInfo.childObjInfo)
-            .filter(([key, value]: any) => {
-              const normalizedKey = normalizeKey(key);
-              return ['Frame', 'Shelf', 'Drawer', 'Door'].includes(normalizedKey) && Number(value) > 0;
+              if (isCabinet7) {
+                // For Cabinet 7, use mapping function
+                const componentName = getComponentNameForCabinet7(key);
+                return ['Frame', 'Shelf', 'Drawer', 'Door'].includes(componentName) && Number(value) > 0;
+              } else {
+                // For normal cabinets, use normalized key
+                const normalizedKey = normalizeKey(key);
+                return ['Frame', 'Shelf', 'Drawer', 'Door'].includes(normalizedKey) && Number(value) > 0;
+              }
             })
             .map(([key]) => {
-              const normalizedKey = normalizeKey(key);
-              return [normalizedKey, getBackendMaterial(normalizedKey)];
+              if (isCabinet7) {
+                // For Cabinet 7, map to component name
+                const componentName = getComponentNameForCabinet7(key);
+                return [componentName, 1];
+              } else {
+                // For normal cabinets, use normalized key
+                return [normalizeKey(key), 1];
+              }
+            })),
+          materials: Object.fromEntries(Object.entries(droppedModelInfo.childObjInfo)
+            .filter(([key, value]: any) => {
+              if (isCabinet7) {
+                // For Cabinet 7, use mapping function
+                const componentName = getComponentNameForCabinet7(key);
+                return ['Frame', 'Shelf', 'Drawer', 'Door'].includes(componentName) && Number(value) > 0;
+              } else {
+                // For normal cabinets, use normalized key
+                const normalizedKey = normalizeKey(key);
+                return ['Frame', 'Shelf', 'Drawer', 'Door'].includes(normalizedKey) && Number(value) > 0;
+              }
+            })
+            .map(([key]) => {
+              if (isCabinet7) {
+                // For Cabinet 7, map raw key to component name
+                const componentName = getComponentNameForCabinet7(key);
+                // CRITICAL: Use ORIGINAL raw key to lookup materialInfo (backend has raw keys like "LeftDoor", not "Door")
+                // But store material under normalized component name so FbxModel can find it
+                const materialData = getBackendMaterial(key); // Use raw key for lookup
+                return [componentName, materialData]; // Store under normalized name
+              } else {
+                // For normal cabinets, use normalized key
+                const normalizedKey = normalizeKey(key);
+                return [normalizedKey, getBackendMaterial(normalizedKey)];
+              }
             }))
         };
 

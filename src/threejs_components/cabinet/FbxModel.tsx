@@ -37,14 +37,16 @@ const FBXModel: React.FC<FBXModelProps> = ({
   const fbx = useFBX(cabinet.modelUrl)
   const { invalidate } = useThree() // Force render update
   
-  // Function to generate UV coordinates for meshes that don't have them
-  const generateUVCoordinates = useCallback((geometry: any) => {
-    if (geometry.attributes.uv) {
-      return; // Already has UVs
-    }
-    
+  // Function to generate/normalize UV coordinates - ensures ALL meshes use the same UV mapping
+  // This fixes the issue where doors have different UVs than frames/shelves
+  const generateUVCoordinates = useCallback((geometry: any, forceRegenerate: boolean = false) => {
     const positions = geometry.attributes.position;
     if (!positions) return;
+    
+    // If UVs exist and we're not forcing regeneration, check if we should normalize them
+    if (geometry.attributes.uv && !forceRegenerate) {
+      return; // Keep existing UVs if not forcing regeneration
+    }
     
     const vertexCount = positions.count;
     const uvs = new Float32Array(vertexCount * 2);
@@ -58,19 +60,25 @@ const FBXModel: React.FC<FBXModelProps> = ({
     bbox.getSize(size);
     const min = bbox.min;
     
-    // Generate planar UV mapping based on bounding box
-    // Use XZ plane projection for cabinet panels/frames
+    // CRITICAL: Use the SAME projection plane for ALL components (doors, frames, shelves)
+    // This ensures consistent texture appearance - doors will match frames/shelves exactly
+    // Use XY plane (front view) projection for all components to ensure consistency
     for (let i = 0; i < vertexCount; i++) {
       const x = positions.getX(i);
       const y = positions.getY(i);
       const z = positions.getZ(i);
       
-      // Planar mapping: project onto XZ plane (top view)
+      // Use XY plane projection for ALL components - SAME for doors, frames, and shelves
+      // This ensures textures appear with the same brightness and color on all components
       const u = (x - min.x) / (size.x || 1);
-      const v = (z - min.z) / (size.z || 1);
+      const v = (y - min.y) / (size.y || 1);
       
-      uvs[i * 2] = u;
-      uvs[i * 2 + 1] = 1 - v; // Flip V coordinate
+      // Normalize to 0-1 range and ensure consistent coordinate system
+      const normalizedU = Math.max(0, Math.min(1, u));
+      const normalizedV = Math.max(0, Math.min(1, v));
+      
+      uvs[i * 2] = normalizedU;
+      uvs[i * 2 + 1] = 1 - normalizedV; // Flip V coordinate for consistency
     }
     
     geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
@@ -81,15 +89,29 @@ const FBXModel: React.FC<FBXModelProps> = ({
     const cloned = fbx.clone()
     
     // Clone all materials to prevent sharing between instances
-    // AND generate UV coordinates for meshes that don't have them
+    // AND normalize UV coordinates for ALL meshes (doors, frames, shelves) to use same mapping
     cloned.traverse((child: any) => {
       if (child.isMesh) {
         if (child.material) {
           child.material = child.material.clone()
         }
-        // CRITICAL: Generate UV coordinates if missing (for Cabinet 7 Frame/Shelf meshes)
-        if (child.geometry && !child.geometry.attributes.uv) {
-          generateUVCoordinates(child.geometry);
+        // CRITICAL: Normalize UV coordinates for ALL meshes to ensure consistent texture appearance
+        // This fixes the issue where doors appear lighter than frames/shelves
+        if (child.geometry) {
+          const meshName = child.name.toLowerCase();
+          // Check if this is a door, frame, shelf, or panel - normalize UVs for all
+          const isDoor = meshName.includes("door");
+          const isFrame = meshName.includes("frame") || meshName.includes("shelf") || 
+                         meshName.includes("panel") || meshName.includes("cube") || 
+                         meshName.includes("plane");
+          
+          // Force regenerate UVs for doors and frames/shelves to use same mapping
+          if (isDoor || isFrame) {
+            generateUVCoordinates(child.geometry, true); // Force regeneration
+          } else if (!child.geometry.attributes.uv) {
+            // For other meshes, only generate if missing
+            generateUVCoordinates(child.geometry, false);
+          }
         }
       }
     })
@@ -123,10 +145,23 @@ const FBXModel: React.FC<FBXModelProps> = ({
 
     const textureLoader = new TextureLoader()
     
-    // Ensure all meshes have UV coordinates before applying textures
+    // Normalize UV coordinates for ALL meshes (doors, frames, shelves) before applying textures
+    // This ensures consistent texture appearance - doors will match frames/shelves
     clonedFbx.traverse((child: any) => {
-      if (child.isMesh && child.geometry && !child.geometry.attributes.uv) {
-        generateUVCoordinates(child.geometry);
+      if (child.isMesh && child.geometry) {
+        const meshName = child.name.toLowerCase();
+        const isDoor = meshName.includes("door");
+        const isFrame = meshName.includes("frame") || meshName.includes("shelf") || 
+                       meshName.includes("panel") || meshName.includes("cube") || 
+                       meshName.includes("plane");
+        
+        // Force normalize UVs for doors and frames/shelves to use same mapping
+        if (isDoor || isFrame) {
+          generateUVCoordinates(child.geometry, true); // Force regeneration for consistency
+        } else if (!child.geometry.attributes.uv) {
+          // For other meshes, only generate if missing
+          generateUVCoordinates(child.geometry, false);
+        }
       }
     });
     
@@ -191,6 +226,27 @@ const FBXModel: React.FC<FBXModelProps> = ({
           console.log(`⚠️ No material URL for ${componentName}, using default material`);
         }
         
+        // Check if material is already correctly applied to avoid unnecessary re-application
+        const currentMaterial = child.material;
+        const currentTextureUrl = currentMaterial?.map?.image?.src || 
+                                 (currentMaterial?.map?.source?.data?.src) ||
+                                 (currentMaterial?.userData?.textureUrl);
+        
+        // Skip if material is already applied with the same texture
+        if (currentTextureUrl && currentTextureUrl === materialUrl) {
+          console.log(`⏭️ Material already applied for ${componentName} (${child.name}), skipping...`);
+          // Ensure UVs are normalized even if material is already applied
+          const meshName = child.name.toLowerCase();
+          const isDoor = meshName.includes("door");
+          const isFrame = meshName.includes("frame") || meshName.includes("shelf") || 
+                         meshName.includes("panel") || meshName.includes("cube") || 
+                         meshName.includes("plane");
+          if ((isDoor || isFrame) && child.geometry) {
+            generateUVCoordinates(child.geometry, true);
+          }
+          return;
+        }
+        
         // Store old material reference - dispose it INSIDE texture callback to prevent race conditions
         const oldMaterial = child.material;
         
@@ -232,12 +288,21 @@ const FBXModel: React.FC<FBXModelProps> = ({
               }
               
               // Create a NEW material for this mesh with texture (each mesh gets its own instance)
+              // Don't set color - let texture display at full intensity without tinting
               const newMaterial = new MeshStandardMaterial({
                 map: texture,
-                color: 0xffffff, // White ensures texture displays properly
+                // No color property - allows texture to show at full brightness
                 metalness: 0.1,
                 roughness: 0.4,
               })
+              
+              // Ensure texture color space is correct for proper display
+              if ('colorSpace' in texture && (texture as any).colorSpace !== 'srgb') {
+                (texture as any).colorSpace = 'srgb';
+              }
+              
+              // Store texture URL in userData for future checks
+              newMaterial.userData = { textureUrl: materialUrl };
               
               // Assign the new material to THIS specific mesh
               child.material = newMaterial
@@ -246,6 +311,12 @@ const FBXModel: React.FC<FBXModelProps> = ({
               child.material.needsUpdate = true
               if (child.material.map) {
                 child.material.map.needsUpdate = true
+              }
+              
+              // Ensure material color doesn't tint the texture
+              // Reset color to white (neutral) if it was modified
+              if (child.material.color) {
+                child.material.color.setHex(0xffffff);
               }
               
               // Verify the material is actually on the mesh
@@ -259,14 +330,8 @@ const FBXModel: React.FC<FBXModelProps> = ({
               if (child.geometry) {
                 child.geometry.computeBoundingBox()
                 child.geometry.computeBoundingSphere()
-                
-                // CRITICAL FIX: Generate UV coordinates if missing
-                if (!child.geometry.attributes.uv) {
-                  console.warn(`⚠️ Mesh "${child.name}" has NO UV coordinates! Generating them...`);
-                  generateUVCoordinates(child.geometry);
-                } else {
-                  console.log(`✅ Mesh "${child.name}" has UV coordinates`);
-                }
+                // UV coordinates are already normalized before texture loading (above in applyMaterials)
+                // No need to regenerate here as it would cause texture to change appearance
               }
               
               // Force render update
@@ -336,19 +401,41 @@ const FBXModel: React.FC<FBXModelProps> = ({
   
   // Listen for material updates when placedModels changes
   useEffect(() => {
+    let updateTimeout: NodeJS.Timeout | null = null;
+    let isUpdating = false;
+    
     const handleForceModelUpdate = (event: any) => {
       if (event.detail?.uuid === item.uuid) {
         console.log('🔄 Force model update received for', item.uuid);
+        
+        // Prevent multiple simultaneous updates
+        if (isUpdating) {
+          console.log('⏸️ Material update already in progress, skipping...');
+          return;
+        }
+        
+        // Clear any pending updates
+        if (updateTimeout) {
+          clearTimeout(updateTimeout);
+        }
+        
         // Re-apply materials when forced update is received
-        setTimeout(() => {
+        // Use a single delay to avoid multiple rapid updates
+        isUpdating = true;
+        updateTimeout = setTimeout(() => {
           applyMaterials();
-        }, 100);
+          isUpdating = false;
+          updateTimeout = null;
+        }, 150);
       }
     };
     
     window.addEventListener('forceModelUpdate', handleForceModelUpdate);
     return () => {
       window.removeEventListener('forceModelUpdate', handleForceModelUpdate);
+      if (updateTimeout) {
+        clearTimeout(updateTimeout);
+      }
     };
   }, [item.uuid, applyMaterials])
   

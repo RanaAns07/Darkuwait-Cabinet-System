@@ -88,13 +88,13 @@ const FBXModel: React.FC<FBXModelProps> = ({
   const clonedFbx = useMemo(() => {
     const cloned = fbx.clone()
     
-    // Clone all materials to prevent sharing between instances
+    // Don't clone materials here - let applyMaterials create new materials with textures
+    // This prevents lighter default materials from being used
     // AND normalize UV coordinates for ALL meshes (doors, frames, shelves) to use same mapping
     cloned.traverse((child: any) => {
       if (child.isMesh) {
-        if (child.material) {
-          child.material = child.material.clone()
-        }
+        // Don't clone materials - applyMaterials will create proper materials with textures
+        // This ensures materials are created with correct textures from the start
         // CRITICAL: Normalize UV coordinates for ALL meshes to ensure consistent texture appearance
         // This fixes the issue where doors appear lighter than frames/shelves
         if (child.geometry) {
@@ -129,9 +129,13 @@ const FBXModel: React.FC<FBXModelProps> = ({
     console.log('Target cabinet width:', cabinet.width)
     
     // Scale the model to match the cabinet width
+    // NOTE: Model needs 0.01 base scale for proper visibility/positioning
+    // The actual size scaling is handled by the Movable component in Model.tsx
     if (size.x > 0) {
-      const scale = cabinet.width / size.x
-      console.log('Calculated scale:', scale)
+      const calculatedScale = cabinet.width / size.x
+      console.log('Calculated scale:', calculatedScale)
+      // Use 0.01 base scale for proper model visibility and positioning
+      // The Movable component applies additional scaling: [width, height/240, depth/60]
       cloned.scale.set(0.01, 0.01, 0.01)
     }
     
@@ -226,25 +230,43 @@ const FBXModel: React.FC<FBXModelProps> = ({
           console.log(`⚠️ No material URL for ${componentName}, using default material`);
         }
         
-        // Check if material is already correctly applied to avoid unnecessary re-application
-        const currentMaterial = child.material;
-        const currentTextureUrl = currentMaterial?.map?.image?.src || 
-                                 (currentMaterial?.map?.source?.data?.src) ||
-                                 (currentMaterial?.userData?.textureUrl);
+        // ──────────────────────────────────────────────────────────────────────
+        // FORCE DOORS TO ALWAYS RECREATE MATERIAL - Never skip for doors
+        // ──────────────────────────────────────────────────────────────────────
+        const meshName = child.name.toLowerCase();
+        const isDoor = meshName.includes("door") || componentName === "Door";
         
-        // Skip if material is already applied with the same texture
-        if (currentTextureUrl && currentTextureUrl === materialUrl) {
-          console.log(`⏭️ Material already applied for ${componentName} (${child.name}), skipping...`);
-          // Ensure UVs are normalized even if material is already applied
-          const meshName = child.name.toLowerCase();
-          const isDoor = meshName.includes("door");
-          const isFrame = meshName.includes("frame") || meshName.includes("shelf") || 
-                         meshName.includes("panel") || meshName.includes("cube") || 
-                         meshName.includes("plane");
-          if ((isDoor || isFrame) && child.geometry) {
-            generateUVCoordinates(child.geometry, true);
+        // For doors, NEVER skip - always recreate to ensure correct material
+        if (isDoor && materialUrl) {
+          // Force recreate material for doors - don't skip
+        } else if (materialUrl) {
+          // For non-doors, check if we can skip
+          const currentTextureUrl = child.material?.map?.image?.src;
+          if (currentTextureUrl === materialUrl) {
+            const isTextureFullyLoaded = child.material.map?.image?.complete && 
+                                         child.material.map.image.width > 0 &&
+                                         child.material.map.image.height > 0;
+            const isCorrectMaterialType = child.material.type === 'MeshStandardMaterial';
+            const hasCorrectProperties = (child.material as any).metalness === 0.1 && 
+                                        (child.material as any).roughness === 0.4 &&
+                                        child.material.color.getHex() === 0xffffff;
+            
+            if (isTextureFullyLoaded && isCorrectMaterialType && hasCorrectProperties) {
+              child.userData.originalMaterial = child.material;
+              const isFrame = meshName.includes("frame") || meshName.includes("shelf") || 
+                             meshName.includes("panel") || meshName.includes("cube") || 
+                             meshName.includes("plane");
+              if (isFrame && child.geometry) {
+                generateUVCoordinates(child.geometry, true);
+              }
+              child.material.needsUpdate = true;
+              if (child.material.map) {
+                child.material.map.needsUpdate = true;
+              }
+              invalidate();
+              return;
+            }
           }
-          return;
         }
         
         // Store old material reference - dispose it INSIDE texture callback to prevent race conditions
@@ -267,61 +289,126 @@ const FBXModel: React.FC<FBXModelProps> = ({
               }
               texture.needsUpdate = true
               
-              // Verify texture loaded
+              // Verify texture loaded and image is ready
               if (!texture.image) {
                 console.error(`❌ Texture image not loaded for ${componentName}`);
                 return;
               }
               
-              console.log(`📦 Texture loaded for ${componentName}:`, {
-                width: texture.image.width,
-                height: texture.image.height,
-                url: materialUrl.substring(0, 50) + '...'
-              });
+              // CRITICAL: Wait for image to be fully loaded before creating material
+              // This ensures the texture displays correctly from the start (not lighter)
+              if (!texture.image.complete || texture.image.width === 0) {
+                // Image not ready yet, wait for it to load
+                texture.image.onload = () => {
+                  applyMaterialWithTexture();
+                };
+                return;
+              }
               
-              // NOW dispose old material (right before assigning new one) to prevent race condition
-              if (oldMaterial) {
-                if (oldMaterial.map) {
-                  oldMaterial.map.dispose();
+              // Image is ready, apply material immediately
+              applyMaterialWithTexture();
+              
+              function applyMaterialWithTexture() {
+                console.log(`📦 Texture loaded for ${componentName}:`, {
+                  width: texture.image.width,
+                  height: texture.image.height,
+                  url: materialUrl.substring(0, 50) + '...'
+                });
+                
+                // Dispose old material
+                if (oldMaterial && oldMaterial !== child.material) {
+                  if (oldMaterial.map) oldMaterial.map.dispose();
+                  oldMaterial.dispose();
                 }
-                oldMaterial.dispose();
-              }
-              
-              // Create a NEW material for this mesh with texture (each mesh gets its own instance)
-              // Don't set color - let texture display at full intensity without tinting
-              const newMaterial = new MeshStandardMaterial({
-                map: texture,
-                // No color property - allows texture to show at full brightness
-                metalness: 0.1,
-                roughness: 0.4,
-              })
-              
-              // Ensure texture color space is correct for proper display
-              if ('colorSpace' in texture && (texture as any).colorSpace !== 'srgb') {
-                (texture as any).colorSpace = 'srgb';
-              }
-              
-              // Store texture URL in userData for future checks
-              newMaterial.userData = { textureUrl: materialUrl };
-              
-              // Assign the new material to THIS specific mesh
-              child.material = newMaterial
-              
-              // Force all updates
-              child.material.needsUpdate = true
-              if (child.material.map) {
-                child.material.map.needsUpdate = true
-              }
-              
-              // Ensure material color doesn't tint the texture
-              // Reset color to white (neutral) if it was modified
-              if (child.material.color) {
-                child.material.color.setHex(0xffffff);
-              }
-              
-              // Verify the material is actually on the mesh
-              if (child.material !== newMaterial) {
-                console.error(`❌ Material assignment failed for ${child.name}!`);
+                
+                // Create material with texture
+                const newMaterial = new MeshStandardMaterial({
+                  map: texture,
+                  color: 0xffffff,
+                  metalness: 0.1,
+                  roughness: 0.4,
+                });
+                
+                if ('colorSpace' in texture) {
+                  (texture as any).colorSpace = 'srgb';
+                }
+                
+                newMaterial.userData = { textureUrl: materialUrl };
+                
+                // CRITICAL: Set originalMaterial and assign to mesh - MUST be same reference
+                child.userData.originalMaterial = newMaterial;
+                child.material = newMaterial;
+                
+                // CRITICAL: Ensure they're the same - if not, force it
+                if (child.material !== child.userData.originalMaterial) {
+                  child.material = child.userData.originalMaterial;
+                }
+                
+                // Force all updates
+                child.material.needsUpdate = true;
+                child.visible = true;
+                child.matrixWorldNeedsUpdate = true;
+                if (child.geometry) {
+                  child.geometry.attributes.uv.needsUpdate = true;
+                }
+                
+                invalidate();
+                
+                // Force verify and fix after render
+                requestAnimationFrame(() => {
+                  if (child.material !== child.userData.originalMaterial) {
+                    child.material = child.userData.originalMaterial;
+                    child.material.needsUpdate = true;
+                    invalidate();
+                  }
+                });
+                
+                // CRITICAL: Force all updates IMMEDIATELY to ensure material displays correctly
+                child.material.needsUpdate = true
+                if (child.material.map) {
+                  child.material.map.needsUpdate = true
+                  // Force texture to update
+                  if (child.material.map.image) {
+                    child.material.map.image.needsUpdate = true;
+                  }
+                }
+                
+                // Force geometry to update
+                if (child.geometry) {
+                  child.geometry.attributes.uv.needsUpdate = true;
+                  child.geometry.attributes.position.needsUpdate = true;
+                }
+                
+                // Force mesh to be visible and update
+                child.visible = true;
+                child.matrixWorldNeedsUpdate = true;
+                
+                // CRITICAL: Force render update MULTIPLE times with aggressive verification
+                // This ensures the material is actually displayed, not just assigned
+                invalidate();
+                
+                // Force another update after a tiny delay to ensure render happens
+                setTimeout(() => {
+                  // CRITICAL: Verify and fix material if it was reverted
+                  if (child.material !== newMaterial) {
+                    console.warn(`⚠️ Material was replaced after assignment for ${child.name}, restoring...`);
+                    child.material = newMaterial;
+                    child.userData.originalMaterial = newMaterial;
+                    child.material.needsUpdate = true;
+                  }
+                  invalidate();
+                  
+                  // Final verification after render - force one more time if needed
+                  setTimeout(() => {
+                    if (child.material !== newMaterial) {
+                      console.error(`❌ Material still incorrect for ${child.name} after 2 attempts, forcing one more time...`);
+                      child.material = newMaterial;
+                      child.userData.originalMaterial = newMaterial;
+                      child.material.needsUpdate = true;
+                      invalidate();
+                    }
+                  }, 10);
+                }, 0);
               }
               
               // Force mesh to update
@@ -402,31 +489,36 @@ const FBXModel: React.FC<FBXModelProps> = ({
   // Listen for material updates when placedModels changes
   useEffect(() => {
     let updateTimeout: NodeJS.Timeout | null = null;
-    let isUpdating = false;
+    let lastUpdateTime = 0;
+    const DEBOUNCE_DELAY = 100; // Reduced debounce delay for faster updates
     
     const handleForceModelUpdate = (event: any) => {
       if (event.detail?.uuid === item.uuid) {
-        console.log('🔄 Force model update received for', item.uuid);
-        
-        // Prevent multiple simultaneous updates
-        if (isUpdating) {
-          console.log('⏸️ Material update already in progress, skipping...');
-          return;
-        }
+        const now = Date.now();
         
         // Clear any pending updates
         if (updateTimeout) {
           clearTimeout(updateTimeout);
+          updateTimeout = null;
         }
         
-        // Re-apply materials when forced update is received
-        // Use a single delay to avoid multiple rapid updates
-        isUpdating = true;
-        updateTimeout = setTimeout(() => {
+        // Apply immediately on first call or if enough time has passed
+        const timeSinceLastUpdate = now - lastUpdateTime;
+        if (timeSinceLastUpdate < DEBOUNCE_DELAY && lastUpdateTime > 0) {
+          // Only debounce if this is a rapid subsequent call
+          console.log(`⏸️ Debouncing material update for ${item.uuid} (${timeSinceLastUpdate}ms since last)`);
+          updateTimeout = setTimeout(() => {
+            console.log('🔄 Applying debounced material update for', item.uuid);
+            applyMaterials();
+            lastUpdateTime = Date.now();
+            updateTimeout = null;
+          }, DEBOUNCE_DELAY - timeSinceLastUpdate);
+        } else {
+          // Apply immediately for first call or if enough time has passed
+          console.log('🔄 Applying material update immediately for', item.uuid);
           applyMaterials();
-          isUpdating = false;
-          updateTimeout = null;
-        }, 150);
+          lastUpdateTime = now;
+        }
       }
     };
     

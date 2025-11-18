@@ -45,24 +45,22 @@ export const useInitialLoad = (setComputedPrice?: (price: any) => void) => {
   const setOrderData = useOrderStore((state: any) => state.setOrderData);
 
   // ✅ FIX: Funktion zur verzögerten 3D-Material-Aktualisierung
+  // Only dispatch once with a single delay to prevent multiple rapid updates
   const triggerMaterialUpdate = (placedModels: any[]) => {
-    // Mehrere Versuche mit steigenden Delays
-    const delays = [100, 500, 1000, 2000];
-
-    delays.forEach(delay => {
-      setTimeout(() => {
-        placedModels.forEach((model: any) => {
-          if (model.materials) {
-            window.dispatchEvent(new CustomEvent('forceModelUpdate', {
-              detail: {
-                uuid: model.uuid,
-                materials: model.materials
-              }
-            }));
-          }
-        });
-      }, delay);
-    });
+    // Use a single delay instead of multiple to prevent material recreation
+    // The debouncing in FbxModel.tsx will handle rapid events
+    setTimeout(() => {
+      placedModels.forEach((model: any) => {
+        if (model.materials) {
+          window.dispatchEvent(new CustomEvent('forceModelUpdate', {
+            detail: {
+              uuid: model.uuid,
+              materials: model.materials
+            }
+          }));
+        }
+      });
+    }, 200); // Single delay instead of multiple
   };
 
   useEffect(() => {

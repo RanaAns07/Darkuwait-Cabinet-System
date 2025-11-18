@@ -217,7 +217,7 @@ export function Model(props: any) {
     setIsClickedApplyAll,
   ]);
 
-  const { scene, camera, gl: renderer } = useThree();
+  const { scene, camera, gl: renderer, invalidate } = useThree();
   const raycaster = useRef(new Raycaster());
   const mouse = useRef(new Vector2());
   const setCaptureFunction = useScreenshotStore(
@@ -462,13 +462,14 @@ export function Model(props: any) {
     ]
   );
 
-  // Optimierter Hover-Handler mit throttling
+  // ─────────────────────────────────────────────────────────────────────────────
+  // HOVER IN – NEVER overwrite originalMaterial if texture isn't ready yet
+  // ─────────────────────────────────────────────────────────────────────────────
   const lastHoverTime = useRef(0);
   const handleRaycastPointerHover = useCallback(
     (event: any) => {
       if (!isBrowser || props.orbitControlState) return;
 
-      // Throttle hover events - nur alle 50ms ausführen
       const now = Date.now();
       if (now - lastHoverTime.current < 50) return;
       lastHoverTime.current = now;
@@ -482,18 +483,25 @@ export function Model(props: any) {
         true
       );
 
-      if (intersects.length > 0) {
-        const targetObj: any = intersects[0].object;
-        if (targetObj?.parent?.parent?.name === "placedModel") {
-          targetObj.material = targetObj.material.clone();
-          targetObj.material.color = new Color("red");
-        }
+      if (intersects.length === 0) return;
+
+      const targetObj: any = intersects[0].object;
+      if (targetObj?.parent?.parent?.name !== "placedModel") return;
+
+      // ONLY highlight if we have a REAL textured originalMaterial
+      if (targetObj.userData.originalMaterial?.map?.image?.complete) {
+        const hoverMat = targetObj.userData.originalMaterial.clone();
+        hoverMat.emissive.setHex(0xff0000);
+        hoverMat.emissiveIntensity = 0.3;
+        targetObj.material = hoverMat;
       }
     },
     [camera, scene, props.orbitControlState]
   );
 
-  // Optimierter Out-Handler
+  // ─────────────────────────────────────────────────────────────────────────────
+  // HOVER OUT – Always restore the real one (even if it was set later)
+  // ─────────────────────────────────────────────────────────────────────────────
   const handleRaycastPointerOut = useCallback(
     (event: any) => {
       if (!isBrowser) return;
@@ -507,25 +515,35 @@ export function Model(props: any) {
         true
       );
 
-      if (intersects.length > 0) {
-        const targetObj: any = intersects[0].object;
-        if (targetObj?.parent?.parent?.name === "placedModel") {
-          targetObj.material.color = new Color("white");
+      if (!intersects.length) return;
+
+      const obj = intersects[0].object;
+      if (obj?.parent?.parent?.name !== "placedModel") return;
+
+      if (obj.userData.originalMaterial && (obj as any).isMesh) {
+        const mesh = obj as any;
+        if (mesh.material !== mesh.userData.originalMaterial) {
+          mesh.material.dispose();
         }
+        mesh.material = mesh.userData.originalMaterial;
       }
     },
     [camera, scene]
   );
 
-  // Optimierter Effect für clickedComponent
+  // Optimierter Effect für clickedComponent - when component is selected
   useEffect(() => {
     if (!clickedComponent || !clickedModel?.children) return;
 
-    // Zurücksetzen aller Materialien auf weiß
+    // CRITICAL FIX: Don't reset materials to white - this was causing doors to appear lighter
+    // Instead, just reset emissive if it was set, preserving the texture
     clickedModel.children[0]?.children[0]?.children.forEach((item: any) => {
       if (item.material) {
-        item.material = item.material.clone();
-        item.material.color = new Color("white");
+        // Only reset emissive if it was set, don't modify color to preserve texture
+        if (item.material.emissive && item.material.emissiveIntensity > 0) {
+          item.material.emissive = new Color(0x000000);
+          item.material.emissiveIntensity = 0;
+        }
       }
     });
 
@@ -535,8 +553,18 @@ export function Model(props: any) {
     );
 
     if (meshTemp) {
-      meshTemp.material = meshTemp.material?.clone();
-      meshTemp.material.color = new Color("red");
+      // Store original material if not already stored
+      if (!meshTemp.userData.originalMaterial) {
+        meshTemp.userData.originalMaterial = meshTemp.material;
+      }
+      // Clone material and add red highlight while preserving texture
+      if (meshTemp.material) {
+        meshTemp.material = meshTemp.material.clone();
+        // Use proper red color for highlight
+        meshTemp.material.emissive = new Color(0xff0000); // Bright red
+        meshTemp.material.emissiveIntensity = 0.5;
+        // Don't modify base color - let texture show through
+      }
       setMesh(meshTemp);
     } else {
       // Completely suppress all toast warnings to avoid annoying users
@@ -551,6 +579,108 @@ export function Model(props: any) {
 
     setClickedComponent("");
   }, [clickedComponent, clickedModel, setClickedComponent]);
+
+  // CRITICAL: When clickedComponent becomes empty (palette closes), restore all materials for ALL cabinets
+  const prevClickedComponent = useRef(clickedComponent);
+  useEffect(() => {
+    // Palette just closed → restore ALL materials safely
+    if (clickedComponent === "" && prevClickedComponent.current !== "") {
+      console.log('🔄 Palette closed - restoring materials for all cabinets');
+      let doorCount = 0;
+      let frameCount = 0;
+      let restoredCount = 0;
+      
+      // Traverse scene to find all meshes and restore their materials
+      if (scene) {
+        scene.traverse((obj: any) => {
+          if (obj.isMesh && obj.userData.originalMaterial) {
+            const meshName = obj.name.toLowerCase();
+            const isDoor = meshName.includes("door");
+            const isFrame = meshName.includes("frame") || meshName.includes("shelf");
+            
+            if (isDoor) doorCount++;
+            if (isFrame) frameCount++;
+            
+            const hadDifferentMaterial = obj.material !== obj.userData.originalMaterial;
+            const materialType = obj.material?.type || 'unknown';
+            const originalMaterialType = obj.userData.originalMaterial?.type || 'unknown';
+            const hasTexture = obj.userData.originalMaterial?.map?.image?.complete || false;
+            
+            if (hadDifferentMaterial) {
+              console.log(`🔧 Restoring material for ${obj.name}:`, {
+                meshName: obj.name,
+                isDoor,
+                isFrame,
+                oldMaterialType: materialType,
+                newMaterialType: originalMaterialType,
+                hasTexture,
+                materialChanged: true
+              });
+              if (obj.material && obj.material !== obj.userData.originalMaterial) {
+                obj.material.dispose();
+              }
+              obj.material = obj.userData.originalMaterial;
+              obj.material.needsUpdate = true;
+              
+              // CRITICAL: For doors, force immediate re-assignment to ensure renderer picks it up
+              if (isDoor) {
+                const tempMaterial = obj.material;
+                obj.material = tempMaterial;
+                obj.material.needsUpdate = true;
+                if (obj.material.map) {
+                  obj.material.map.needsUpdate = true;
+                }
+              }
+              
+              restoredCount++;
+            } else {
+              console.log(`✅ Material already correct for ${obj.name}:`, {
+                meshName: obj.name,
+                isDoor,
+                isFrame,
+                materialType,
+                hasTexture,
+                materialChanged: false
+              });
+              
+              // CRITICAL: For doors, ALWAYS force re-assignment even if "correct"
+              // This forces Three.js to re-render the material properly
+              if (isDoor && obj.userData.originalMaterial) {
+                // Force re-assignment to trigger renderer update
+                const originalMat = obj.userData.originalMaterial;
+                obj.material = originalMat;
+                obj.material.needsUpdate = true;
+                if (obj.material.map) {
+                  obj.material.map.needsUpdate = true;
+                }
+                // Force mesh update
+                obj.matrixWorldNeedsUpdate = true;
+                invalidate();
+              }
+            }
+          } else if (obj.isMesh) {
+            const meshName = obj.name.toLowerCase();
+            const isDoor = meshName.includes("door");
+            if (isDoor) {
+              console.warn(`⚠️ Door ${obj.name} has NO originalMaterial:`, {
+                meshName: obj.name,
+                currentMaterialType: obj.material?.type || 'unknown',
+                hasTexture: obj.material?.map?.image?.complete || false
+              });
+            }
+          }
+        });
+      }
+      
+      console.log(`📊 Material restore summary:`, {
+        totalDoors: doorCount,
+        totalFrames: frameCount,
+        restoredCount,
+        clickedComponent: prevClickedComponent.current + ' → ' + clickedComponent
+      });
+    }
+    prevClickedComponent.current = clickedComponent;
+  }, [clickedComponent, scene]);
 
   // Touch-Handling für Mobile
   const [touchTimeout, setTouchTimeout] = useState<number | null>(null);
